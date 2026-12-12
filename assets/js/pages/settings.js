@@ -378,23 +378,36 @@
         var headers = { 'Content-Type': 'application/json' };
         if (key) headers.Authorization = 'Bearer ' + key;
 
-        fetch(endpoint, {
+        /* P0-3：测试连接同样加 20s 硬超时，避免挂起请求 */
+        var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        var timer = controller ? setTimeout(function () { controller.abort(); }, 20000) : null;
+        var fetchOpts = {
           method: 'POST', headers: headers,
           body: JSON.stringify({
             model: model, temperature: 0, max_tokens: 8,
             messages: [{ role: 'user', content: '回复：OK' }]
           })
-        }).then(function (res) {
+        };
+        if (controller) fetchOpts.signal = controller.signal;
+
+        fetch(endpoint, fetchOpts).then(function (res) {
+          if (timer) clearTimeout(timer);
           if (!res.ok) throw new Error('HTTP ' + res.status);
           return res.json();
         }).then(function (json) {
           var msg = json && json.choices && json.choices[0];
           if (!msg) throw new Error('返回格式不是 OpenAI 兼容格式');
+          SV().Monitor.noteOp();
+          if (json.usage) SV().Monitor.recordTokens('ai-test', model,
+            json.usage.prompt_tokens || 0, json.usage.completion_tokens || 0);
           UI.toast('连接成功，接口可用', 'ok', 4000);
           page.querySelector('#ai-status').textContent = '连接测试成功 · ' + model;
         }).catch(function (err) {
-          UI.toast('连接失败：' + err.message + '（可能被 CORS 拦截，或地址/密钥有误）', 'err', 6000);
-          page.querySelector('#ai-status').textContent = '连接测试失败：' + err.message;
+          if (timer) clearTimeout(timer);
+          var msg = err && err.name === 'AbortError' ? '请求超时（20s）' : err.message;
+          SV().Monitor.record('ai:fail', '连接测试：' + msg);
+          UI.toast('连接失败：' + msg + '（可能被 CORS 拦截，或地址/密钥有误）', 'err', 6000);
+          page.querySelector('#ai-status').textContent = '连接测试失败：' + msg;
         }).then(function () {
           btn.disabled = false;
           btn.textContent = old;

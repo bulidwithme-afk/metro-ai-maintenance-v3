@@ -155,7 +155,42 @@
     }).length;
   }
 
-  /* ---------------- 真实 AI 接口 ---------------- */
+  /* ---------------- 真实 AI 接口 ----------------
+     P0-3 成本与运行时治理：
+     · 单次调用硬超时 20s（AbortController）
+     · 输出 max_tokens 硬上限 1200，杜绝无限生成烧钱
+     · 输入按 token 预算裁剪知识库，避免超长上下文
+     · 用量记账 + 失败写审计，成本与故障都可追溯 */
+  var AI_TIMEOUT_MS = 20000;
+  var AI_MAX_OUTPUT = 1200;
+  var AI_INPUT_BUDGET = 6000;
+  var AI_MAX_KB = 8;
+
+  /* 粗粒度 token 估算：CJK 按 1.5/字，其余按 4 字符/token */
+  function estimateTokens(text) {
+    var str = String(text || '');
+    var cjk = (str.match(/[\u4e00-\u9fff]/g) || []).length;
+    var other = str.length - cjk;
+    return Math.ceil(cjk * 1.5 + other / 4);
+  }
+
+  /* 按预算裁剪知识库候选，返回 { items, tokens } */
+  function buildKbPayload(candidates, budget) {
+    var items = [], used = 0;
+    for (var i = 0; i < candidates.length; i++) {
+      var k = candidates[i];
+      var item = {
+        id: k.id, system: k.system, name: k.name, symptom: k.symptom,
+        causes: k.causes, checks: k.checks, handling: k.handling
+      };
+      var cost = estimateTokens(JSON.stringify(item));
+      if (used + cost > budget && items.length) break;
+      items.push(item);
+      used += cost;
+    }
+    return { items: items, tokens: used };
+  }
+
   var AI_SYSTEM_PROMPT = '你是城市轨道交通车辆检修专家。请依据给定的知识库条目和车辆信息做故障诊断。' +
     '只输出严格 JSON，不要输出 markdown 代码块或解释文字。JSON 结构：' +
     '{"summary":"故障现象归纳","confidence":"较高|中等|较低",' +
@@ -171,7 +206,8 @@
     return JSON.parse(t);
   }
 
-  function callAi(input, s) {
+  function callAi(input, s, opts) {
+    opts = opts || {};
     var cfg = s.state.settings.ai || {};
     if (!cfg.enabled || !cfg.endpoint || !cfg.model) {
       return Promise.reject(new Error('未启用或未配置 AI 接口'));
@@ -179,13 +215,10 @@
     var endpoint = cfg.endpoint.replace(/\/+$/, '');
     if (endpoint.indexOf('/chat/completions') === -1) endpoint += '/chat/completions';
 
-    var candidates = s.searchKb(input.system + ' ' + input.symptom, '全部').slice(0, 8);
-    var kbPayload = candidates.map(function (k) {
-      return {
-        id: k.id, system: k.system, name: k.name, symptom: k.symptom,
-        causes: k.causes, checks: k.checks, handling: k.handling
-      };
-    });
+    var candidates = s.searchKb(input.system + ' ' + input.symptom, '全部').slice(0, AI_MAX_KB);
+    /* P0-3：按 token 预算裁剪知识库上下文 */
+    var kbBudget = buildKbPayload(candidates, AI_INPUT_BUDGET);
+    var kbPayload = kbBudget.items;
 
     var vehicle = s.vehicleById(input.vehicleId);
     var userPrompt = JSON.stringify({
@@ -206,23 +239,42 @@
     var headers = { 'Content-Type': 'application/json' };
     if (cfg.apiKey) headers.Authorization = 'Bearer ' + cfg.apiKey;
 
-    return fetch(endpoint, {
+    /* P0-3：20s 硬超时；signal 由调用方持有以便用户主动取消 */
+    var controller = opts.controller || (typeof AbortController !== 'undefined' ? new AbortController() : null);
+    var timer = null;
+    if (controller) {
+      timer = setTimeout(function () { controller.abort(); }, AI_TIMEOUT_MS);
+      if (opts.onController) opts.onController(controller);
+    }
+    function clearTimer() { if (timer) { clearTimeout(timer); timer = null; } }
+
+    var fetchOpts = {
       method: 'POST',
       headers: headers,
       body: JSON.stringify({
         model: cfg.model,
         temperature: 0.2,
+        max_tokens: AI_MAX_OUTPUT,   /* P0-3：输出硬上限，杜绝无限生成 */
         messages: [
           { role: 'system', content: AI_SYSTEM_PROMPT },
           { role: 'user', content: userPrompt }
         ]
       })
-    }).then(function (res) {
+    };
+    if (controller) fetchOpts.signal = controller.signal;
+
+    return fetch(endpoint, fetchOpts).then(function (res) {
+      clearTimer();
       if (!res.ok) throw new Error('接口返回 HTTP ' + res.status);
       return res.json();
     }).then(function (json) {
       var content = json && json.choices && json.choices[0] && json.choices[0].message && json.choices[0].message.content;
       if (!content) throw new Error('接口返回内容为空');
+      /* P0-3：记录真实 token 用量（服务端回传优先，否则用估算） */
+      var usage = (json && json.usage) || {};
+      var inTok = usage.prompt_tokens || kbBudget.tokens + estimateTokens(userPrompt) + estimateTokens(AI_SYSTEM_PROMPT);
+      var outTok = usage.completion_tokens || estimateTokens(content);
+      S.Monitor.recordTokens('diagnosis', cfg.model, inTok, outTok);
       var parsed = extractJson(content);
       if (!parsed.summary || !Array.isArray(parsed.causes) || !parsed.causes.length) {
         throw new Error('接口返回结构不符合要求');
@@ -250,11 +302,20 @@
   }
 
   /* ---------------- 诊断引擎 ---------------- */
-  function runDiagnosis(input) {
+  function runDiagnosis(input, opts) {
     var s = store();
     var cfg = s.state.settings.ai || {};
     if (cfg.enabled && cfg.endpoint && cfg.model) {
-      return callAi(input, s).catch(function (err) {
+      return callAi(input, s, opts).catch(function (err) {
+        /* 用户主动取消：单独抛出，不写失败指标、不伪装成降级结果 */
+        if (err && err.name === 'AbortError') {
+          S.Audit.write('AI 诊断取消', 'ai', cfg.model, '调用中', '用户取消或超时中断', '取消');
+          throw err;
+        }
+        /* P0-2 + P0-3：真实失败计入可观测性并写审计，线上可追溯 */
+        S.Monitor.record('ai:fail', err.message);
+        S.Audit.write('AI 诊断失败降级', 'ai', cfg.model, '真实接口',
+          err.message + ' · 已回退本地规则推理', '告警');
         var fallback = buildDemoResult(input, s);
         fallback.fallbackReason = '真实 AI 接口调用失败（' + err.message + '），已回退到本地规则推理。';
         return fallback;
@@ -384,6 +445,7 @@
         '</div>' +
         '<div class="row-wrap mt-4">' +
           '<button type="submit" class="btn btn-primary" id="diag-submit">' + UI.icon('spark') + '开始诊断</button>' +
+          '<button type="button" class="btn btn-outline" id="diag-cancel" disabled style="display:none">取消诊断</button>' +
           '<button type="button" class="btn btn-outline" id="diag-reset">重置</button>' +
           '<span class="fs-xs muted">车辆类型在选定车辆后会自动带出</span>' +
         '</div></form></div>';
@@ -449,8 +511,13 @@
         if (Object.keys(errors).length) { UI.setErrors(form, errors); return; }
 
         var btn = page.querySelector('#diag-submit');
+        var cancelBtn = page.querySelector('#diag-cancel');
         btn.disabled = true;
         btn.innerHTML = UI.icon('refresh') + '分析中…';
+        /* P0-3：真实接口调用期间允许取消（演示模式瞬间返回，按钮不显示） */
+        var cfgNow = store().state.settings.ai || {};
+        var realMode = !!(cfgNow.enabled && cfgNow.endpoint && cfgNow.model);
+        if (realMode && cancelBtn) { cancelBtn.disabled = false; cancelBtn.style.display = ''; }
         resultBox.innerHTML = '<div class="card"><div class="empty"><span class="em-icon">' + UI.icon('spark') + '</span>' +
           '<b>正在分析故障现象</b><p>匹配知识库条目并生成候选原因…</p></div></div>';
 
@@ -479,9 +546,27 @@
         }
         store.metricDiagnosis();
 
-        runDiagnosis(input).then(function (result) {
+        /* P0-3：controller 供用户取消；callAi 内部另设 20s 硬超时 */
+        var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        function resetButtons() {
           btn.disabled = false;
           btn.innerHTML = UI.icon('spark') + '开始诊断';
+          if (cancelBtn) { cancelBtn.disabled = true; cancelBtn.style.display = 'none'; }
+        }
+        if (cancelBtn) {
+          cancelBtn.onclick = function () {
+            if (controller) controller.abort();
+            cancelBtn.disabled = true;
+            btn.disabled = false;
+            btn.innerHTML = UI.icon('spark') + '开始诊断';
+            resultBox.innerHTML = '<div class="card"><div class="empty">' +
+              '<span class="em-icon">' + UI.icon('alert') + '</span><b>诊断已取消</b>' +
+              '<p>本次调用已中断，未产生费用或诊断记录。可重新发起。</p></div></div>';
+          };
+        }
+
+        runDiagnosis(input, { controller: controller }).then(function (result) {
+          resetButtons();
           window.__lastDiagnosis = { input: input, result: result };
 
           resultBox.innerHTML = '<div class="card">' +
@@ -539,8 +624,9 @@
             Router.go('/tasks?new=1&vehicle=' + input.vehicleId);
           });
         }).catch(function (err) {
-          btn.disabled = false;
-          btn.innerHTML = UI.icon('spark') + '开始诊断';
+          resetButtons();
+          /* 用户取消时 onclick 已渲染「已取消」，不再覆盖 */
+          if (err && err.name === 'AbortError') return;
           resultBox.innerHTML = '<div class="card"><div class="empty">' +
             '<span class="em-icon">' + UI.icon('alert') + '</span><b>诊断失败</b><p>' + UI.esc(err.message) + '</p></div></div>';
         });

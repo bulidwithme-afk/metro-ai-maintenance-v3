@@ -353,19 +353,23 @@
       if (S.Sync.online) UI.toast('网络已恢复，正在同步离线数据', 'ok');
     });
   }
+  /* P0-2：可观测性闭环——指标变化自动刷新顶栏健康状态 */
+  if (S.Monitor.onChange) S.Monitor.onChange(function () { paintMonitor(); });
 
   function paintMonitor() {
     var snap = S.Monitor.snapshot();
     var dot = document.getElementById('health-dot');
     var txt = document.getElementById('health-text');
-    var queued = store.state.offlineQueue.filter(function (q) { return q.state === '待上传'; }).length;
-    if (dot) {
-      dot.className = 'dot ' + (snap.alerts && snap.alerts.length ? 'dot-warn' : (S.Sync.online ? 'dot-ok' : 'dot-warn'));
-    }
+    var queued = snap.queuePending;
+    /* P0-2：健康度取真实指标，不再只看在线状态和空数组 */
+    var dotClass = snap.health === 'critical' ? 'dot-danger'
+      : (snap.health === 'degraded' || !S.Sync.online ? 'dot-warn' : 'dot-ok');
+    if (dot) dot.className = 'dot ' + dotClass;
     if (txt) {
-      txt.textContent = !S.Sync.online
-        ? '离线模式 · 待上传 ' + queued + ' 条'
-        : (queued ? '待上传 ' + queued + ' 条' : '数据服务正常');
+      if (!S.Sync.online) txt.textContent = '离线模式 · 待上传 ' + queued + ' 条';
+      else if (snap.health === 'critical') txt.textContent = '异常 · 近 5 分钟 ' + snap.recentErrors + ' 次失败';
+      else if (snap.health === 'degraded') txt.textContent = '降级 · ' + snap.api5xx + ' 次失败 / ' + snap.syncFailed + ' 冲突';
+      else txt.textContent = queued ? '正常 · 待上传 ' + queued + ' 条' : '数据服务正常';
     }
   }
 

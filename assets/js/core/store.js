@@ -9,6 +9,8 @@
 
   var STORAGE_KEY = 'cg-ai-mro:v3';
   var SCHEMA_VERSION = 3;
+  /* P0-1：导出脱敏哨兵。导入时识别此值，避免用占位串覆盖本机真实密钥。 */
+  var REDACTED = '[REDACTED]';
 
   var SYSTEMS = ['转向架', '制动', '牵引', '辅助供电', '车门', '空调', '列车网络控制'];
   var VEHICLE_TYPES = ['A型车', 'B型车', 'L型车', '市域D型车'];
@@ -2150,8 +2152,16 @@
       };
     },
 
-    /* ----- 导入导出 ----- */
-    exportJSON: function () { return JSON.stringify(this.state, null, 2); },
+    /* ----- 导入导出 -----
+       P0-1 安全：导出默认脱敏，API Key 不随数据文件外泄。
+       备份 createBackup 走本地快照，不受此处影响。 */
+    exportJSON: function (opts) {
+      var safe = clone(this.state);
+      if (safe.settings && safe.settings.ai) {
+        safe.settings.ai.apiKey = safe.settings.ai.apiKey ? REDACTED : '';
+      }
+      return JSON.stringify(safe, null, 2);
+    },
 
     importJSON: function (text) {
       var data;
@@ -2160,10 +2170,15 @@
         return { ok: false, error: '数据格式不正确：缺少 vehicles / tasks 数组' };
       }
       var base = emptyState();
+      /* P0-1：导入文件若含脱敏哨兵，保留本机当前 API Key，避免密钥被占位串覆盖或泄露后被回填。 */
+      var incomingAi = (data.settings && data.settings.ai) || {};
+      var currentKey = (this.state.settings && this.state.settings.ai && this.state.settings.ai.apiKey) || '';
+      var mergedAi = Object.assign({}, base.settings.ai, incomingAi);
+      if (incomingAi.apiKey === REDACTED || incomingAi.apiKey === '') mergedAi.apiKey = currentKey;
       var merged = {
         version: SCHEMA_VERSION,
         meta: Object.assign({}, base.meta, data.meta || {}, { demo: false, updatedAt: fmtDateTime(new Date()) }),
-        settings: Object.assign({}, base.settings, data.settings || {}),
+        settings: Object.assign({}, base.settings, data.settings || {}, { ai: mergedAi }),
         vehicles: data.vehicles,
         faults: data.faults || [],
         tasks: data.tasks || [],

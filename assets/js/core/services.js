@@ -285,10 +285,13 @@
     flush: function () {
       var res = this.store.flushOffline();
       if (res.ok || res.conflict) {
+        Monitor.noteOp();
         Audit.write('离线同步', 'sync', 'queue',
           this.pending().length + res.ok + ' 项待上传',
           '成功 ' + res.ok + ' 项' + (res.conflict ? ' · 冲突 ' + res.conflict + ' 项' : ''));
       }
+      /* P0-2：同步失败（冲突）计入可观测性，不再让健康度永远绿灯 */
+      if (res && res.conflict) Monitor.record('sync:fail', '离线同步产生 ' + res.conflict + ' 条冲突');
       return res;
     },
 
@@ -297,35 +300,157 @@
     }
   };
 
-  /* ---------------- 监控指标 ---------------- */
+  /* ---------------- 监控指标（P0-2：真实可观测性） ----------------
+     旧版 health 恒为 'healthy'、api5xx 恒为 0，是假指标：线上故障永远绿灯。
+     现在：错误由 record() 计入环形缓冲；健康度由真实错误率/同步冲突/存储余量推导；
+     存储余量优先用 navigator.storage.estimate()（真实配额），失败才回退估算并标注。 */
   var Monitor = {
-    init: function (store) { this.store = store; return this; },
+    store: null,
+    errors: [],          // 环形缓冲：{ at, kind, detail }，最多 60 条，只驻内存不落盘
+    totalOps: 0,         // 累计被观测的操作数，用于算错误率
+    storage: null,       // { usedMB, quotaMB, diskLeftPct, real:boolean }
+    listeners: [],
+    MAX_ERRORS: 60,
+
+    init: function (store) {
+      this.store = store;
+      this._refreshStorage();
+      return this;
+    },
+
+    /* 可观测性闭环：指标变化时通知 UI 重绘（不直接依赖 DOM） */
+    onChange: function (fn) { this.listeners.push(fn); },
+    _emit: function () {
+      var self = this;
+      this.listeners.forEach(function (fn) { try { fn(self.snapshot()); } catch (e) { /* noop */ } });
+    },
+
+    /* 统一错误钩子：AI 失败 / 同步失败 / 接口 5xx 都调这里 */
+    record: function (kind, detail) {
+      this.totalOps++;
+      this.errors.push({
+        at: Date.now(),
+        kind: kind || 'unknown',
+        detail: String(detail || '').slice(0, 300)
+      });
+      if (this.errors.length > this.MAX_ERRORS) this.errors.shift();
+      this._emit();
+    },
+
+    /* 成功操作也计数，让错误率有分母 */
+    noteOp: function () { this.totalOps++; },
+
+    /* P0-3：token 用量台账（按调用累计，附粗略费用估算） */
+    tokenLedger: null,
+    recordTokens: function (scene, model, inTok, outTok) {
+      if (!this.tokenLedger) {
+        this.tokenLedger = { calls: 0, inputTokens: 0, outputTokens: 0, scenes: {}, byModel: {} };
+      }
+      var l = this.tokenLedger;
+      inTok = Number(inTok) || 0;
+      outTok = Number(outTok) || 0;
+      l.calls++;
+      l.inputTokens += inTok;
+      l.outputTokens += outTok;
+      if (!l.scenes[scene]) l.scenes[scene] = { calls: 0, input: 0, output: 0 };
+      l.scenes[scene].calls++;
+      l.scenes[scene].input += inTok;
+      l.scenes[scene].output += outTok;
+      if (!l.byModel[model]) l.byModel[model] = { calls: 0, input: 0, output: 0 };
+      l.byModel[model].calls++;
+      l.byModel[model].input += inTok;
+      l.byModel[model].output += outTok;
+      this.noteOp();
+      this._emit();
+    },
+
+    /* 最近 5 分钟内的错误数 */
+    _recentErrors: function (minutes) {
+      var cutoff = Date.now() - (minutes || 5) * 60000;
+      return this.errors.filter(function (e) { return e.at >= cutoff; }).length;
+    },
+
+    _api5xx: function () {
+      var recent = this._recentErrors(5);
+      var apiErrs = this.errors.filter(function (e) {
+        return e.kind === 'ai:fail' || e.kind === 'api:5xx' || e.kind === 'sync:fail';
+      });
+      return Math.min(recent, apiErrs.length);
+    },
+
+    /* 存储配额：浏览器真实 API，异步回填；未回填前用 state 体积估算并标注 real=false */
+    _refreshStorage: function () {
+      var self = this;
+      var nav = global.navigator;
+      if (nav && nav.storage && typeof nav.storage.estimate === 'function') {
+        try {
+          nav.storage.estimate().then(function (est) {
+            var usage = (est && est.usage) || 0;
+            var quota = (est && est.quota) || 0;
+            self.storage = {
+              usedMB: Math.round(usage / 1024 / 1024 * 100) / 100,
+              quotaMB: Math.round(quota / 1024 / 1024),
+              diskLeftPct: quota > 0 ? Math.max(0, Math.round((1 - usage / quota) * 100)) : 100,
+              real: true
+            };
+          }).catch(function () { /* 保留估算值 */ });
+        } catch (e) { /* 保留估算值 */ }
+      }
+    },
+
+    _fallbackStorage: function () {
+      var size = 0;
+      try { size = JSON.stringify(this.store.state).length; } catch (e) { size = 0; }
+      var usedMB = Math.round(size / 1024 / 1024 * 100) / 100;
+      var quotaMB = 5;
+      return {
+        usedMB: usedMB,
+        quotaMB: quotaMB,
+        diskLeftPct: Math.max(0, Math.round((1 - usedMB / quotaMB) * 100)),
+        real: false
+      };
+    },
 
     snapshot: function () {
       var s = this.store.state;
       var q = (s.offlineQueue || []);
-      var failed = q.filter(function (x) { return x.state === '冲突'; }).length;
-      var size = 0;
-      try { size = JSON.stringify(s).length; } catch (e) { size = 0; }
-      var quotaMB = 5;
-      var usedMB = Math.round(size / 1024 / 1024 * 100) / 100;
-      var diskLeft = Math.max(0, Math.round((1 - usedMB / quotaMB) * 100));
+      var syncFailed = q.filter(function (x) { return x.state === '冲突'; }).length;
+      var storage = this.storage || this._fallbackStorage();
+      var api5xx = this._api5xx();
+      var recentErrors = this._recentErrors(5);
+      var errorRate = this.totalOps > 0 ? recentErrors / this.totalOps : 0;
+
+      /* 健康度：有同步冲突或近期错误为 degraded；错误率高或存储告急为 critical */
+      var health = 'healthy';
+      if (errorRate > 0.1 || storage.diskLeftPct < 10) health = 'critical';
+      else if (recentErrors > 0 || syncFailed > 0 || storage.diskLeftPct < 15) health = 'degraded';
+
       return {
-        health: 'healthy',
-        api5xx: 0,
-        syncFailed: failed,
+        health: health,
+        errorRate: Math.round(errorRate * 1000) / 1000,
+        recentErrors: recentErrors,
+        api5xx: api5xx,
+        syncFailed: syncFailed,
         queuePending: q.filter(function (x) { return x.state === '待上传'; }).length,
-        dataSizeMB: usedMB,
-        diskLeftPct: diskLeft,
-        alerts: buildAlerts(failed, diskLeft)
+        dataSizeMB: storage.usedMB,
+        quotaMB: storage.quotaMB,
+        storageReal: storage.real,
+        diskLeftPct: storage.diskLeftPct,
+        tokens: this.tokenLedger ? {
+          calls: this.tokenLedger.calls,
+          input: this.tokenLedger.inputTokens,
+          output: this.tokenLedger.outputTokens
+        } : { calls: 0, input: 0, output: 0 },
+        alerts: buildAlerts(syncFailed, storage.diskLeftPct, api5xx, storage.real)
       };
     }
   };
 
-  function buildAlerts(syncFailed, diskLeft) {
+  function buildAlerts(syncFailed, diskLeft, api5xx, storageReal) {
     var out = [];
+    if (api5xx > 0) out.push({ level: 'high', text: '最近 5 分钟出现 ' + api5xx + ' 次调用失败，请查看审计与诊断记录' });
     if (syncFailed > 0) out.push({ level: 'warn', text: '同步冲突 ' + syncFailed + ' 条待裁决，请联系工程师处理' });
-    if (diskLeft < 15) out.push({ level: 'high', text: '本地存储余量 ' + diskLeft + '% 低于 15%，请导出归档或扩容' });
+    if (diskLeft < 15) out.push({ level: 'high', text: '存储余量 ' + diskLeft + '% 低于 15%，请导出归档或扩容' + (storageReal ? '' : '（当前为估算值）') });
     return out;
   }
 

@@ -167,11 +167,11 @@
   /* ---------------- 真实 AI 接口 ----------------
      P0-3 成本与运行时治理：
      · 单次调用硬超时 20s（AbortController）
-     · 输出 max_tokens 硬上限 1200，杜绝无限生成烧钱
+     · 输出 max_tokens 硬上限 2400，杜绝无限生成烧钱；推理模型的思考过程也占用 completion_tokens，1200 容易把 JSON 截在半途
      · 输入按 token 预算裁剪知识库，避免超长上下文
      · 用量记账 + 失败写审计，成本与故障都可追溯 */
   var AI_TIMEOUT_DEFAULT = 45000;  /* 推理模型较慢，默认 45s；可在设置页覆盖 */
-  var AI_MAX_OUTPUT = 1200;
+  var AI_MAX_OUTPUT = 2400;
   var AI_INPUT_BUDGET = 6000;
   var AI_MAX_KB = 8;
 
@@ -212,12 +212,113 @@
     '"evidence":["判断依据条目"],"checks":["建议检查项"],"refs":["KB-XXX"],"advice":["后续处理建议"]}。' +
     'match 表示与本次现象的匹配程度，不是概率；不确定时降低 confidence 并说明需要补充的信息。';
 
-  function extractJson(text) {
-    var t = String(text || '').trim().replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();
-    var start = t.indexOf('{');
-    var end = t.lastIndexOf('}');
-    if (start > -1 && end > start) t = t.slice(start, end + 1);
-    return JSON.parse(t);
+  /* 健壮的 JSON 提取：
+     旧实现用 indexOf('{') + lastIndexOf('}') 粗暴截取，遇到以下情况就会解析失败：
+       - 推理模型输出 <think>...</think> 思考过程
+       - JSON 后面附带解释文字（lastIndexOf 会把解释里的 } 也截进来）
+       - 模型输出了多个 JSON 对象（先分析、后答案）
+       - 尾随逗号 / 全角标点 / 字符串内裸换行
+     这里改为「平衡括号扫描 + 多候选逐个尝试 + 容错修复」，并保留原始片段便于排查。 */
+  function extractJson(text, validate) {
+    var raw = String(text == null ? '' : text);
+    var lastErr = null;
+
+    function stripWrappers(s) {
+      s = s.trim();
+      s = s.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim();
+      /* 去掉推理模型的思考标签（含未闭合的孤立标签） */
+      s = s.replace(/<think>[\s\S]*?<\/think>/gi, '');
+      s = s.replace(/<\/?think>/gi, '');
+      return s.trim();
+    }
+
+    /* 状态机扫描：返回从 start 起第一个平衡的 } 位置；字符串内的括号忽略 */
+    function balancedEnd(str, start) {
+      var depth = 0, inStr = false, esc = false;
+      for (var i = start; i < str.length; i++) {
+        var ch = str.charAt(i);
+        if (inStr) {
+          if (esc) { esc = false; continue; }
+          if (ch === '\\') { esc = true; continue; }
+          if (ch === '"') inStr = false;
+          continue;
+        }
+        if (ch === '"') { inStr = true; continue; }
+        if (ch === '{') depth++;
+        else if (ch === '}') {
+          depth--;
+          if (depth === 0) return i;
+        }
+      }
+      return -1;
+    }
+
+    /* 容错修复：字符串外全角标点归一、尾随逗号删除、字符串内裸控制字符转义 */
+    function repair(s) {
+      var out = '', inStr = false, esc = false;
+      for (var i = 0; i < s.length; i++) {
+        var c = s.charAt(i);
+        if (inStr) {
+          if (esc) { out += c; esc = false; continue; }
+          if (c === '\\') { out += c; esc = true; continue; }
+          if (c === '"') { inStr = false; out += c; continue; }
+          if (c === '\n') { out += '\\n'; continue; }
+          if (c === '\r') { out += '\\r'; continue; }
+          if (c === '\t') { out += '\\t'; continue; }
+          out += c; continue;
+        }
+        if (c === '"') { inStr = true; out += c; continue; }
+        if (c === '，') { out += ','; continue; }
+        if (c === '：') { out += ':'; continue; }
+        if (c === '［') { out += '['; continue; }
+        if (c === '］') { out += ']'; continue; }
+        if (c === '｛') { out += '{'; continue; }
+        if (c === '｝') { out += '}'; continue; }
+        out += c;
+      }
+      out = out.replace(/,\s*([}\]])/g, '$1');
+      return out;
+    }
+
+    function tryParse(s) {
+      try { return JSON.parse(s); }
+      catch (e) { lastErr = e; }
+      var fixed = repair(s);
+      if (fixed !== s) {
+        try { return JSON.parse(fixed); }
+        catch (e2) { lastErr = e2; }
+      }
+      return null;
+    }
+
+    var t = stripWrappers(raw);
+    var candidates = [t];
+    var idx = -1;
+    while ((idx = t.indexOf('{', idx + 1)) !== -1) {
+      var end = balancedEnd(t, idx);
+      if (end > idx) {
+        var seg = t.slice(idx, end + 1);
+        if (candidates.indexOf(seg) === -1) candidates.push(seg);
+      }
+    }
+
+    var structuralOk = false;
+    for (var i = 0; i < candidates.length; i++) {
+      var p = tryParse(candidates[i]);
+      if (!p || typeof p !== 'object' || Array.isArray(p)) continue;
+      structuralOk = true;
+      if (!validate || validate(p)) return p;
+    }
+
+    var m = /position\s+(\d+)/.exec(lastErr ? String(lastErr.message) : '');
+    var pos = m ? parseInt(m[1], 10) : -1;
+    var excerpt = pos >= 0 ? raw.slice(Math.max(0, pos - 90), pos + 90) : raw.slice(0, 180);
+    var reason = structuralOk
+      ? '模型返回的 JSON 不符合诊断结构'
+      : '模型返回不是合法 JSON（' + (lastErr ? lastErr.message : '无法解析') + '）';
+    var err = new Error(reason);
+    err.rawExcerpt = excerpt.replace(/\s+/g, ' ').slice(0, 200);
+    throw err;
   }
 
   /* ---------------- 工具调用（Tool Calling）----------------
@@ -374,9 +475,19 @@
       var inTok = usage.prompt_tokens || kbBudget.tokens + estimateTokens(userPrompt) + estimateTokens(systemPrompt);
       var outTok = usage.completion_tokens || estimateTokens(content);
       S.Monitor.recordTokens('diagnosis', cfg.model, inTok, outTok);
-      var parsed = extractJson(content);
-      if (!parsed.summary || !Array.isArray(parsed.causes) || !parsed.causes.length) {
-        throw new Error('接口返回结构不符合要求');
+      /* 传校验器：模型若输出多个 JSON（先分析后答案），逐个挑出符合诊断结构的那个 */
+      var parsed;
+      try {
+        parsed = extractJson(content, function (p) {
+          return !!(p.summary && Array.isArray(p.causes) && p.causes.length);
+        });
+      } catch (e) {
+        /* 推理模型的思考过程也占 completion_tokens；触及上限说明 JSON 很可能被截断 */
+        if (usage.completion_tokens && usage.completion_tokens >= AI_MAX_OUTPUT) {
+          e.rawExcerpt = String(e.rawExcerpt || '') +
+            '（输出已达 ' + AI_MAX_OUTPUT + ' tokens 上限，JSON 可能被截断）';
+        }
+        throw e;
       }
       return {
         summary: parsed.summary,
@@ -487,11 +598,15 @@
           throw err;
         }
         /* P0-2 + P0-3：真实失败计入可观测性并写审计，线上可追溯 */
+        /* 解析类失败附带模型原始返回片段，便于定位是工具乱答/解释文字/格式问题 */
+        var excerpt = (err && err.rawExcerpt) ? String(err.rawExcerpt) : '';
+        var detail = err.message + (excerpt ? ' · 原文片段：' + excerpt : '') + ' · 已回退本地规则推理';
         S.Monitor.record('ai:fail', err.message);
-        S.Audit.write('AI 诊断失败降级', 'ai', cfg.model, '真实接口',
-          err.message + ' · 已回退本地规则推理', '告警');
+        S.Audit.write('AI 诊断失败降级', 'ai', cfg.model, '真实接口', detail, '告警');
         var fallback = buildDemoResult(input, s);
-        fallback.fallbackReason = '真实 AI 接口调用失败（' + err.message + '），已回退到本地规则推理。';
+        fallback.fallbackReason = '真实 AI 接口调用失败（' + err.message + '），已回退到本地规则推理。' +
+          (excerpt ? ' 模型返回片段：' + excerpt : '') +
+          ' 请检查模型名与返回格式，或关闭工具调用后重试。';
         return fallback;
       });
     }

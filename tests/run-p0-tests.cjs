@@ -161,8 +161,8 @@ async function runAsyncChecks() {
 (async () => {
   await runAsyncChecks();
 
-  test('请求体含 max_tokens 硬上限 1200', () => {
-    assert.strictEqual(asyncResults.body.max_tokens, 1200, 'max_tokens 必须为 1200');
+  test('请求体含 max_tokens 硬上限 2400', () => {
+    assert.strictEqual(asyncResults.body.max_tokens, 2400, 'max_tokens 必须为 2400');
   });
 
   test('请求携带 AbortSignal（可取消）', () => {

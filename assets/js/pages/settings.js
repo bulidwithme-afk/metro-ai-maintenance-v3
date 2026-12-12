@@ -130,8 +130,14 @@
           '</label>' +
           '<div class="form-grid">' +
             UI.field({ name: 'endpoint', label: '接口地址', value: ai.endpoint, placeholder: 'https://api.example.com/v1', hint: 'OpenAI 兼容的 chat/completions 地址，可只填到 /v1' }) +
-            UI.field({ name: 'model', label: '模型名称', value: ai.model, placeholder: 'gpt-4o-mini 等' }) +
+            UI.field({ name: 'model', label: '模型名称', value: ai.model, placeholder: 'deepseek-chat 等' }) +
             UI.field({ name: 'apiKey', label: 'API Key', type: 'password', value: ai.apiKey, placeholder: 'sk-...', className: 'col-span-2', hint: '仅保存在本机浏览器 localStorage，不会上传到其他服务' }) +
+            UI.field({ name: 'timeout', label: '超时（秒）', type: 'number', value: ai.timeout || 45,
+              hint: '推理模型较慢，建议 45-90 秒；超时自动回退本地推理' }) +
+            '<label class="check-row">' +
+              '<input type="checkbox" id="ai-toolcalls"' + (ai.toolCalls !== false ? ' checked' : '') + '>' +
+              '<span><b>启用工具调用</b><br><span class="fs-xs muted">让模型按需检索知识库/车辆历史，减少等待、结果更准</span></span>' +
+            '</label>' +
           '</div>' +
           '<div class="row-wrap mt-4">' +
             '<button type="button" class="btn btn-primary" id="ai-save">保存配置</button>' +
@@ -348,6 +354,10 @@
         ai.endpoint = String(data.endpoint || '').trim();
         ai.model = String(data.model || '').trim();
         ai.apiKey = String(data.apiKey || '').trim();
+        var timeoutNum = parseInt(data.timeout, 10);
+        ai.timeout = isNaN(timeoutNum) || timeoutNum < 5 ? 45 : Math.min(timeoutNum, 300);
+        var tc = page.querySelector('#ai-toolcalls');
+        ai.toolCalls = tc ? tc.checked : true;
         if (ai.enabled && (!ai.endpoint || !ai.model)) {
           UI.toast('启用真实接口需要填写接口地址与模型名称', 'err');
           return;

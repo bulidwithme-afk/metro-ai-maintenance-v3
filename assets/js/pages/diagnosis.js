@@ -26,6 +26,15 @@
 
   function clamp(n, min, max) { return Math.max(min, Math.min(max, n)); }
 
+  function fmtDraftTime(ts) {
+    try {
+      var d = new Date(ts);
+      var p2 = function (n) { return n < 10 ? '0' + n : '' + n; };
+      return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) +
+        ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
+    } catch (e) { return ''; }
+  }
+
   /* ---------------- 本地规则推理（演示） ---------------- */
   function buildDemoResult(input, s) {
     var text = [input.symptom, input.description, input.system, input.vehicleType].join(' ');
@@ -161,10 +170,15 @@
      · 输出 max_tokens 硬上限 1200，杜绝无限生成烧钱
      · 输入按 token 预算裁剪知识库，避免超长上下文
      · 用量记账 + 失败写审计，成本与故障都可追溯 */
-  var AI_TIMEOUT_MS = 20000;
+  var AI_TIMEOUT_DEFAULT = 45000;  /* 推理模型较慢，默认 45s；可在设置页覆盖 */
   var AI_MAX_OUTPUT = 1200;
   var AI_INPUT_BUDGET = 6000;
   var AI_MAX_KB = 8;
+
+  function timeoutMs(cfg) {
+    var t = parseInt(cfg && cfg.timeout, 10);
+    return isNaN(t) || t < 5 ? AI_TIMEOUT_DEFAULT : Math.min(t, 300) * 1000;
+  }
 
   /* 粗粒度 token 估算：CJK 按 1.5/字，其余按 4 字符/token */
   function estimateTokens(text) {
@@ -206,6 +220,78 @@
     return JSON.parse(t);
   }
 
+  /* ---------------- 工具调用（Tool Calling）----------------
+     让模型按需调用本地工具取数，而不是一次性把所有上下文塞进 prompt。
+     标准 OpenAI 兼容格式，中转站/DeepSeek 均支持。若服务方不支持 tools，
+     首轮仍带预注入知识库（向后兼容），模型直接出答案即可。 */
+  var DIAG_TOOLS = [
+    {
+      type: 'function',
+      function: {
+        name: 'search_knowledge_base',
+        description: '检索城轨车辆检修知识库，返回与故障现象最相关的条目（故障原因、检查项、处理方法）。当已有信息不足或需要更多候选原因时调用。',
+        parameters: {
+          type: 'object',
+          properties: {
+            query: { type: 'string', description: '故障现象关键词' },
+            system: { type: 'string', description: '系统名称，如 制动、车门、牵引、转向架' },
+            limit: { type: 'integer', description: '返回条数 1-8' }
+          },
+          required: ['query']
+        }
+      }
+    },
+    {
+      type: 'function',
+      function: {
+        name: 'get_vehicle_history',
+        description: '查询指定车辆的历史故障记录与未完成任务，用于结合车况判断。',
+        parameters: {
+          type: 'object',
+          properties: { vehicleId: { type: 'string', description: '车辆ID' } },
+          required: ['vehicleId']
+        }
+      }
+    }
+  ];
+
+  function executeTool(name, args, s) {
+    args = args || {};
+    try {
+      if (name === 'search_knowledge_base') {
+        var q = [args.system, args.query].filter(Boolean).join(' ');
+        var limit = clamp(parseInt(args.limit, 10) || 4, 1, 8);
+        var hits = s.searchKb(q, '全部').slice(0, limit);
+        return {
+          tool: name, count: hits.length,
+          items: hits.map(function (k) {
+            return {
+              id: k.id, name: k.name, system: k.system, symptom: k.symptom,
+              causes: k.causes, checks: k.checks, handling: k.handling
+            };
+          })
+        };
+      }
+      if (name === 'get_vehicle_history') {
+        var v = s.vehicleById(args.vehicleId);
+        if (!v) return { tool: name, error: '车辆不存在' };
+        return {
+          tool: name, code: v.code, type: v.type, line: v.line,
+          status: v.status, mileage: v.mileage,
+          faults: s.faultsOf(v.id).slice(-5).map(function (f) {
+            return { symptom: f.symptom, system: f.system, status: f.status, occurredAt: f.occurredAt };
+          }),
+          tasks: s.tasksOf(v.id).filter(function (t) { return t.status !== '已完成'; }).slice(-5).map(function (t) {
+            return { title: t.title, status: t.status };
+          })
+        };
+      }
+      return { tool: name, error: '未知工具' };
+    } catch (e) {
+      return { tool: name, error: e.message };
+    }
+  }
+
   function callAi(input, s, opts) {
     opts = opts || {};
     var cfg = s.state.settings.ai || {};
@@ -214,6 +300,7 @@
     }
     var endpoint = cfg.endpoint.replace(/\/+$/, '');
     if (endpoint.indexOf('/chat/completions') === -1) endpoint += '/chat/completions';
+    var timeout = timeoutMs(cfg);
 
     var candidates = s.searchKb(input.system + ' ' + input.symptom, '全部').slice(0, AI_MAX_KB);
     /* P0-3：按 token 预算裁剪知识库上下文 */
@@ -239,40 +326,52 @@
     var headers = { 'Content-Type': 'application/json' };
     if (cfg.apiKey) headers.Authorization = 'Bearer ' + cfg.apiKey;
 
-    /* P0-3：20s 硬超时；signal 由调用方持有以便用户主动取消 */
+    /* P0-3 超时 + 用户取消。
+       关键修复：必须能区分「用户主动取消」与「超时自动中断」。
+       超时后 controller.abort() 抛出的 AbortError 若被当成普通取消，
+       页面会用 return 静默跳过结果区更新，界面就永远卡在"分析中…"。
+       这里超时时打上标记，让调用方把它当作一种可展示的失败。 */
     var controller = opts.controller || (typeof AbortController !== 'undefined' ? new AbortController() : null);
     var timer = null;
+    var timedOut = false;
     if (controller) {
-      timer = setTimeout(function () { controller.abort(); }, AI_TIMEOUT_MS);
+      timer = setTimeout(function () {
+        timedOut = true;
+        if (opts.onTimeout) opts.onTimeout();
+        controller.abort();
+      }, timeout);
       if (opts.onController) opts.onController(controller);
     }
     function clearTimer() { if (timer) { clearTimeout(timer); timer = null; } }
+    opts._state = opts._state || {};
+    opts._state.timedOut = function () { return timedOut; };
 
-    var fetchOpts = {
-      method: 'POST',
-      headers: headers,
-      body: JSON.stringify({
-        model: cfg.model,
-        temperature: 0.2,
-        max_tokens: AI_MAX_OUTPUT,   /* P0-3：输出硬上限，杜绝无限生成 */
-        messages: [
-          { role: 'system', content: AI_SYSTEM_PROMPT },
-          { role: 'user', content: userPrompt }
-        ]
-      })
-    };
-    if (controller) fetchOpts.signal = controller.signal;
+    /* 工具调用开关：默认开启，可在设置里关闭（settings.ai.toolCalls === false） */
+    var useTools = cfg.toolCalls !== false;
+    var toolTrace = [];
+    var systemPrompt = AI_SYSTEM_PROMPT +
+      (useTools ? ' 你可以调用 search_knowledge_base / get_vehicle_history 工具补充依据；' +
+        '工具返回的数据是唯一可信来源，不要编造知识库编号。' : '');
 
-    return fetch(endpoint, fetchOpts).then(function (res) {
-      clearTimer();
-      if (!res.ok) throw new Error('接口返回 HTTP ' + res.status);
-      return res.json();
-    }).then(function (json) {
-      var content = json && json.choices && json.choices[0] && json.choices[0].message && json.choices[0].message.content;
+    function doFetch(body) {
+      var fetchOpts = {
+        method: 'POST',
+        headers: headers,
+        body: JSON.stringify(body)
+      };
+      if (controller) fetchOpts.signal = controller.signal;
+      return fetch(endpoint, fetchOpts).then(function (res) {
+        clearTimer();
+        if (!res.ok) throw new Error('接口返回 HTTP ' + res.status);
+        return res.json();
+      });
+    }
+
+    /* 把模型输出解析成统一诊断结构（两轮共用） */
+    function parseAnswer(json, content) {
       if (!content) throw new Error('接口返回内容为空');
-      /* P0-3：记录真实 token 用量（服务端回传优先，否则用估算） */
       var usage = (json && json.usage) || {};
-      var inTok = usage.prompt_tokens || kbBudget.tokens + estimateTokens(userPrompt) + estimateTokens(AI_SYSTEM_PROMPT);
+      var inTok = usage.prompt_tokens || kbBudget.tokens + estimateTokens(userPrompt) + estimateTokens(systemPrompt);
       var outTok = usage.completion_tokens || estimateTokens(content);
       S.Monitor.recordTokens('diagnosis', cfg.model, inTok, outTok);
       var parsed = extractJson(content);
@@ -296,8 +395,70 @@
         confidence: parsed.confidence || '中等',
         basedOn: candidates.length,
         mode: 'ai',
-        model: cfg.model
+        model: cfg.model,
+        toolTrace: toolTrace
       };
+    }
+
+    /* 首轮请求：messages[1].content 仍是 JSON（兼容既有断言与不设 tools 的服务方） */
+    var firstMessages = [
+      { role: 'system', content: systemPrompt },
+      { role: 'user', content: userPrompt }
+    ];
+    var firstBody = {
+      model: cfg.model,
+      temperature: 0.2,
+      max_tokens: AI_MAX_OUTPUT,
+      messages: firstMessages
+    };
+    if (useTools) firstBody.tools = DIAG_TOOLS;
+
+    return doFetch(firstBody).then(function (json) {
+      var choice = json && json.choices && json.choices[0] && json.choices[0].message;
+      if (!choice) throw new Error('接口返回内容为空');
+
+      /* 无 tool_calls：模型直接作答（旧行为/服务方忽略 tools），立即返回 */
+      var calls = choice.tool_calls || [];
+      if (!calls.length || !useTools) {
+        return parseAnswer(json, choice.content);
+      }
+
+      /* 有 tool_calls：本地执行工具，把结果作为 role=tool 消息喂回，再要一次答案 */
+      var messages2 = [
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: userPrompt },
+        choice
+      ];
+      calls.forEach(function (call) {
+        var fn = call.function || {};
+        var args = {};
+        try { args = JSON.parse(fn.arguments || '{}'); } catch (e) { args = {}; }
+        var result = executeTool(fn.name, args, s);
+        toolTrace.push({ name: fn.name, args: args, count: result.count != null ? result.count : (result.items ? result.items.length : 0), error: result.error || null });
+        messages2.push({
+          role: 'tool',
+          tool_call_id: call.id || ('call_' + toolTrace.length),
+          content: JSON.stringify(result)
+        });
+      });
+
+      /* 第二轮重启超时计时（工具是本地执行，几乎不耗时） */
+      if (controller && timer === null) {
+        timer = setTimeout(function () {
+          timedOut = true;
+          if (opts.onTimeout) opts.onTimeout();
+          controller.abort();
+        }, timeout);
+      }
+      return doFetch({
+        model: cfg.model,
+        temperature: 0.2,
+        max_tokens: AI_MAX_OUTPUT,
+        messages: messages2
+      }).then(function (json2) {
+        var choice2 = json2 && json2.choices && json2.choices[0] && json2.choices[0].message;
+        return parseAnswer(json2, choice2 && choice2.content);
+      });
     });
   }
 
@@ -306,10 +467,23 @@
     var s = store();
     var cfg = s.state.settings.ai || {};
     if (cfg.enabled && cfg.endpoint && cfg.model) {
+      var state = (opts && opts._state) || {};
       return callAi(input, s, opts).catch(function (err) {
+        var isAbort = err && err.name === 'AbortError';
+        var isTimeout = isAbort && state.timedOut && state.timedOut();
+        /* 超时：按失败处理并降级，绝不静默 return —— 否则界面永久卡在"分析中" */
+        if (isTimeout) {
+          var msg = '请求超时（' + Math.round(timeoutMs(cfg) / 1000) + ' 秒无响应）';
+          S.Monitor.record('ai:timeout', msg);
+          S.Audit.write('AI 诊断超时', 'ai', cfg.model, '调用中', msg + ' · 已回退本地规则推理', '告警');
+          var fb = buildDemoResult(input, s);
+          fb.fallbackReason = msg + '，已自动回退到本地规则推理。可重试或检查接口地址/模型名。';
+          fb.timedOut = true;
+          return fb;
+        }
         /* 用户主动取消：单独抛出，不写失败指标、不伪装成降级结果 */
-        if (err && err.name === 'AbortError') {
-          S.Audit.write('AI 诊断取消', 'ai', cfg.model, '调用中', '用户取消或超时中断', '取消');
+        if (isAbort) {
+          S.Audit.write('AI 诊断取消', 'ai', cfg.model, '调用中', '用户主动取消', '取消');
           throw err;
         }
         /* P0-2 + P0-3：真实失败计入可观测性并写审计，线上可追溯 */
@@ -342,13 +516,27 @@
         '<div><b>真实 AI 接口诊断</b> · 模型 ' + UI.esc(result.model || '—') +
         '<br>结果由所配置的大模型基于知识库上下文生成，仍需检修人员现场确认。</div></div>';
 
+    var toolTrace = result.toolTrace || [];
+    var toolHtml = toolTrace.length
+      ? '<div class="alert alert-ai mt-2"><div><b>工具调用轨迹</b> · 模型主动调用了 ' + toolTrace.length + ' 次本地工具：<br>' +
+        toolTrace.map(function (t, i) {
+          var label = t.name === 'search_knowledge_base' ? '检索知识库' :
+            t.name === 'get_vehicle_history' ? '查询车辆历史' : t.name;
+          return (i + 1) + '. ' + UI.esc(label) +
+            (t.count != null ? '（返回 ' + t.count + ' 条）' : '') +
+            (t.error ? ' · <span class="text-danger">' + UI.esc(t.error) + '</span>' : '');
+        }).join('<br>') +
+        '</div></div>'
+      : '';
+
     var meta = '<div class="row-wrap fs-xs muted">' +
       '<span class="chip ' + (isDemo ? 'chip-demo' : 'chip-ai') + '">' + (isDemo ? '演示 · 规则推理' : 'AI · 大模型') + '</span>' +
       '<span>置信度 <b class="dim">' + UI.esc(result.confidence || '—') + '</b></span>' +
       '<span>参考知识库 <b class="dim">' + (result.refs || []).length + '</b> 条</span>' +
       '<span>候选原因 <b class="dim">' + (result.causes || []).length + '</b> 项</span>' +
+      (toolTrace.length ? '<span>工具调用 <b class="dim">' + toolTrace.length + '</b> 次</span>' : '') +
       (opts.createdAt ? '<span>生成于 ' + UI.esc(opts.createdAt) + '</span>' : '') +
-      '</div>';
+      '</div>' + toolHtml;
 
     var causeHtml = (result.causes || []).map(function (c, i) {
       return '<div class="cause-item">' +
@@ -396,6 +584,34 @@
     '</div>';
   }
 
+  /* ---------------- 诊断草稿持久化 ----------------
+     路由切走再回来时 Router.render 会重建 DOM，若不落盘，
+     用户填的表单与刚出的诊断结果会全部丢失（截图中"回到页面又是空的"）。
+     草稿存 localStorage，仅保存输入与结果，不含密钥。 */
+  var DRAFT_KEY = 'cg-ai-mro:v3:diagnosis-draft';
+  function loadDraft() {
+    try {
+      var raw = global.localStorage && global.localStorage.getItem(DRAFT_KEY);
+      if (!raw) return null;
+      var d = JSON.parse(raw);
+      if (!d || !d.input || !d.at) return null;
+      /* 24 小时过期，避免陈旧草稿长期占位 */
+      if (Date.now() - d.at > 24 * 3600 * 1000) { clearDraft(); return null; }
+      return d;
+    } catch (e) { return null; }
+  }
+  function saveDraft(d) {
+    try {
+      var payload = { input: d.input, result: d.result || null, status: d.status, at: d.at || Date.now() };
+      if (global.localStorage) global.localStorage.setItem(DRAFT_KEY, JSON.stringify(payload));
+    } catch (e) { /* 隐私模式/配额不足时静默降级，不影响诊断主流程 */ }
+  }
+  function clearDraft() {
+    try { if (global.localStorage) global.localStorage.removeItem(DRAFT_KEY); } catch (e) { /* noop */ }
+  }
+  /* 暴露给测试与手动重置 */
+  global.DiagnosisDraft = { load: loadDraft, save: saveDraft, clear: clearDraft, KEY: DRAFT_KEY };
+
   /* ---------------- 页面 ---------------- */
   var filter = { q: '', system: '全部', mode: '全部', vehicle: '全部' };
 
@@ -417,7 +633,11 @@
 
       if (tab === 'history') return '<section class="stack" id="page-diagnosis">' + tabs + historyView(s) + '</section>';
 
-      var preVehicle = ctx.query.vehicle && s.vehicleById(ctx.query.vehicle);
+      var draft = loadDraft();
+      var dIn = draft ? draft.input : null;
+      /* 优先级：URL 查询参数 > 草稿。这样从车辆档案跳转仍以 URL 为准 */
+      var preVehicleId = ctx.query.vehicle || (dIn && dIn.vehicleId) || '';
+      var preVehicle = preVehicleId && s.vehicleById(preVehicleId);
       var vehicleOpts = s.vehicles().map(function (v) {
         return { value: v.id, label: v.code + ' · ' + v.type + ' · ' + v.line };
       });
@@ -437,11 +657,16 @@
             name: 'vehicleId', label: '车辆编号', type: 'select', required: true,
             options: vehicleOpts, value: preVehicle ? preVehicle.id : '', placeholder: '请选择车辆'
           }) +
-          UI.field({ name: 'vehicleType', label: '车辆类型', type: 'select', options: CGStore.VEHICLE_TYPES, value: preVehicle ? preVehicle.type : '', placeholder: '选择或自动带出' }) +
-          UI.field({ name: 'system', label: '所属系统', type: 'select', required: true, options: CGStore.SYSTEMS, value: ctx.query.system || '', placeholder: '请选择系统' }) +
-          UI.field({ name: 'occurredAt', label: '发生时间', type: 'datetime-local', required: true, value: UI.nowLocal() }) +
-          UI.field({ name: 'symptom', label: '故障现象', required: true, className: 'col-span-2', value: ctx.query.symptom || '', placeholder: '如：2 位轴箱温度 78℃，高于同侧 15K，运行中有周期性异响' }) +
-          UI.field({ name: 'description', label: '补充描述', type: 'textarea', className: 'col-span-2', rows: 3, placeholder: '工况、持续时间、告警码、已做过的处理等（选填）' }) +
+          UI.field({ name: 'vehicleType', label: '车辆类型', type: 'select', options: CGStore.VEHICLE_TYPES,
+            value: (dIn && dIn.vehicleType) || (preVehicle ? preVehicle.type : ''), placeholder: '选择或自动带出' }) +
+          UI.field({ name: 'system', label: '所属系统', type: 'select', required: true, options: CGStore.SYSTEMS,
+            value: ctx.query.system || (dIn && dIn.system) || '', placeholder: '请选择系统' }) +
+          UI.field({ name: 'occurredAt', label: '发生时间', type: 'datetime-local', required: true,
+            value: (dIn && dIn.occurredAt) || UI.nowLocal() }) +
+          UI.field({ name: 'symptom', label: '故障现象', required: true, className: 'col-span-2',
+            value: ctx.query.symptom || (dIn && dIn.symptom) || '', placeholder: '如：2 位轴箱温度 78℃，高于同侧 15K，运行中有周期性异响' }) +
+          UI.field({ name: 'description', label: '补充描述', type: 'textarea', className: 'col-span-2', rows: 3,
+            value: (dIn && dIn.description) || '', placeholder: '工况、持续时间、告警码、已做过的处理等（选填）' }) +
         '</div>' +
         '<div class="row-wrap mt-4">' +
           '<button type="submit" class="btn btn-primary" id="diag-submit">' + UI.icon('spark') + '开始诊断</button>' +
@@ -450,9 +675,27 @@
           '<span class="fs-xs muted">车辆类型在选定车辆后会自动带出</span>' +
         '</div></form></div>';
 
-      var resultBox = '<div id="diag-result">' +
-        '<div class="card">' + UI.empty('spark', '还没有诊断结果', '填写上方表单并点击「开始诊断」，结果会展示在这里') + '</div>' +
-        '</div>';
+      /* 恢复上次诊断结果：切走再回来不应丢失刚出的结论 */
+      var restored = '<div class="card">' + UI.empty('spark', '还没有诊断结果', '填写上方表单并点击「开始诊断」，结果会展示在这里') + '</div>';
+      if (draft && draft.status === 'done' && draft.result) {
+        var dResult = draft.result;
+        var dInput = draft.input;
+        var restoredVehicle = dInput && dInput.vehicleId ? s.vehicleById(dInput.vehicleId) : null;
+        restored = '<div class="card">' +
+          UI.cardHead('上次诊断结果', '已自动恢复 · 请结合现场检查确认', '', 'spark') +
+          renderResult(dResult, dInput || {}, { createdAt: fmtDraftTime(draft.at) }) +
+          (restoredVehicle ? '' : '') +
+          '<div class="alert alert-ai mt-3">' + UI.icon('clock') +
+          '<div>这是本次会话上次生成的诊断结果（' + fmtDraftTime(draft.at) +
+          '）。如需重新诊断，修改表单后再次点击「开始诊断」。</div></div>' +
+          '<div class="row-wrap mt-3 no-print"><button class="btn btn-outline" id="diag-clear-draft">' +
+          UI.icon('refresh') + '清除并重新填写</button></div>' +
+          '</div>';
+      } else if (draft && (draft.status === 'cancelled' || draft.status === 'failed')) {
+        restored = '<div class="card">' + UI.empty('alert', '上次诊断未成功',
+          '上一次诊断被取消或失败，可修改表单后重新发起') + '</div>';
+      }
+      var resultBox = '<div id="diag-result">' + restored + '</div>';
 
       var side = '<div class="stack">' +
         '<div class="card">' + UI.cardHead('诊断能力说明', '', '', 'alert') +
@@ -492,9 +735,32 @@
       vehicleSel.addEventListener('change', function () {
         var v = store().vehicleById(vehicleSel.value);
         if (v) typeSel.value = v.type;
+        persistFormInput();
       });
 
+      /* 表单变更即保存输入草稿：即使没点诊断就切走，回来输入仍在 */
+      function persistFormInput() {
+        saveDraft({ input: UI.formData(form), result: null, status: 'typing', at: Date.now() });
+      }
+      ['input', 'change'].forEach(function (evt) {
+        form.addEventListener(evt, function (e) {
+          if (e.target && e.target.id === 'diag-submit') return;
+          persistFormInput();
+        });
+      });
+
+      var clearBtn = page.querySelector('#diag-clear-draft');
+      if (clearBtn) {
+        clearBtn.addEventListener('click', function () {
+          clearDraft();
+          form.reset();
+          resultBox.innerHTML = '<div class="card">' + UI.empty('spark', '还没有诊断结果', '填写上方表单并点击「开始诊断」，结果会展示在这里') + '</div>';
+          UI.toast('已清除上次诊断草稿', 'ok');
+        });
+      }
+
       page.querySelector('#diag-reset').addEventListener('click', function () {
+        clearDraft();
         form.reset();
         resultBox.innerHTML = '<div class="card">' + UI.empty('spark', '还没有诊断结果', '填写上方表单并点击「开始诊断」，结果会展示在这里') + '</div>';
       });
@@ -518,8 +784,25 @@
         var cfgNow = store().state.settings.ai || {};
         var realMode = !!(cfgNow.enabled && cfgNow.endpoint && cfgNow.model);
         if (realMode && cancelBtn) { cancelBtn.disabled = false; cancelBtn.style.display = ''; }
-        resultBox.innerHTML = '<div class="card"><div class="empty"><span class="em-icon">' + UI.icon('spark') + '</span>' +
-          '<b>正在分析故障现象</b><p>匹配知识库条目并生成候选原因…</p></div></div>';
+
+        /* 进度提示：显示阶段 + 倒计时，超时自动降级后必定被结果替换，
+           杜绝"分析中…"永久停留。 */
+        var pageTimeout = timeoutMs(cfgNow);
+        var progress = { n: 0, timer: null, deadline: Date.now() + pageTimeout };
+        function paintProgress() {
+          var left = Math.max(0, Math.ceil((progress.deadline - Date.now()) / 1000));
+          var stage = realMode
+            ? '正在调用大模型 · 检索知识库并生成候选原因'
+            : '正在匹配知识库条目并生成候选原因';
+          resultBox.innerHTML = '<div class="card"><div class="empty"><span class="em-icon">' + UI.icon('spark') + '</span>' +
+            '<b>正在分析故障现象</b><p>' + stage + '</p>' +
+            (realMode ? '<p class="fs-xs muted">最多等待 ' + Math.round(pageTimeout / 1000) +
+              ' 秒，超时将自动回退本地推理 · 剩余 ' + left + 's</p>' : '') +
+            '</div></div>';
+        }
+        paintProgress();
+        if (realMode) progress.timer = setInterval(paintProgress, 1000);
+        function stopProgress() { if (progress.timer) { clearInterval(progress.timer); progress.timer = null; } }
 
         var vehicle = store().vehicleById(data.vehicleId);
         var input = {
@@ -535,7 +818,7 @@
         /* v3.0 埋点：命中率统计 + 未命中回流（FR-06） */
         var hitList = store().searchKb(input.system + ' ' + input.symptom, '全部');
         var missLogged = false;
-        store.metricSearch(hitList.length > 0);
+        store().metricSearch(hitList.length > 0);
         if (!hitList.length) {
           var mm = store().logMiss(input.symptom, input.system, (S.Auth.me() || {}).id);
           if (mm) {
@@ -544,11 +827,13 @@
               input.system + ' · ' + input.symptom.slice(0, 24) + ' · 已进入未命中清单', '成功');
           }
         }
-        store.metricDiagnosis();
+        store().metricDiagnosis();
 
-        /* P0-3：controller 供用户取消；callAi 内部另设 20s 硬超时 */
+        /* P0-3：controller 供用户取消；callAi 内部另设硬超时 */
         var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        var aiState = {};
         function resetButtons() {
+          stopProgress();
           btn.disabled = false;
           btn.innerHTML = UI.icon('spark') + '开始诊断';
           if (cancelBtn) { cancelBtn.disabled = true; cancelBtn.style.display = 'none'; }
@@ -556,18 +841,21 @@
         if (cancelBtn) {
           cancelBtn.onclick = function () {
             if (controller) controller.abort();
+            stopProgress();
             cancelBtn.disabled = true;
             btn.disabled = false;
             btn.innerHTML = UI.icon('spark') + '开始诊断';
+            saveDraft({ input: input, result: null, status: 'cancelled', at: Date.now() });
             resultBox.innerHTML = '<div class="card"><div class="empty">' +
               '<span class="em-icon">' + UI.icon('alert') + '</span><b>诊断已取消</b>' +
               '<p>本次调用已中断，未产生费用或诊断记录。可重新发起。</p></div></div>';
           };
         }
 
-        runDiagnosis(input, { controller: controller }).then(function (result) {
+        runDiagnosis(input, { controller: controller, _state: aiState }).then(function (result) {
           resetButtons();
           window.__lastDiagnosis = { input: input, result: result };
+          saveDraft({ input: input, result: result, status: 'done', at: Date.now() });
 
           resultBox.innerHTML = '<div class="card">' +
             UI.cardHead('诊断结果', '请结合现场检查确认，勿直接作为处置依据', '', 'spark') +
@@ -625,10 +913,13 @@
           });
         }).catch(function (err) {
           resetButtons();
-          /* 用户取消时 onclick 已渲染「已取消」，不再覆盖 */
+          /* 仅"用户主动取消"会走到这里（超时已在 runDiagnosis 内降级走 then），
+             onclick 已渲染「已取消」，此处不再覆盖。 */
           if (err && err.name === 'AbortError') return;
+          saveDraft({ input: input, result: null, status: 'failed', at: Date.now() });
           resultBox.innerHTML = '<div class="card"><div class="empty">' +
-            '<span class="em-icon">' + UI.icon('alert') + '</span><b>诊断失败</b><p>' + UI.esc(err.message) + '</p></div></div>';
+            '<span class="em-icon">' + UI.icon('alert') + '</span><b>诊断失败</b><p>' + UI.esc(err.message) + '</p>' +
+            '<p class="fs-xs muted">请检查接口地址、模型名与密钥，或切换到演示模式验证流程。</p></div></div>';
         });
       });
     }

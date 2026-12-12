@@ -220,6 +220,113 @@ async function runAsyncChecks() {
     assert.ok(S.Monitor.snapshot().api5xx > errBefore, '失败应使 api5xx 增加');
   });
 
+  /* ---------- 工具调用（Tool Calling）两轮流程 ---------- */
+  section('[新增] 工具调用两轮流程与降级');
+
+  const toolCalls = [
+    { id: 'call_1', type: 'function', function: { name: 'search_knowledge_base', arguments: JSON.stringify({ system: '制动', query: '制动不缓解', limit: 3 }) } }
+  ];
+  const fetchBodies = [];
+  globalThis.fetch = function (url, opts) {
+    fetchBodies.push(JSON.parse(opts.body));
+    const n = fetchBodies.length;
+    if (n === 1) {
+      return Promise.resolve({
+        ok: true, status: 200,
+        json: () => Promise.resolve({
+          choices: [{ message: { role: 'assistant', tool_calls: toolCalls, content: null } }]
+        })
+      });
+    }
+    return Promise.resolve({
+      ok: true, status: 200,
+      json: () => Promise.resolve({
+        choices: [{ message: { content: JSON.stringify({
+          summary: '工具增强诊断', confidence: '较高',
+          causes: [{ name: '制动缸卡滞', match: 80, reason: '知识库命中', kbId: 'KB-B01' }],
+          evidence: ['工具返回 3 条'], checks: ['检查制动缸'], refs: [], advice: []
+        }) } }],
+        usage: { prompt_tokens: 200, completion_tokens: 60 }
+      })
+    });
+  };
+  fetchBodies.length = 0;
+  const toolResult = await Engine.run(input);
+  test('首轮请求携带 tools 定义', () => {
+    assert.ok(Array.isArray(fetchBodies[0].tools), '首轮应带 tools');
+    const names = fetchBodies[0].tools.map((t) => t.function.name);
+    assert.ok(names.indexOf('search_knowledge_base') > -1, '应含知识库检索工具');
+    assert.ok(names.indexOf('get_vehicle_history') > -1, '应含车辆历史工具');
+  });
+  test('模型发起 tool_calls 后进行第二轮请求', () => {
+    assert.strictEqual(fetchBodies.length, 2, '应恰好两轮');
+    const second = fetchBodies[1].messages;
+    assert.ok(second.some((m) => m.role === 'tool'), '第二轮应含 role=tool 消息');
+  });
+  test('工具结果本地执行并记入轨迹', () => {
+    assert.strictEqual(toolResult.mode, 'ai');
+    assert.ok(Array.isArray(toolResult.toolTrace) && toolResult.toolTrace.length === 1, '应记录 1 次工具调用');
+    assert.strictEqual(toolResult.toolTrace[0].name, 'search_knowledge_base');
+    assert.ok(toolResult.toolTrace[0].count > 0, '工具应返回条目');
+  });
+  test('工具调用结果被模型用于答案', () => {
+    assert.ok(toolResult.summary.indexOf('工具增强') > -1, '应返回第二轮答案');
+  });
+
+  /* ---------- 超时降级：AbortError + timedOut 标记 ---------- */
+  section('[新增] 超时区别于用户取消，必须降级出结果');
+  diagStore.state.settings.ai.timeout = 5;
+  globalThis.fetch = function (url, opts) {
+    return new Promise((resolve, reject) => {
+      opts.signal.addEventListener('abort', () => {
+        const e = new Error('aborted'); e.name = 'AbortError'; reject(e);
+      });
+    });
+  };
+  const timedOutResult = await (async () => {
+    // 触发 abort：用一个已 abort 的 controller，并让 _state.timedOut 返回 true
+    globalThis.fetch = function (url, opts) {
+      return new Promise((resolve, reject) => {
+        opts.signal.addEventListener('abort', () => {
+          const e = new Error('timeout'); e.name = 'AbortError'; reject(e);
+        });
+      });
+    };
+    const st2 = {};
+    const ctrl = new AbortController();
+    const p = Engine.run(input, { controller: ctrl, _state: st2 });
+    // 等 callAi 把 timedOut 注入 _state 后再标记超时并 abort
+    await new Promise((r) => setTimeout(r, 5));
+    st2.timedOut = () => true;
+    ctrl.abort();
+    return await p;
+  })();
+  test('超时返回降级结果（demo）而非抛出', () => {
+    assert.strictEqual(timedOutResult.mode, 'demo', '超时应降级出结果');
+    assert.ok(timedOutResult.timedOut === true, '应标记 timedOut');
+    assert.ok(timedOutResult.fallbackReason.indexOf('超时') > -1, '应说明超时原因');
+  });
+
+  /* ---------- 草稿持久化 ---------- */
+  section('[新增] 诊断草稿持久化');
+  const Draft = globalThis.DiagnosisDraft;
+  test('草稿保存后可读取', () => {
+    Draft.clear();
+    Draft.save({ input: { symptom: '测试现象' }, result: { summary: 'x' }, status: 'done', at: Date.now() });
+    const d = Draft.load();
+    assert.ok(d && d.input.symptom === '测试现象', '草稿应恢复输入');
+    assert.strictEqual(d.status, 'done');
+  });
+  test('草稿清除后为空', () => {
+    Draft.clear();
+    assert.strictEqual(Draft.load(), null);
+  });
+  test('过期草稿自动失效', () => {
+    Draft.save({ input: { symptom: '旧' }, status: 'done', at: Date.now() - 25 * 3600 * 1000 });
+    assert.strictEqual(Draft.load(), null, '超过24小时的草稿应失效');
+    Draft.clear();
+  });
+
   console.log('\n========================================');
   console.log(`通过 ${passed} 项，失败 ${failures.length} 项`);
   if (failures.length) {

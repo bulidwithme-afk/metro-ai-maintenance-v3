@@ -798,8 +798,23 @@
 
   var ConsolePage = {
     nav: function () { return current === 'audit' ? 'audit' : 'console'; },
-    title: '运营中心',
-    subtitle: '知识审核 · 未命中回流 · 交接班 · 冲突裁决 · 审计 · 账号 · 备份',
+    /* Router 在 render 之前读取 title/subtitle，因此不能用 render 里改写的
+       this.title（会慢一拍）。改为按当前路由 tab 实时计算。 */
+    title: function (ctx) {
+      var k = (ctx && ctx.params && ctx.params.tab) ||
+              (ctx && ctx.query && ctx.query.tab) || 'review';
+      var allowed = visibleTabs();
+      var hit = allowed.filter(function (t) { return t.key === k; })[0];
+      var key = hit ? k : (allowed[0] && allowed[0].key);
+      var def = key ? tabDef(key) : null;
+      return def ? '运营中心 · ' + def.label : '运营中心';
+    },
+    subtitle: function (ctx) {
+      var k = (ctx && ctx.params && ctx.params.tab) || 'review';
+      return k === 'audit'
+        ? '全量操作留痕，只追加不可篡改'
+        : 'v3.0 生产化管控台 · 当前身份 ' + S.Auth.name() + '（' + S.Auth.role() + '）';
+    },
 
     render: function (ctx) {
       var want = (ctx && ctx.params && ctx.params.tab) || (ctx && ctx.query && ctx.query.tab) || 'review';
@@ -813,11 +828,8 @@
       var hit = allowed.filter(function (t) { return t.key === want; })[0];
       current = hit ? want : allowed[0].key;
 
-      var def = tabDef(current);
-      this.title = '运营中心 · ' + def.label;
-      this.subtitle = def.key === 'audit'
-        ? '全量操作留痕，只追加不可篡改'
-        : 'v3.0 生产化管控台 · 当前身份 ' + S.Auth.name() + '（' + S.Auth.role() + '）';
+      /* title/subtitle 由上方函数式定义按 ctx 实时计算，切勿在此改写，
+         否则函数会被覆盖成字符串，Router 下次读到的是上一次的旧值 */
 
       return '<section class="stack" id="page-console">' + tabsHtml() +
         '<div id="console-body">' + bodyOf(current) + '</div></section>';
@@ -837,6 +849,10 @@
         }
         handleAction(e, page);
       });
+
+      /* 首次进入即绑定本地控件（筛选框、创建备份、交接班等）。
+         此前只在 refresh() 重绘后才绑定，导致首次进入这些按钮无响应。 */
+      bindLocal(page);
     }
   };
 

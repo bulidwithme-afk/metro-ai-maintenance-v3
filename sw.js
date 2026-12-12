@@ -5,7 +5,7 @@
    ========================================================= */
 'use strict';
 
-var CACHE = 'cg-mro-v3.0.0';
+var CACHE = 'cg-mro-v3.0.1';
 
 var ASSETS = [
   './',
@@ -78,17 +78,19 @@ self.addEventListener('fetch', function (e) {
     return;
   }
 
-  // 静态资源：先给缓存，再后台更新
+  // 静态资源：网络优先，确保改版后用户拿到的是最新代码；
+  // 断网时回落缓存，保证车间无网环境仍可用（FR-11）。
   e.respondWith(
-    caches.match(req).then(function (hit) {
-      var net = fetch(req).then(function (res) {
-        if (res && res.status === 200) {
-          var copy = res.clone();
-          caches.open(CACHE).then(function (c) { c.put(req, copy); });
-        }
-        return res;
-      }).catch(function () { return hit; });
-      return hit || net;
+    fetch(req).then(function (res) {
+      if (res && res.status === 200) {
+        var copy = res.clone();
+        caches.open(CACHE).then(function (c) { c.put(req, copy); });
+      }
+      return res;
+    }).catch(function () {
+      return caches.match(req).then(function (hit) {
+        return hit || new Response('', { status: 504, statusText: 'offline' });
+      });
     })
   );
 });

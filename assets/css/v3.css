@@ -304,6 +304,9 @@ body.auth-locked { overflow: hidden; }
 
 /* ================= 离线横幅 ================= */
 .offline-bar {
+  /* app-shell 是两列 grid（sidebar + app-main），横幅作为其首个子元素
+     必须横跨整列，否则会占用 sidebar 的第 1 列，把侧栏与主内容挤错位 */
+  grid-column: 1 / -1;
   position: sticky;
   top: 0;
   z-index: 80;

@@ -162,6 +162,14 @@
               var r = opts.beforeResolve(el);
               if (r === false) return;
             }
+            /* 兼容回调式调用：多数页面用 onOk 承载确认后的业务逻辑
+               （退出登录、审核通过、账号启停、重置密码、知识库发布等）。
+               此前只 resolve Promise 而未调用 onOk，导致这些按钮点击后
+               弹窗关闭但业务动作从未执行。onOk 返回 false 时阻止关闭。 */
+            if (typeof opts.onOk === 'function') {
+              var ret = opts.onOk(el);
+              if (ret === false) return;
+            }
             resolve(true);
             close();
           });

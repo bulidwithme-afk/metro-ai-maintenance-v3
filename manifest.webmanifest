@@ -1,0 +1,19 @@
+{
+  "name": "城轨车辆AI检修 · 智能运维平台",
+  "short_name": "车辆AI检修",
+  "description": "车辆档案、检修任务、故障知识库、AI 辅助诊断与考核报表",
+  "lang": "zh-CN",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#050f1c",
+  "theme_color": "#050f1c",
+  "icons": [
+    {
+      "src": "assets/img/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

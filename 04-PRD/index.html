@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>城轨车辆AI检修平台 · 产品需求文档（PRD）</title>
+<style>
+  :root{
+    --bg:#f5f7fa; --card:#fff; --ink:#1f2d3d; --sub:#5e6d82; --line:#dde4ee;
+    --blue:#2f6fed; --green:#0f9d6e; --green-l:#e6f7f0; --orange:#e88a1a; --orange-l:#fdf3e5;
+    --red:#d64550; --red-l:#fdecec; --code:#f4f6f9;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:var(--bg);color:var(--ink);line-height:1.75;font-size:14.5px;padding:36px 16px 64px}
+  .doc{max-width:960px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:44px 52px;box-shadow:0 2px 8px rgba(31,45,61,.07)}
+  .doc-head{text-align:center;border-bottom:2px solid var(--line);padding-bottom:26px;margin-bottom:26px}
+  .doc-head h1{font-size:26px;margin-bottom:10px}
+  .doc-head .ver{color:var(--sub);font-size:13px}
+  h2{font-size:19px;margin:34px 0 14px;padding-left:12px;border-left:4px solid var(--blue)}
+  h3{font-size:15.5px;margin:20px 0 10px;color:#2c3e50}
+  p{margin:8px 0}
+  ul,ol{margin:8px 0 8px 22px}
+  li{margin:4px 0}
+  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13.5px}
+  th{background:#f0f4f9;text-align:left}
+  th,td{border:1px solid var(--line);padding:8px 12px;vertical-align:top}
+  code{background:var(--code);border:1px solid var(--line);border-radius:4px;padding:1px 6px;font-family:Consolas,monospace;font-size:12.5px}
+  .toc{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:18px 26px;margin-bottom:10px}
+  .toc ol{columns:2;column-gap:36px;margin-top:8px}
+  .toc a{color:var(--blue);text-decoration:none}
+  .p0{display:inline-block;background:var(--red-l);color:var(--red);border-radius:4px;padding:0 8px;font-size:12px;font-weight:700}
+  .p1{display:inline-block;background:var(--orange-l);color:var(--orange);border-radius:4px;padding:0 8px;font-size:12px;font-weight:700}
+  .p2{display:inline-block;background:#eef1f6;color:var(--sub);border-radius:4px;padding:0 8px;font-size:12px;font-weight:700}
+  .note{background:#f0f4fd;border-left:4px solid var(--blue);border-radius:0 8px 8px 0;padding:10px 14px;margin:12px 0;font-size:13.5px}
+  .metric{display:inline-block;background:var(--green-l);color:var(--green);border-radius:4px;padding:0 8px;font-size:12px;font-weight:700;margin-right:6px}
+  footer{margin-top:40px;padding-top:16px;border-top:1px dashed var(--line);color:var(--sub);font-size:12.5px;text-align:center}
+  @media(max-width:640px){.doc{padding:24px 20px}.toc ol{columns:1}}
+</style>
+</head>
+<body>
+<div class="doc">
+  <div class="doc-head">
+    <h1>城轨车辆AI检修平台 · 产品需求文档（PRD）</h1>
+    <div class="ver">文档版本 v2.0 ｜ 状态：评审稿 ｜ 更新日期 2026-11-09 ｜ 作者：产品组 ｜ 评审记录：v2.0 初稿待评审</div>
+  </div>
+
+  <nav class="toc">
+    <b>目录</b>
+    <ol>
+      <li><a href="#s1">文档信息与变更记录</a></li>
+      <li><a href="#s2">项目背景与目标</a></li>
+      <li><a href="#s3">名词与术语定义</a></li>
+      <li><a href="#s4">目标用户与使用场景</a></li>
+      <li><a href="#s5">需求范围（包含 / 不包含）</a></li>
+      <li><a href="#s6">功能需求清单（含优先级）</a></li>
+      <li><a href="#s7">非功能需求（性能/安全/兼容性）</a></li>
+      <li><a href="#s8">业务流程与状态流转</a></li>
+      <li><a href="#s9">验收标准</a></li>
+      <li><a href="#s10">风险与遗留问题</a></li>
+    </ol>
+  </nav>
+
+  <!-- ============ 1 文档信息 ============ -->
+  <h2 id="s1">一、文档信息与变更记录</h2>
+  <table>
+    <tr><th style="width:14%">版本</th><th style="width:16%">日期</th><th>变更内容</th></tr>
+    <tr><td>v2.0</td><td>2026-11-09</td><td>结构化知识库底座定稿（21 条 × 10 字段）；补充 AI 诊断、任务闭环、数据统计的完整需求与验收标准；补充非功能需求与风险清单。</td></tr>
+    <tr><td>v1.0</td><td>（初版）</td><td>平台基础功能：车辆档案、检修任务、检修记录。</td></tr>
+  </table>
+
+  <!-- ============ 2 背景与目标 ============ -->
+  <h2 id="s2">二、项目背景与目标</h2>
+  <h3>2.1 背景与要解决的问题</h3>
+  <p>地铁车辆检修依赖转向架、制动、牵引、辅助供电、车门、空调、列车网络控制等 7 大系统的专业知识。当前普遍存在三类痛点：</p>
+  <ul>
+    <li><b>知识分散难沉淀</b>：维修手册、故障代码、处理流程散落在纸质规程、老师傅经验和零散文档中，新员工上手慢，老师傅经验难以复用；</li>
+    <li><b>排障依赖个人经验</b>：故障定位靠"翻手册 + 打电话问师傅"，排查路径不统一，处理时长波动大；</li>
+    <li><b>过程数据割裂</b>：故障、检修任务、检修记录互相脱节，闭环率、完成率等管理指标靠人工汇总，口径不一致且滞后。</li>
+  </ul>
+  <h3>2.2 产品定位</h3>
+  <p>把 7 大检修系统的维修手册、故障代码、处理流程录入为<b>结构化知识库（21 条，每条 10 个字段）</b>，搭建成一个<b>可被 AI 检索问答的底座</b>，并在此之上提供 AI 辅助诊断与业务闭环管理。先做「轻量单机、开箱即用」的纯前端形态，验证知识库与诊断闭环的价值，再按需接入云端与大模型。</p>
+  <h3>2.3 成功指标（口径明确）</h3>
+  <table>
+    <tr><th style="width:24%">指标</th><th style="width:34%">口径</th><th>目标值（试运行 3 个月）</th></tr>
+    <tr><td>知识库可用率</td><td>10 字段完整且无冗余的条目数 ÷ 知识库总条目数</td><td><span class="metric">100%</span>（21/21，自动化测试保障）</td></tr>
+    <tr><td>知识检索命中率</td><td>输入现象关键词后返回 ≥1 条相关条目的检索次数占比</td><td><span class="metric">≥80%</span>（估算，试运行期校准）</td></tr>
+    <tr><td>诊断采纳率</td><td>AI 诊断推荐原因与实际定位一致的诊断次数占比</td><td><span class="metric">≥70%</span>（估算，试运行期校准）</td></tr>
+    <tr><td>故障闭环率</td><td>已闭环故障数 ÷ 故障总数</td><td><span class="metric">≥85%</span></td></tr>
+    <tr><td>任务按时完成率</td><td>非逾期完成任务数 ÷ 任务总数（逾期 = 未完成且计划结束早于今日）</td><td><span class="metric">≥90%</span></td></tr>
+    <tr><td>平均排障定位时长</td><td>故障上报到定位到具体部件的平均时长（对照使用前基线）</td><td><span class="metric">下降 ≥30%</span>（估算）</td></tr>
+  </table>
+
+  <!-- ============ 3 术语 ============ -->
+  <h2 id="s3">三、名词与术语定义</h2>
+  <table>
+    <tr><th style="width:26%">术语</th><th>定义</th></tr>
+    <tr><td>结构化知识库</td><td>以固定字段存储的故障知识集合。本期规模：7 大检修系统 × 3 条 = 21 条；每条固定 10 字段：编号（ID）、所属系统、故障名称、故障现象、可能原因、检查方法、处理建议、适用范围、参考资料、关键词标签。</td></tr>
+    <tr><td>知识条目 ID</td><td>格式 <code>KB-&lt;系统缩写&gt;-&lt;两位序号&gt;</code>，如 KB-BRK-01（制动 01）、KB-NET-02（网络控制 02），全局唯一。</td></tr>
+    <tr><td>AI 辅助诊断</td><td>基于知识库匹配与规则推理（或接入的大模型），对录入的故障现象输出结构化诊断结论的能力。诊断结论为<b>辅助参考</b>，不替代规程与人工判断。</td></tr>
+    <tr><td>演示模式</td><td>未配置外部大模型接口时的诊断模式，使用本地知识库规则推理，界面明确标注。</td></tr>
+    <tr><td>故障闭环</td><td>故障从上报到处置完成、复测合格的状态终点。闭环率 = 已闭环故障 ÷ 故障总数。</td></tr>
+    <tr><td>检修记录归档</td><td>任务标记完成时自动生成、与任务一一对应的记录；重复完成更新原记录，不重复生成。</td></tr>
+    <tr><td>检查清单模板</td><td>按任务类型（日检/月检/专项检修/临修/架修）自动生成的检查项集合，每项含检查内容、标准与结果。</td></tr>
+  </table>
+
+  <!-- ============ 4 用户与场景 ============ -->
+  <h2 id="s4">四、目标用户与使用场景</h2>
+  <h3>4.1 目标用户画像</h3>
+  <table>
+    <tr><th style="width:16%">角色</th><th style="width:24%">身份背景</th><th style="width:22%">核心目标</th><th style="width:20%">使用终端</th><th>能力水平</th></tr>
+    <tr><td>检修工人</td><td>车辆段一线作业人员，按任务执行日检/月检/临修</td><td>快速查到故障原因与处理步骤，按清单完成作业</td><td>移动端 / 车间工位机</td><td>新手为主，需清晰步骤引导</td></tr>
+    <tr><td>检修工程师</td><td>负责故障分析与技术攻关</td><td>用 AI 诊断缩小排查范围，沉淀典型案例</td><td>PC 端</td><td>熟练，关注原因排序与证据</td></tr>
+    <tr><td>技术/质量主管</td><td>管理检修质量与知识库内容</td><td>掌握闭环率/完成率等指标，维护知识条目</td><td>PC 端</td><td>熟练，关注统计口径</td></tr>
+    <tr><td>系统管理员</td><td>负责平台配置与数据资产</td><td>配置 AI 接口、备份与迁移数据</td><td>PC 端</td><td>熟练</td></tr>
+  </table>
+  <h3>4.2 核心使用场景</h3>
+  <table>
+    <tr><th style="width:8%">编号</th><th style="width:22%">场景</th><th>场景描述与关键诉求</th></tr>
+    <tr><td>SC-01</td><td>正线故障应急（检修工人）</td><td>运营中车辆报「制动不缓解」。工人打开知识库按"制动"筛选 → 检索 KB-BRK-01 → 按检查方法逐项排查 → 按"单点不缓解立即隔离该车制动并限速回段"的量化建议先处置。<b>诉求：10 秒内找到对应条目，处置阈值一眼可见。</b></td></tr>
+    <tr><td>SC-02</td><td>故障定位分析（检修工程师）</td><td>录入车辆+系统+现象描述 → AI 诊断返回原因排序（含匹配度%）、检查建议与知识引用 → 工程师按建议顺序排查，实际原因补录到故障记录形成闭环。<b>诉求：结论可解释（证据+引用），信息不足时不编造。</b></td></tr>
+    <tr><td>SC-03</td><td>任务执行与归档（检修工人）</td><td>接到日检任务 → 打开任务详情 → 按自动生成的 5 项检查清单逐项填写 → 标记完成，系统自动归档检修记录。<b>诉求：清单模板开箱即用，完成动作一步到位。</b></td></tr>
+    <tr><td>SC-04</td><td>质量复盘（技术/质量主管）</td><td>月度查看故障闭环率、任务完成率、逾期任务与故障系统分布 → 识别高频故障系统 → 安排专项检修或扩充知识库条目。<b>诉求：指标实时、口径统一，可下钻到具体车辆。</b></td></tr>
+    <tr><td>SC-05</td><td>知识库运营（技术/质量主管）</td><td>新车型引入或批次性故障出现 → 导出 JSON 离线补充条目 → 导入更新知识库 → 通过检索验证新条目可命中。<b>诉求：条目结构固定（10 字段），导入导出不破坏数据。</b></td></tr>
+    <tr><td>SC-06</td><td>部署与备份（系统管理员）</td><td>项目文件夹复制到段内电脑 → 双击 index.html 即用 → 每周导出 JSON 备份。<b>诉求：零安装、离线可用、备份可恢复。</b></td></tr>
+  </table>
+
+  <!-- ============ 5 范围 ============ -->
+  <h2 id="s5">五、需求范围</h2>
+  <h3>5.1 本期包含</h3>
+  <ul>
+    <li>结构化知识库底座：7 系统 × 3 条 = 21 条 × 10 字段，检索、筛选、详情、AI 引用；</li>
+    <li>AI 故障诊断（演示模式规则推理 + 可选大模型接口）；</li>
+    <li>车辆档案、故障管理、检修任务（5 类模板清单）、检修记录自动归档；</li>
+    <li>数据统计看板（实时计算）、JSON 导入导出、系统设置。</li>
+  </ul>
+  <h3>5.2 本期不包含（后续版本池）</h3>
+  <ul>
+    <li>多用户账号体系与权限管理（RBAC）——本期单机单浏览器数据；</li>
+    <li>云端存储与多端同步；</li>
+    <li>知识条目的界面化新增/编辑（本期通过 JSON 导入维护）；</li>
+    <li>车载实时数据（轴温/压力等）自动接入与预警推送；</li>
+    <li>大模型 RAG 向量检索（本期为关键词匹配 + 规则推理）。</li>
+  </ul>
+
+  <!-- ============ 6 功能需求 ============ -->
+  <h2 id="s6">六、功能需求清单（含优先级）</h2>
+  <p>优先级定义：<b class="p0">Must</b> 本期必须（支撑核心闭环）　<b class="p1">Should</b> 本期应该　<b class="p2">Could</b> 本期可选。每条需求含 Given/When/Then 验收要点，完整验收标准见第九章。</p>
+  <table>
+    <tr><th style="width:8%">编号</th><th style="width:20%">功能</th><th style="width:10%">优先级</th><th>需求描述与验收要点</th></tr>
+    <tr><td>FR-01</td><td>结构化知识库（底座）</td><td><b class="p0">Must</b></td><td>内置 21 条知识（7 系统 × 3 条），每条固定 10 字段且无冗余字段；ID 全局唯一（KB-XXX-nn）；causes 按排查优先级排列，handling 含量化处置阈值。GWT：Given 初始化完成，When 调用 <code>kb()</code>，Then 返回 21 条且字段校验全通过。</td></tr>
+    <tr><td>FR-02</td><td>知识库检索</td><td><b class="p0">Must</b></td><td>searchKb(query, system) 支持关键词分词匹配（名称/现象/原因/检查/处理/标签/范围）与系统筛选；知识库页、全局搜索、诊断引擎三入口共用该接口，口径一致。GWT：Given 检索"制动 不缓解"，Then 命中 KB-BRK-01；Given 无命中，Then 返回空并给换词建议。</td></tr>
+    <tr><td>FR-03</td><td>知识条目详情</td><td><b class="p0">Must</b></td><td>详情页按"现象 → 原因（优先级）→ 检查方法 → 处理建议"呈现，附适用范围、参考资料、标签与关联数据（同系统故障数、引用本条目的诊断数）。</td></tr>
+    <tr><td>FR-04</td><td>AI 故障诊断（演示模式）</td><td><b class="p0">Must</b></td><td>录入车辆+系统+现象（必填校验）后生成结构化结果：结论摘要、置信度（较高/中等）、原因排序（匹配度%）、检查建议、知识库引用（refs）、操作建议；制动类现象必须命中制动知识条目。GWT：Given 现象描述过短或无命中，Then 明确提示补充且<b>不编造高置信度结论</b>。</td></tr>
+    <tr><td>FR-05</td><td>AI 接口配置</td><td><b class="p1">Should</b></td><td>系统设置可配置大模型端点/模型/密钥；留空回落演示模式并在界面标注模式与所用模型。</td></tr>
+    <tr><td>FR-06</td><td>车辆档案管理</td><td><b class="p0">Must</b></td><td>新增/编辑/删除车辆；编号唯一且 3-16 位字母数字短横线；投运日期不得晚于今天；删除级联删除关联数据并提示数量。详情页聚合该车全部故障/任务/记录/诊断。</td></tr>
+    <tr><td>FR-07</td><td>故障管理</td><td><b class="p0">Must</b></td><td>故障录入（车辆/系统/现象/时间必填）、严重度（高/中/低）、状态流转（待处理→处理中→已闭环）；诊断结果可关联故障。</td></tr>
+    <tr><td>FR-08</td><td>检修任务管理</td><td><b class="p0">Must</b></td><td>5 类任务模板清单自动生成（日检 5 项/月检 6 项/专项 5 项/临修 5 项/架修 6 项）；状态流转 待处理→进行中→已完成；计划完成早于开始被拒绝；检查项结果四态（合格/不合格/不适用/未检）。</td></tr>
+    <tr><td>FR-09</td><td>完成归档与闭环联动</td><td><b class="p0">Must</b></td><td>任务标记完成时自动生成检修记录（与任务一一对应，重复完成不重复生成）；存在不合格项时结论标记"不合格"且关联故障保持"处理中"；无不合格项时关联故障自动"已闭环"。编辑任务改状态为已完成同样走归档流程。</td></tr>
+    <tr><td>FR-10</td><td>数据统计</td><td><b class="p0">Must</b></td><td>闭环率、完成率、逾期任务、故障系统分布（7 系统）、近 6 个月任务趋势、车辆故障 Top6、严重度分布——全部由真实记录实时计算，<b>禁止写死数字</b>。</td></tr>
+    <tr><td>FR-11</td><td>数据导入导出</td><td><b class="p1">Should</b></td><td>JSON 全量导出/导入；非法 JSON 与缺少 vehicles/tasks 数组的导入被拒绝且不破坏现有数据；导入后知识库为空时回落种子 21 条。</td></tr>
+    <tr><td>FR-12</td><td>演示数据与重置</td><td><b class="p1">Should</b></td><td>首次使用自动初始化演示数据（8 车辆/12 故障/16 任务/21 知识/3 诊断）并显示"演示数据"标识；"清空业务数据"保留知识库 21 条；可一键恢复演示数据。</td></tr>
+    <tr><td>FR-13</td><td>全局搜索</td><td><b class="p2">Could</b></td><td>顶栏搜索跨车辆编号/任务/知识库联想跳转。</td></tr>
+    <tr><td>FR-14</td><td>移动端适配</td><td><b class="p1">Should</b></td><td>窄屏自动切换底部 Tab 导航（首页/诊断/任务/车辆/统计），侧边栏收纳为抽屉。</td></tr>
+    <tr><td>FR-15</td><td>自动化测试</td><td><b class="p0">Must</b></td><td>Node 运行 <code>tests/run-tests.cjs</code>，覆盖种子数据/车辆/任务记录/统计口径/知识库与诊断/导入导出/清空保留知识库共 25 项断言，全部通过方可发布。</td></tr>
+  </table>
+
+  <!-- ============ 7 非功能需求 ============ -->
+  <h2 id="s7">七、非功能需求</h2>
+  <h3>7.1 性能</h3>
+  <table>
+    <tr><th style="width:30%">指标</th><th>要求</th></tr>
+    <tr><td>页面首屏加载</td><td>本地/内网环境下首页可交互时间 ≤2 秒（纯静态资源，估算值）</td></tr>
+    <tr><td>知识库检索响应</td><td>21 条规模下任意关键词检索 ≤100ms（估算；架构上支持数百条无感知劣化）</td></tr>
+    <tr><td>诊断响应</td><td>演示模式（本地规则推理）≤1 秒；外部大模型模式以接口实测为准，超时 ≥30 秒给出失败提示并保留输入</td></tr>
+    <tr><td>数据容量</td><td>localStorage 5MB 配额内支持 ≥1 万条业务记录；超限写操作静默失败不崩溃（隐私模式兼容）</td></tr>
+    <tr><td>列表渲染</td><td>单页列表 ≥200 条时不出现可感知卡顿（虚拟化或分页按需）</td></tr>
+  </table>
+  <h3>7.2 安全</h3>
+  <table>
+    <tr><th style="width:30%">项</th><th>要求</th></tr>
+    <tr><td>数据本地化</td><td>全部业务数据仅存本机浏览器 localStorage，不上传服务器；密钥仅保存在本机配置中</td></tr>
+    <tr><td>输入防护</td><td>所有用户输入渲染前转义（XSS 防护），文件名/编号做格式白名单校验</td></tr>
+    <tr><td>数据完整性</td><td>schema 版本校验（v2）；损坏数据自动重建种子；导入前格式校验，失败不落库</td></tr>
+    <tr><td>误操作防护</td><td>删除车辆等级联操作前明确提示影响数量；建议操作前导出备份</td></tr>
+    <tr><td>AI 输出安全</td><td>诊断结论必须附证据与知识引用，可溯源；信息不足时明示不确定，禁止编造结论；现场处置以官方规程为准（界面与文档显著提示）</td></tr>
+  </table>
+  <h3>7.3 兼容性</h3>
+  <table>
+    <tr><th style="width:30%">范围</th><th>要求</th></tr>
+    <tr><td>浏览器</td><td>Chrome/Edge 88+ 及同等内核；核心功能（浏览/检索/诊断）不依赖网络</td></tr>
+    <tr><td>设备</td><td>PC（≥1280px）与移动端（≥375px）自适应；触控目标 ≥44px</td></tr>
+    <tr><td>数据格式</td><td>导出 JSON 为 UTF-8 标准 JSON；导入兼容本平台 v2 schema 导出文件</td></tr>
+    <tr><td>离线环境</td><td>除外部大模型诊断外，全功能离线可用</td></tr>
+    <tr><td>可访问性</td><td>skip-link 跳转、aria 标签、键盘可达、Toast 使用 role=status 播报</td></tr>
+  </table>
+
+  <!-- ============ 8 流程 ============ -->
+  <h2 id="s8">八、业务流程与状态流转（摘要）</h2>
+  <table>
+    <tr><th style="width:22%">实体</th><th>状态机</th></tr>
+    <tr><td>检修任务</td><td>待处理 →（开始执行/指派）→ 进行中 →（完成任务）→ 已完成。完成动作副作用：①生成/更新检修记录（唯一）②无不合格项时闭环关联故障；③存在不合格项时故障保持处理中。任意状态可删除（级联删记录）。详细流程图见《01-流程图》。</td></tr>
+    <tr><td>故障</td><td>待处理 → 处理中 → 已闭环（复测不合格可退回处理中）。状态仅由检修人员推进，AI 诊断不改变故障状态。</td></tr>
+    <tr><td>车辆</td><td>运营 / 检修中 / 停用；删除级联删除故障、任务、记录、诊断。</td></tr>
+    <tr><td>AI 诊断</td><td>录入 → 检索匹配 → 推理 → 结果保存（只增不改，可删除）；结果 refs 引用知识条目 ID。</td></tr>
+  </table>
+
+  <!-- ============ 9 验收标准 ============ -->
+  <h2 id="s9">九、验收标准</h2>
+  <h3>9.1 功能验收（与需求编号对应）</h3>
+  <table>
+    <tr><th style="width:10%">编号</th><th style="width:22%">验收项</th><th>验收标准（可执行）</th></tr>
+    <tr><td>AC-01</td><td>知识库结构（FR-01）</td><td>运行 <code>node tests/run-tests.cjs</code>：知识库 21 条、覆盖 7 系统各 3 条；逐条 10 字段完整、ID 唯一、无冗余字段——断言全部 PASS。</td></tr>
+    <tr><td>AC-02</td><td>知识检索（FR-02）</td><td>①检索"制动 不缓解"命中 KB-BRK-01；②系统筛选"车门"仅返回 3 条；③检索无意义词返回空态与换词引导。</td></tr>
+    <tr><td>AC-03</td><td>AI 诊断（FR-04）</td><td>①制动现象诊断结果 refs 含 KB-BRK-01，含原因匹配度与检查建议；②现象留空被拦截；③现象过短/无命中时不返回高置信度结论；④结果自动保存可在历史查看。</td></tr>
+    <tr><td>AC-04</td><td>任务闭环（FR-08/09）</td><td>①创建日检任务自动生成 5 项清单；②计划完成早于开始被拒绝；③完成生成 1 条记录，再次完成记录数仍为 1；④关联故障无不合格项时自动"已闭环"，有不合格项时保持"处理中"。</td></tr>
+    <tr><td>AC-05</td><td>车辆管理（FR-06）</td><td>①重复编号被拒绝；②未来投运日期被拒绝；③删除车辆后其任务/故障/记录/诊断同步清零，且提示删除数量。</td></tr>
+    <tr><td>AC-06</td><td>统计口径（FR-10）</td><td>修改任一记录后统计数字即时一致（测试断言"统计数字与原始数据一致"）；闭环率/完成率/逾期口径与第 2.3 节定义一致。</td></tr>
+    <tr><td>AC-07</td><td>导入导出与重置（FR-11/12）</td><td>①导出→导入后数据完整还原；②非法 JSON 被拒绝且现有数据不变；③清空业务数据后知识库仍为 21 条。</td></tr>
+    <tr><td>AC-08</td><td>持久化</td><td>新建数据后刷新/关闭重开浏览器，数据完整保留（localStorage schema v2）。</td></tr>
+    <tr><td>AC-09</td><td>整体回归（FR-15）</td><td><code>tests/run-tests.cjs</code> 输出"通过 25 项，失败 0 项"。</td></tr>
+  </table>
+  <h3>9.2 非功能验收</h3>
+  <ul>
+    <li><b>性能</b>：按 7.1 表逐项实测；断网状态下除 AI 接口诊断外全功能可用；</li>
+    <li><b>安全</b>：在现象描述、车辆备注等输入框注入 <code>&lt;script&gt;</code> 标签，页面渲染为纯文本不执行；</li>
+    <li><b>兼容</b>：Chrome/Edge 最新版与 375px 宽度移动端逐页走查无布局破损；键盘可完成"新建任务→填清单→完成"全流程；</li>
+    <li><b>可访问性</b>：Tab 键可达全部导航与主要操作；读屏可播报 Toast 结果。</li>
+  </ul>
+  <h3>9.3 上线（交付）门槛</h3>
+  <ul>
+    <li>25 项自动化测试全部通过；</li>
+    <li>部署验收清单（操作手册 3.5 节）5 项逐项通过；</li>
+    <li>知识库 21 条 × 10 字段校验通过（AC-01），且试运行期间知识检索命中率 ≥80%（周统计）。</li>
+  </ul>
+
+  <!-- ============ 10 风险 ============ -->
+  <h2 id="s10">十、风险与遗留问题</h2>
+  <table>
+    <tr><th style="width:8%">编号</th><th style="width:30%">风险描述</th><th style="width:10%">等级</th><th>应对措施</th></tr>
+    <tr><td>RK-01</td><td>知识库仅 21 条，覆盖度有限，实际车型/部件差异大，可能出现检索不命中</td><td>中</td><td>上线前按线路实际高频故障扩充条目（结构不变）；检索不命中时引导补充并纳入知识库运营（SC-05）；记录未命中查询作为扩充依据。</td></tr>
+    <tr><td>RK-02</td><td>localStorage 单机存储，浏览器清理/更换设备导致数据丢失</td><td>高</td><td>操作手册强制"每周导出 JSON 备份"流程；导入功能支持恢复；后续版本接入云端存储（已列入后续版本池）。</td></tr>
+    <tr><td>RK-03</td><td>演示模式诊断依赖关键词规则，复杂多故障并发场景准确率有限</td><td>中</td><td>界面与文档明确"辅助参考、以规程为准"；统计诊断采纳率（2.3 节）持续校准；成熟后接入大模型（FR-05）。</td></tr>
+    <tr><td>RK-04</td><td>无账号体系，多人共用一台电脑时数据混用</td><td>中</td><td>本期明确单机单人使用边界（写入操作手册）；多用户 RBAC 列入后续版本。</td></tr>
+    <tr><td>RK-05</td><td>指标目标值（命中率/采纳率）为估算，缺少基线</td><td>低</td><td>试运行前 2 周仅采集不考核，第 3 周校准目标值后正式考核。</td></tr>
+    <tr><td>RK-06</td><td>知识条目通过 JSON 维护，存在误改结构（缺字段/改 ID）风险</td><td>低</td><td>导入时校验结构；知识条目 ID 变更会破坏诊断引用，文档明确"已有条目禁止改 ID，只允许新增"；后续版本提供界面化维护。</td></tr>
+  </table>
+
+  <div class="note"><b>附录</b>：①流程图集见《01-流程图/index.html》（系统架构、AI 诊断、任务状态机、故障闭环、知识库检索 5 图）；②页面原型见《02-原型图/index.html》；③部署与操作指引见《03-操作手册/index.html》；④自动化测试基线：<code>tests/run-tests.cjs</code>，25 项断言。</div>
+
+  <footer>城轨车辆AI检修平台 · PRD v2.0 ｜ 本方案为产品设计参考，具体实施请结合公司合规与法务要求确认</footer>
+</div>
+</body>
+</html>

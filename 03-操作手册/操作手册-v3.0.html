@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>城轨车辆AI检修平台 · v3.0 生产化部署与操作手册</title>
+<style>
+  :root{
+    --bg:#f5f7fa; --card:#fff; --ink:#1f2d3d; --sub:#5e6d82; --line:#dde4ee;
+    --blue:#2f6fed; --green:#0f9d6e; --green-l:#e6f7f0; --orange:#e88a1a; --orange-l:#fdf3e5;
+    --red:#d64550; --red-l:#fdecec; --code:#f4f6f9; --purple:#7b5bd6; --purple-l:#f1ecfc;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:var(--bg);color:var(--ink);line-height:1.75;font-size:14.5px;padding:36px 16px 64px}
+  .doc{max-width:940px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:44px 52px;box-shadow:0 2px 8px rgba(31,45,61,.07)}
+  .doc-head{text-align:center;border-bottom:2px solid var(--line);padding-bottom:24px;margin-bottom:24px}
+  .doc-head h1{font-size:26px;margin-bottom:10px}
+  .doc-head .ver{color:var(--sub);font-size:13px}
+  h2{font-size:19px;margin:34px 0 14px;padding-left:12px;border-left:4px solid var(--blue)}
+  h3{font-size:15.5px;margin:20px 0 10px;color:#2c3e50}
+  p{margin:8px 0}
+  ul,ol{margin:8px 0 8px 22px}
+  li{margin:4px 0}
+  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13.5px}
+  th{background:#f0f4f9;text-align:left}
+  th,td{border:1px solid var(--line);padding:8px 12px;vertical-align:top}
+  code{background:var(--code);border:1px solid var(--line);border-radius:4px;padding:1px 6px;font-family:Consolas,monospace;font-size:12.5px}
+  pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:12px 16px;overflow-x:auto;margin:10px 0}
+  pre code{background:none;border:none;padding:0;font-size:13px;line-height:1.7}
+  .toc{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:18px 26px;margin-bottom:10px}
+  .toc ol{columns:2;column-gap:36px;margin-top:8px}
+  .toc a{color:var(--blue);text-decoration:none}
+  .tip{background:var(--green-l);border-left:4px solid var(--green);border-radius:0 8px 8px 0;padding:10px 14px;margin:12px 0;font-size:13.5px}
+  .warn{background:var(--orange-l);border-left:4px solid var(--orange);border-radius:0 8px 8px 0;padding:10px 14px;margin:12px 0;font-size:13.5px}
+  .danger{background:var(--red-l);border-left:4px solid var(--red);border-radius:0 8px 8px 0;padding:10px 14px;margin:12px 0;font-size:13.5px}
+  .note{background:var(--purple-l);border-left:4px solid var(--purple);border-radius:0 8px 8px 0;padding:10px 14px;margin:12px 0;font-size:13.5px}
+  .step{display:inline-flex;width:22px;height:22px;background:var(--blue);color:#fff;border-radius:50%;align-items:center;justify-content:center;font-size:12px;margin-right:8px;flex:none}
+  .kbd{background:#35414f;color:#fff;border-radius:4px;padding:1px 7px;font-size:12px;font-family:Consolas,monospace}
+  footer{margin-top:40px;padding-top:16px;border-top:1px dashed var(--line);color:var(--sub);font-size:12.5px;text-align:center}
+  @media(max-width:640px){.doc{padding:24px 20px}.toc ol{columns:1}}
+</style>
+</head>
+<body>
+<div class="doc">
+  <div class="doc-head">
+    <h1>城轨车辆AI检修平台 · v3.0 部署与操作手册</h1>
+    <div class="ver">版本 v3.0（生产化）｜ 日期 2026-11-09 ｜ 适用：系统管理员 / 检修工人 / 检修工程师 / 技术质量主管<br>v2.0 单机版说明见同目录 <code>index.html</code></div>
+  </div>
+
+  <div class="note"><b>阅读前须知</b>：本手册按 v3.0 目标架构（内网私有化 + 服务端存储）编写，用于实施部署与培训。文中服务器规格、容器编排与目录命名属建议配置，实际以本单位 IT 环境与实施版本为准；与现状不符处以现场实施记录为准。</div>
+
+  <nav class="toc">
+    <b>目录</b>
+    <ol>
+      <li><a href="#c1">项目简介（v3.0 变化）</a></li>
+      <li><a href="#c2">环境准备</a></li>
+      <li><a href="#c3">安装与部署步骤</a></li>
+      <li><a href="#c4">核心功能操作流程</a></li>
+      <li><a href="#c5">技术栈与目录结构</a></li>
+      <li><a href="#c6">常见问题与故障排查</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="c1">1. 项目简介</h2>
+  <p>面向地铁车辆检修的智能运维平台。7 大检修系统（转向架 / 制动 / 牵引 / 辅助供电 / 车门 / 空调 / 列车网络控制）的维修手册、故障代码与处理流程，已录入为<b>结构化知识库（21 条 × 10 字段）</b>，作为 AI 检索问答与辅助诊断的底座；在 v2.0 单机版基础上，v3.0 补齐生产必需能力。</p>
+  <h3>1.1 v2.0 → v3.0 变化对照</h3>
+  <table>
+    <tr><th style="width:20%">能力</th><th style="width:28%">v2.0</th><th>v3.0</th></tr>
+    <tr><td>数据存储</td><td>浏览器 localStorage，单机</td><td>服务端 PostgreSQL 集中存储，多端共享；离线草稿本地暂存</td></tr>
+    <tr><td>账号</td><td>无</td><td>工号登录 + 4 角色 RBAC + 数据范围隔离</td></tr>
+    <tr><td>追溯</td><td>无</td><td>全量操作审计（人 / 时间 / 前后值），保留 ≥3 年</td></tr>
+    <tr><td>知识库</td><td>21 条一次性录入</td><td>草稿→审核→发布→停用；未命中清单回流扩充；目标 ≥150 条</td></tr>
+    <tr><td>作业</td><td>在线填写</td><td>离线可执行，回网自动同步，冲突留痕</td></tr>
+    <tr><td>协同</td><td>无</td><td>司机报修入口、派工通知、交接班移交</td></tr>
+    <tr><td>备份</td><td>手动导出 JSON</td><td>每日 02:00 全量 + 每小时增量，保留 30 天，可一键恢复</td></tr>
+  </table>
+  <h3>1.2 角色与能做什么</h3>
+  <table>
+    <tr><th style="width:20%">角色</th><th>能做</th><th>不能做</th></tr>
+    <tr><td>检修工人</td><td>看本人任务、执行清单、报修、查已发布知识、看诊断结果</td><td>发布知识、删记录、改他人任务</td></tr>
+    <tr><td>检修工程师</td><td>派工、受理与闭环故障、诊断、回填、起草知识条目</td><td>审核自己起草的条目</td></tr>
+    <tr><td>技术/质量主管</td><td>审核发布知识、看考核报表、监督交接班</td><td>跳过审核直接发布</td></tr>
+    <tr><td>系统管理员</td><td>账号角色、组织、备份恢复、AI 配置、审计查询</td><td>修改业务记录内容</td></tr>
+  </table>
+
+  <!-- 2 -->
+  <h2 id="c2">2. 环境准备</h2>
+  <h3>2.1 服务端</h3>
+  <table>
+    <tr><th style="width:24%">项</th><th>建议配置</th></tr>
+    <tr><td>服务器</td><td>2 核 4G 起，系统盘 100GB + 数据盘 200GB（按 1 个车辆段、3 年数据估算）</td></tr>
+    <tr><td>操作系统</td><td>Linux（CentOS 7.9 / 麒麟 V10 / Ubuntu 20.04 任一，需 IT 认可）</td></tr>
+    <tr><td>运行时</td><td>Docker 20.10+ 与 docker-compose v2（推荐）；或 Node.js 18 LTS 直装</td></tr>
+    <tr><td>数据库</td><td>PostgreSQL 14+（容器内置或独立实例）</td></tr>
+    <tr><td>反向代理</td><td>Nginx 1.20+，HTTPS（内部 CA 或单位证书）</td></tr>
+    <tr><td>网络</td><td>段内局域网可达；办公网与车间网互通；<b>不需要公网</b></td></tr>
+    <tr><td>时间同步</td><td>NTP 已配置（审计时间准确性依赖此项）</td></tr>
+  </table>
+  <h3>2.2 客户端</h3>
+  <table>
+    <tr><th style="width:24%">项</th><th>要求</th></tr>
+    <tr><td>PC / 工位机</td><td>Chrome / Edge 88+ 或同内核定制浏览器；分辨率 ≥1280×800</td></tr>
+    <tr><td>移动端</td><td>Android 8+ / iOS 14+；车间 Wi-Fi 覆盖库区</td></tr>
+    <tr><td>存储</td><td>浏览器需允许本地存储（离线草稿用），勿用无痕模式</td></tr>
+  </table>
+  <h3>2.3 部署前物料清单</h3>
+  <ul>
+    <li>服务器与域名/IP（如 <code>mro.cheduan.local</code>）；</li>
+    <li>HTTPS 证书（或内部 CA 签发流程）；</li>
+    <li>人员工号名单（Excel：工号、姓名、班组、线路、角色）；</li>
+    <li>企业微信应用（CorpID、AgentID、Secret）与机器人 Webhook；</li>
+    <li>v2.0 存量数据导出 JSON（如需迁移）；</li>
+    <li>规程 / 工艺卡电子版（知识条目 refs 必填来源）。</li>
+  </ul>
+
+  <!-- 3 -->
+  <h2 id="c3">3. 安装与部署步骤</h2>
+  <h3>3.1 目录规划</h3>
+  <pre><code>/opt/mro/
+├── docker-compose.yml
+├── .env                  # 数据库密码、JWT 密钥、企微配置（权限 600）
+├── nginx/
+│   └── mro.conf
+├── data/
+│   ├── pg/               # 数据库数据卷
+│   ├── uploads/          # 报修照片等附件
+│   └── backup/           # 每日备份落盘
+└── logs/</code></pre>
+  <h3>3.2 编排文件（建议）</h3>
+  <pre><code>services:
+  db:
+    image: postgres:14
+    restart: always
+    environment:
+      POSTGRES_DB: mro
+      POSTGRES_USER: mro
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes: ["./data/pg:/var/lib/postgresql/data"]
+  api:
+    image: mro/api:3.0
+    restart: always
+    depends_on: [db]
+    env_file: .env
+    volumes: ["./data/uploads:/app/uploads", "./data/backup:/app/backup"]
+  web:
+    image: nginx:1.24
+    restart: always
+    ports: ["443:443", "80:80"]
+    volumes:
+      - ./nginx/mro.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./data/uploads:/usr/share/nginx/uploads:ro</code></pre>
+  <h3>3.3 部署步骤</h3>
+  <p><span class="step">1</span><b>准备环境</b>：安装 Docker 与 compose，配置 NTP，开放 443；</p>
+  <p><span class="step">2</span><b>放置文件</b>：将发布包解压至 <code>/opt/mro</code>，按 3.2 填写 <code>.env</code>（数据库密码 ≥16 位、JWT 密钥随机 32 位）；</p>
+  <p><span class="step">3</span><b>启动服务</b>：</p>
+  <pre><code>cd /opt/mro
+docker compose up -d
+docker compose ps            # 三个容器均 healthy
+docker compose logs -f api   # 观察启动日志，确认迁移执行完成</code></pre>
+  <p><span class="step">4</span><b>初始化数据库</b>：首次启动自动执行建表与种子（21 条知识 + 演示数据）。生产环境<b>必须关闭演示数据</b>：</p>
+  <pre><code>docker compose exec api node scripts/init.js --no-demo</code></pre>
+  <p><span class="step">5</span><b>创建管理员</b>：</p>
+  <pre><code>docker compose exec api node scripts/create-admin.js --account admin001</code></pre>
+  <p>系统输出一次性初始密码，首次登录强制修改。</p>
+  <p><span class="step">6</span><b>配置 HTTPS</b>：将证书放入 <code>/opt/mro/nginx/certs/</code>，<code>nginx -s reload</code>；浏览器访问 <code>https://mro.cheduan.local</code> 确认无证书告警。</p>
+  <p><span class="step">7</span><b>导入人员</b>：管理员登录 → 组织与账号 → 批量导入 Excel（工号/姓名/班组/线路/角色）→ 校验结果页确认无失败行。</p>
+  <p><span class="step">8</span><b>配置通知</b>：系统设置 → 通知渠道，填企微 CorpID/AgentID/Secret → 点「发送测试消息」→ 群内收到即成功。</p>
+  <p><span class="step">9</span><b>迁入知识库</b>：系统设置 → 知识库导入，上传扩充后的条目文件（结构不变，refs 必填）→ 审核发布。</p>
+  <p><span class="step">10</span><b>启用备份</b>：确认 <code>docker compose exec db pg_dump</code> 可执行，crontab 已含每日 02:00 全量与每小时增量任务。</p>
+  <h3>3.4 上线验收清单</h3>
+  <table>
+    <tr><th style="width:36%">检查项</th><th>通过标准</th></tr>
+    <tr><td>服务健康</td><td><code>/healthz</code> 返回 200；三容器 healthy</td></tr>
+    <tr><td>登录与权限</td><td>工人账号访问知识发布接口返回 403，审计有记录</td></tr>
+    <tr><td>双端同步</td><td>PC 新建任务，移动端刷新可见</td></tr>
+    <tr><td>离线作业</td><td>断网勾选清单 → 回网自动上传，离线标记消失</td></tr>
+    <tr><td>知识库</td><td>已发布 ≥150 条；草稿条目检索不可见</td></tr>
+    <tr><td>备份</td><td>手工触发一次全量→恢复至测试库→条数一致</td></tr>
+    <tr><td>告警</td><td>模拟磁盘不足或 5xx，5 分钟内企微收到告警</td></tr>
+    <tr><td>回滚预案</td><td>上一版本镜像保留，<code>docker compose</code> 可 10 分钟内回退</td></tr>
+  </table>
+
+  <!-- 4 -->
+  <h2 id="c4">4. 核心功能操作流程</h2>
+  <h3>4.1 登录与首登</h3>
+  <p><span class="step">1</span>浏览器打开平台地址，输入工号与初始密码；<br>
+  <span class="step">2</span>首次登录强制改密（≥8 位，含字母与数字），完成后进入首页；<br>
+  <span class="step">3</span>连续 5 次输错锁定 15 分钟；忘记密码联系管理员重置（重置后再次强制改密）。</p>
+  <h3>4.2 司机报修（移动端）</h3>
+  <p><span class="step">1</span>扫码或打开「报修」入口，输入报修码 + 车号校验身份；<br>
+  <span class="step">2</span>选择位置（站台/区间/库内）、填写现象、选严重度（高/中/低）、可拍照（≤5MB，jpg/png）；<br>
+  <span class="step">3</span>提交后生成故障单，状态「待处理」，来源标记「司机报修」，同步通知调度与工程师；<br>
+  <span class="step">4</span>无网时本地暂存，界面提示「待上传」，回网自动提交。</p>
+  <div class="warn">⚠ 严重度选「高」的故障（如制动不缓解、车门无法关闭、轴温报警）会立即触发高优先级通知；请如实选择，虚报将记入审计。</div>
+  <h3>4.3 派工与接单（工程师 → 工人）</h3>
+  <p><span class="step">1</span>工程师在故障列表点击「派工」，选择执行人、计划完成时间、关联知识条目（可选）；<br>
+  <span class="step">2</span>工人收到企微消息 + 站内红点，任务出现在「我的任务」；<br>
+  <span class="step">3</span>工人点「接单」→ 状态转「进行中」；不接单超 30 分钟提醒工程师与主管；<br>
+  <span class="step">4</span>无法执行可「退回」，须填原因（缺料/缺工具/需厂家支持）。</p>
+  <h3>4.4 离线执行清单</h3>
+  <p><span class="step">1</span>提前在有网环境打开任务，系统缓存清单与知识条目；<br>
+  <span class="step">2</span>进入库区断网后，顶部显示「离线模式」，仍可逐项勾选（合格/不合格/不适用）并填写备注；<br>
+  <span class="step">3</span>回网后自动按序上传，成功项离线标记消失；<br>
+  <span class="step">4</span>若同一项被他人先改，生成「冲突」提示，两版并存，由工程师裁决保留哪版；<b>系统不静默覆盖</b>。</p>
+  <h3>4.5 诊断 → 处置 → 回填闭环</h3>
+  <p><span class="step">1</span>工程师录入车辆 + 系统 + 现象，运行诊断，得到原因排序（匹配度%）、检查建议、知识引用；<br>
+  <span class="step">2</span>按建议顺序排查，处置完成后点「闭环」；<br>
+  <span class="step">3</span>闭环弹窗<b>必填</b>：实际原因、采用的知识条目、是否采纳 AI 建议、未采纳原因（枚举）；<br>
+  <span class="step">4</span>提交后故障状态 → 待复测 → 复测合格 → 已闭环；复测不合格退回处理中并填原因；<br>
+  <span class="step">5</span>回填数据进入采纳率统计，并反哺知识库（未采纳且无对应条目的，进入扩充清单）。</p>
+  <h3>4.6 知识条目维护（主管）</h3>
+  <p><span class="step">1</span>工程师起草条目（10 字段全填，refs 必填规程/工艺卡编号）；<br>
+  <span class="step">2</span>提交审核 → 主管在「待审核」列表核对字段与处置阈值 → 通过或退回；<b>起草人不能自审</b>；<br>
+  <span class="step">3</span>通过后状态「已发布」，一线可见、可被诊断引用；<br>
+  <span class="step">4</span>内容过期或错误时「停用」，须填原因；已停用条目立即退出检索与诊断；<br>
+  <span class="step">5</span>编号一经发布不可修改（诊断引用依赖 ID），需替换请新建条目并停用旧条目。</p>
+  <h3>4.7 交接班</h3>
+  <p><span class="step">1</span>班次结束前，系统生成本班未完成故障与任务移交单；<br>
+  <span class="step">2</span>填写移交说明（进展、待办、风险点）→ 提交；<br>
+  <span class="step">3</span>接班人确认接收，责任转移并记审计；<br>
+  <span class="step">4</span>超时未接收，自动提醒主管介入。</p>
+  <h3>4.8 报表与看板（主管）</h3>
+  <p><span class="step">1</span>「数据分析」→ 选月份、班组、线路；<br>
+  <span class="step">2</span>查看闭环率、按时完成率、平均处置时长、逾期清单、命中率、采纳率；<br>
+  <span class="step">3</span>任一指标可下钻到明细记录；<br>
+  <span class="step">4</span>导出 Excel（带水印：单位 + 导出人 + 时间），导出动作记审计。</p>
+  <h3>4.9 备份与恢复（管理员）</h3>
+  <p><b>日常</b>：无需手动操作，每日 02:00 全量 + 每小时增量，落盘 <code>/opt/mro/data/backup</code>，保留 30 天。</p>
+  <p><b>手工备份</b>：</p>
+  <pre><code>docker compose exec db pg_dump -U mro mro | gzip > /opt/mro/data/backup/manual-$(date +%F-%H%M).sql.gz</code></pre>
+  <div class="danger">⚠️ <b>恢复操作会覆盖当前全部业务数据，不可撤销。</b>执行前请：①确认已有一份最新的可用备份；②通知全体使用人停止录入；③在测试库先验证一次恢复流程。恢复需输入确认码，全过程记审计。</div>
+  <p><b>恢复步骤</b>：管理员 → 系统设置 → 备份管理 → 选目标备份 → 输入确认码 → 执行；系统先自动做一份「恢复前快照」，再执行恢复，完成后显示六类数据条数对账结果。</p>
+
+  <!-- 5 -->
+  <h2 id="c5">5. 技术栈与目录结构</h2>
+  <h3>5.1 技术栈</h3>
+  <table>
+    <tr><th style="width:22%">层</th><th>选型</th></tr>
+    <tr><td>前端</td><td>原生 JS SPA（沿用 v2.0 架构）+ Service Worker（离线缓存）+ IndexedDB（离线队列）</td></tr>
+    <tr><td>接口</td><td>Node.js 18 + REST（JSON），JWT 鉴权，RBAC 中间件，审计中间件</td></tr>
+    <tr><td>数据库</td><td>PostgreSQL 14（业务表 + 审计表 + 知识条目表；全文检索用 pg_trgm）</td></tr>
+    <tr><td>文件</td><td>本地卷 <code>data/uploads</code>（报修照片），单文件 ≤5MB</td></tr>
+    <tr><td>部署</td><td>Docker Compose（db / api / web 三容器），Nginx 反代 + HTTPS</td></tr>
+    <tr><td>通知</td><td>企业微信应用消息 + 机器人 Webhook，失败降级站内消息</td></tr>
+    <tr><td>监控</td><td>容器健康检查 + 定时探针（/healthz、5xx 率、磁盘、同步失败数）→ 企微告警</td></tr>
+    <tr><td>备份</td><td>pg_dump 全量 + WAL 归档增量，crontab 调度，异地/异盘留存</td></tr>
+  </table>
+  <h3>5.2 目录结构（服务端）</h3>
+  <pre><code>mro/
+├── api/
+│   ├── src/
+│   │   ├── app.js                 # 入口，中间件装配
+│   │   ├── modules/
+│   │   │   ├── auth/              # 登录、Token、密码策略
+│   │   │   ├── rbac/              # 角色与数据范围
+│   │   │   ├── vehicle/           # 车辆档案
+│   │   │   ├── fault/             # 故障单（含报修入口）
+│   │   │   ├── task/              # 任务与清单
+│   │   │   ├── record/            # 检修记录
+│   │   │   ├── diagnosis/         # 诊断 + 回填 + 采纳率
+│   │   │   ├── kb/                # 知识条目 + 状态机 + 未命中清单
+│   │   │   ├── audit/             # 审计写入与查询
+│   │   │   ├── notify/            # 企微 / 站内消息
+│   │   │   └── report/            # 考核报表
+│   │   └── lib/                   # 校验、分页、事务、错误码
+│   ├── migrations/                # 建表与种子（含 21 条知识）
+│   └── scripts/                   # init / create-admin / import / backup
+├── web/                           # 前端静态资源（沿用 v2.0 页面 + 登录 + 离线 SW）
+├── nginx/mro.conf
+└── docker-compose.yml</code></pre>
+  <h3>5.3 关键约束</h3>
+  <ul>
+    <li>权限判定只在服务端做，前端隐藏按钮不算权限；</li>
+    <li>金额/时长类字段不涉及资金，但<b>处置时长、计划完成时间</b>必须统一时区（Asia/Shanghai）；</li>
+    <li>知识条目 ID 一经发布不可变更；删除知识条目请用「停用」；</li>
+    <li>审计表只追加，禁止 UPDATE/DELETE（数据库层面收回该权限）。</li>
+  </ul>
+
+  <!-- 6 -->
+  <h2 id="c6">6. 常见问题与故障排查</h2>
+  <table>
+    <tr><th style="width:28%">现象</th><th style="width:26%">可能原因</th><th>处理</th></tr>
+    <tr><td>登录提示「账号已停用」</td><td>账号被管理员停用或人员离岗</td><td>联系管理员核实；重新启用后需重设密码</td></tr>
+    <tr><td>登录提示「账号已锁定」</td><td>连续 5 次密码错误</td><td>等待 15 分钟或由管理员解锁并重置密码</td></tr>
+    <tr><td>页面打不开 / 证书告警</td><td>证书未部署或过期；Nginx 未 reload</td><td>检查 <code>nginx/certs</code> 与有效期，<code>nginx -s reload</code>；内部 CA 需在客户端导入根证书</td></tr>
+    <tr><td>顶部显示「离线模式」但不恢复</td><td>车间 Wi-Fi 未连回或接口不通</td><td>连回内网 Wi-Fi 后点击「重试同步」；仍失败查 <code>/healthz</code> 与网段策略</td></tr>
+    <tr><td>离线数据一直「待上传」</td><td>浏览器存储被清、或账号被切走</td><td>勿在离线状态切换账号；清理浏览器数据会导致草稿丢失，需重新填写</td></tr>
+    <tr><td>同步冲突提示</td><td>同一清单项被两人先后修改</td><td>两版均保留，找工程师在「冲突处理」中选定保留版本；系统不会静默覆盖</td></tr>
+    <tr><td>提交闭环被拦</td><td>实际原因/采用条目未填</td><td>按弹窗高亮补全必填项（设计如此，用于采纳率统计）</td></tr>
+    <tr><td>知识条目检索不到</td><td>条目仍是草稿/待审核/已停用</td><td>属正常：仅「已发布」可被检索；由主管完成审核发布</td></tr>
+    <tr><td>诊断结果无知识引用</td><td>该系统暂无已发布条目，或描述过短</td><td>查看未命中清单，安排扩充条目；补全现象描述</td></tr>
+    <tr><td>企微收不到通知</td><td>Secret 过期、IP 白名单未加、应用未授权可见范围</td><td>系统设置点「发送测试消息」看错误码；核对应用可见范围与服务器出口 IP</td></tr>
+    <tr><td>报表数字与班组台账不符</td><td>口径差异（是否含跨月故障、是否含撤销单）</td><td>以 PRD 2.3 节口径为准；差异明细可下钻核对，必要时由主管确认口径后统一</td></tr>
+    <tr><td>并发保存提示「记录已更新」</td><td>他人已先修改（乐观锁 409）</td><td>刷新后重新编辑；属保护机制，避免覆盖他人数据</td></tr>
+    <tr><td>附件上传失败</td><td>格式不在白名单或超过 5MB</td><td>压缩为 jpg/png 且 ≤5MB 后重试</td></tr>
+    <tr><td>服务 502 / 白屏</td><td>api 容器异常或数据库连接失败</td><td>查 <code>docker compose ps</code> 与 <code>logs api</code>；确认 db 密码与连接数</td></tr>
+    <tr><td>磁盘告警</td><td>备份与附件累积</td><td>清理超 30 天备份、导出历史附件归档；扩容数据盘</td></tr>
+    <tr><td>需要回退版本</td><td>新版本出现阻断缺陷</td><td>保留上一版镜像，<code>docker compose</code> 切回旧 tag；数据库如已迁移，需按迁移回滚脚本执行，操作前先备份</td></tr>
+    <tr><td>恢复备份后数据不对</td><td>选错备份时间点</td><td>恢复前系统已生成「恢复前快照」，可再恢复该快照回退；全程审计可查</td></tr>
+    <tr><td>审计查不到某人操作</td><td>该操作发生在旧版本（v2.0 无审计）</td><td>v2.0 历史数据无审计属预期；迁入后新操作全部有记录</td></tr>
+  </table>
+  <div class="danger">🛡 安全要求：<code>.env</code> 与证书私钥权限设 600，禁止外发；导出文件带水印，含运营数据不得上传公网网盘；诊断结论仅为辅助参考，现场处置必须以官方检修规程与工艺卡为准。</div>
+
+  <footer>城轨车辆AI检修平台 · v3.0 部署与操作手册 ｜ 本手册为实施参考，具体部署请结合本单位 IT 与安全管理要求确认</footer>
+</div>
+</body>
+</html>

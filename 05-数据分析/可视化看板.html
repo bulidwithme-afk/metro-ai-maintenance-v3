@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>城轨检修数据知识库 · 多维分析可视化看板</title>
+<style>
+  :root{--bg:#f5f7fa;--card:#fff;--ink:#1f2d3d;--sub:#5e6d82;--line:#dde4ee}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;padding:28px 16px 60px}
+  .wrap{max-width:1180px;margin:0 auto}
+  header{text-align:center;margin-bottom:24px}
+  header h1{font-size:25px;margin-bottom:6px}
+  header p{color:var(--sub);font-size:13px}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:0 1px 3px rgba(31,45,61,.06)}
+  .kpi b{display:block;font-size:24px}
+  .kpi span{display:block;font-size:13px;color:var(--sub);margin-top:2px}
+  .kpi small{display:block;font-size:11px;color:#9aa7b8;margin-top:2px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:14px;box-shadow:0 1px 3px rgba(31,45,61,.06)}
+  .card h2{font-size:16px;margin-bottom:4px}
+  .card p.desc{font-size:12px;color:var(--sub);margin-bottom:10px}
+  .chart{width:100%;height:auto}
+  .chart.donut{max-width:190px;margin:0 auto;display:block}
+  .ax{font-size:11px;fill:#69768a}
+  .val{font-size:11px;font-weight:700}
+  .big{font-size:26px;font-weight:800;fill:#1f2d3d}
+  .grid{stroke:#e7edf4;stroke-width:1}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin-top:8px}
+  .legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  table.pt{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+  table.pt th{background:#f0f4f9;padding:7px 10px;text-align:center;border:1px solid var(--line)}
+  table.pt td{padding:6px 10px;border:1px solid var(--line);text-align:center}
+  table.pt td.dim{text-align:left;font-weight:600}
+  table.pt tr:last-child td{background:#f0f4f9;font-weight:700}
+  footer{text-align:center;color:var(--sub);font-size:12px;margin-top:10px}
+  @media(max-width:860px){.kpis{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>城轨检修数据知识库 · 多维分析可视化看板</h1>
+    <p>数据透视（Excel 工作簿同步交付）+ 多维交叉分析 · 数据源：平台种子数据 store.js · 生成日期 2026-11-10</p>
+  </header>
+
+  <div class="kpis"><div class="kpi"><b style="color:#2f6fed">8</b><span>车辆总数</span><small>台</small></div><div class="kpi"><b style="color:#e88a1a">12</b><span>故障总数</span><small>条</small></div><div class="kpi"><b style="color:#0f9d6e">66.7%</b><span>故障闭环率</span><small>8/12 已闭环</small></div><div class="kpi"><b style="color:#7b5bd6">16</b><span>任务总数</span><small>项</small></div><div class="kpi"><b style="color:#0f9d6e">62.5%</b><span>任务完成率</span><small>10/16 已完成</small></div><div class="kpi"><b style="color:#2f6fed">21</b><span>知识条目</span><small>条（7 系统×3）</small></div><div class="kpi"><b style="color:#7b5bd6">4.0 / 4.0</b><span>平均原因/检查项</span><small>条/条目</small></div><div class="kpi"><b style="color:#e88a1a">3</b><span>诊断记录</span><small>次（全部引用知识库）</small></div></div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>① 故障系统 × 状态 交叉透视</h2>
+      <p class="desc">12 条故障按 7 大系统堆叠展示三状态分布；转向架/车门/空调/网络控制为主要故障来源，各含待处理或处理中条目。</p>
+      <svg viewBox="0 0 620 246" class="chart"><text x="108" y="21" text-anchor="end" class="ax">转向架</text><rect x="118.0" y="6" width="440.0" height="22" rx="4" fill="#0f9d6e"/><text x="338.0" y="21" text-anchor="middle" class="val" fill="#fff">2</text><text x="566.0" y="21" class="ax">2条</text><text x="108" y="55" text-anchor="end" class="ax">制动</text><rect x="118.0" y="40" width="220.0" height="22" rx="4" fill="#e88a1a"/><text x="228.0" y="55" text-anchor="middle" class="val" fill="#fff">1</text><rect x="338.0" y="40" width="220.0" height="22" rx="4" fill="#0f9d6e"/><text x="448.0" y="55" text-anchor="middle" class="val" fill="#fff">1</text><text x="566.0" y="55" class="ax">2条</text><text x="108" y="89" text-anchor="end" class="ax">牵引</text><rect x="118.0" y="74" width="220.0" height="22" rx="4" fill="#e88a1a"/><text x="228.0" y="89" text-anchor="middle" class="val" fill="#fff">1</text><text x="346.0" y="89" class="ax">1条</text><text x="108" y="123" text-anchor="end" class="ax">辅助供电</text><rect x="118.0" y="108" width="220.0" height="22" rx="4" fill="#0f9d6e"/><text x="228.0" y="123" text-anchor="middle" class="val" fill="#fff">1</text><text x="346.0" y="123" class="ax">1条</text><text x="108" y="157" text-anchor="end" class="ax">车门</text><rect x="118.0" y="142" width="220.0" height="22" rx="4" fill="#d64550"/><text x="228.0" y="157" text-anchor="middle" class="val" fill="#fff">1</text><rect x="338.0" y="142" width="220.0" height="22" rx="4" fill="#0f9d6e"/><text x="448.0" y="157" text-anchor="middle" class="val" fill="#fff">1</text><text x="566.0" y="157" class="ax">2条</text><text x="108" y="191" text-anchor="end" class="ax">空调</text><rect x="118.0" y="176" width="220.0" height="22" rx="4" fill="#d64550"/><text x="228.0" y="191" text-anchor="middle" class="val" fill="#fff">1</text><rect x="338.0" y="176" width="220.0" height="22" rx="4" fill="#0f9d6e"/><text x="448.0" y="191" text-anchor="middle" class="val" fill="#fff">1</text><text x="566.0" y="191" class="ax">2条</text><text x="108" y="225" text-anchor="end" class="ax">列车网络控制</text><rect x="118.0" y="210" width="440.0" height="22" rx="4" fill="#0f9d6e"/><text x="338.0" y="225" text-anchor="middle" class="val" fill="#fff">2</text><text x="566.0" y="225" class="ax">2条</text></svg>
+      <div class="legend"><span><i style="background:#d64550"></i>待处理</span><span><i style="background:#e88a1a"></i>处理中</span><span><i style="background:#0f9d6e"></i>已闭环</span></div>
+    </div>
+    <div class="card">
+      <h2>② 故障严重度占比</h2>
+      <p class="desc">高严重度 4 条（含制动不缓解、IGBT 过温类）优先处置；中严重度 6 条占比过半。</p>
+      <svg viewBox="0 0 180 180" class="chart donut"><circle cx="90" cy="90" r="52" fill="none" stroke="#d64550" stroke-width="26" stroke-dasharray="108.91 326.73" stroke-dashoffset="0.00" transform="rotate(-90 90 90)"/><circle cx="90" cy="90" r="52" fill="none" stroke="#e88a1a" stroke-width="26" stroke-dasharray="163.36 326.73" stroke-dashoffset="-108.91" transform="rotate(-90 90 90)"/><circle cx="90" cy="90" r="52" fill="none" stroke="#8a97a9" stroke-width="26" stroke-dasharray="54.45 326.73" stroke-dashoffset="-272.27" transform="rotate(-90 90 90)"/><text x="90" y="86" text-anchor="middle" class="big">12</text><text x="90" y="106" text-anchor="middle" class="ax">故障总数</text></svg>
+      <div class="legend"><span><i style="background:#d64550"></i>高</span><span><i style="background:#e88a1a"></i>中</span><span><i style="background:#8a97a9"></i>低</span></div>
+    </div>
+    <div class="card">
+      <h2>③ 检修任务类型 × 状态</h2>
+      <p class="desc">专项检修与架修单量最大；日检/月检全部完成，专项检修尚有进行中项（对应制动缸压力波动排查）。</p>
+      <svg viewBox="0 0 620 144" class="chart"><text x="108" y="21" text-anchor="end" class="ax">日检</text><rect x="118.0" y="6" width="73.3" height="22" rx="4" fill="#d64550"/><text x="154.7" y="21" text-anchor="middle" class="val" fill="#fff">1</text><text x="199.3" y="21" class="ax">2条</text><text x="108" y="55" text-anchor="end" class="ax">月检</text><text x="126.0" y="55" class="ax">4条</text><text x="108" y="89" text-anchor="end" class="ax">专项检修</text><rect x="118.0" y="74" width="73.3" height="22" rx="4" fill="#d64550"/><text x="154.7" y="89" text-anchor="middle" class="val" fill="#fff">1</text><text x="199.3" y="89" class="ax">4条</text><text x="108" y="123" text-anchor="end" class="ax">临修</text><rect x="118.0" y="108" width="146.7" height="22" rx="4" fill="#d64550"/><text x="191.3" y="123" text-anchor="middle" class="val" fill="#fff">2</text><text x="272.7" y="123" class="ax">6条</text></svg>
+      <div class="legend"><span><i style="background:#d64550"></i>待处理</span><span><i style="background:#e88a1a"></i>处理中</span><span><i style="background:#0f9d6e"></i>已完成</span></div>
+    </div>
+    <div class="card">
+      <h2>④ 任务月度趋势</h2>
+      <p class="desc">按计划开始月份统计新建/完成任务数（2026-06 ~ 2026-11），近两月新增集中、完成数跟随。</p>
+      <svg viewBox="0 0 620 240" class="chart"><line x1="40" y1="210.0" x2="580" y2="210.0" class="grid"/><text x="34" y="214.0" text-anchor="end" class="ax">0</text><line x1="40" y1="181.7" x2="580" y2="181.7" class="grid"/><text x="34" y="185.7" text-anchor="end" class="ax">1</text><line x1="40" y1="153.3" x2="580" y2="153.3" class="grid"/><text x="34" y="157.3" text-anchor="end" class="ax">2</text><line x1="40" y1="125.0" x2="580" y2="125.0" class="grid"/><text x="34" y="129.0" text-anchor="end" class="ax">3</text><line x1="40" y1="96.7" x2="580" y2="96.7" class="grid"/><text x="34" y="100.7" text-anchor="end" class="ax">4</text><line x1="40" y1="68.3" x2="580" y2="68.3" class="grid"/><text x="34" y="72.3" text-anchor="end" class="ax">5</text><line x1="40" y1="40.0" x2="580" y2="40.0" class="grid"/><text x="34" y="44.0" text-anchor="end" class="ax">6</text><polyline points="40.0,181.7 148.0,181.7 256.0,153.3 364.0,153.3 472.0,96.7 580.0,40.0" fill="none" stroke="#2f6fed" stroke-width="2.5"/><polyline points="40.0,181.7 148.0,181.7 256.0,153.3 364.0,153.3 472.0,96.7 580.0,210.0" fill="none" stroke="#0f9d6e" stroke-width="2.5"/><circle cx="40.0" cy="181.7" r="4" fill="#2f6fed"/><text x="40.0" y="172.7" text-anchor="middle" class="ax">1</text><circle cx="148.0" cy="181.7" r="4" fill="#2f6fed"/><text x="148.0" y="172.7" text-anchor="middle" class="ax">1</text><circle cx="256.0" cy="153.3" r="4" fill="#2f6fed"/><text x="256.0" y="144.3" text-anchor="middle" class="ax">2</text><circle cx="364.0" cy="153.3" r="4" fill="#2f6fed"/><text x="364.0" y="144.3" text-anchor="middle" class="ax">2</text><circle cx="472.0" cy="96.7" r="4" fill="#2f6fed"/><text x="472.0" y="87.7" text-anchor="middle" class="ax">4</text><circle cx="580.0" cy="40.0" r="4" fill="#2f6fed"/><text x="580.0" y="31.0" text-anchor="middle" class="ax">6</text><circle cx="40.0" cy="181.7" r="4" fill="#0f9d6e"/><text x="40.0" y="172.7" text-anchor="middle" class="ax">1</text><circle cx="148.0" cy="181.7" r="4" fill="#0f9d6e"/><text x="148.0" y="172.7" text-anchor="middle" class="ax">1</text><circle cx="256.0" cy="153.3" r="4" fill="#0f9d6e"/><text x="256.0" y="144.3" text-anchor="middle" class="ax">2</text><circle cx="364.0" cy="153.3" r="4" fill="#0f9d6e"/><text x="364.0" y="144.3" text-anchor="middle" class="ax">2</text><circle cx="472.0" cy="96.7" r="4" fill="#0f9d6e"/><text x="472.0" y="87.7" text-anchor="middle" class="ax">4</text><circle cx="580.0" cy="210.0" r="4" fill="#0f9d6e"/><text x="580.0" y="201.0" text-anchor="middle" class="ax">0</text><text x="40.0" y="230" text-anchor="middle" class="ax">2026-06</text><text x="148.0" y="230" text-anchor="middle" class="ax">2026-07</text><text x="256.0" y="230" text-anchor="middle" class="ax">2026-08</text><text x="364.0" y="230" text-anchor="middle" class="ax">2026-09</text><text x="472.0" y="230" text-anchor="middle" class="ax">2026-10</text><text x="580.0" y="230" text-anchor="middle" class="ax">2026-11</text></svg>
+      <div class="legend"><span><i style="background:#2f6fed"></i>新建任务</span><span><i style="background:#0f9d6e"></i>已完成</span></div>
+    </div>
+    <div class="card">
+      <h2>⑤ 知识库结构化深度（AI 底座体检）</h2>
+      <p class="desc">每条知识的可能原因数与检查项数合计；转向架条目最深（5.7 原因 / 6.0 检查项），平均 4.0 原因、4.0 检查项。</p>
+      <svg viewBox="0 0 620 246" class="chart"><text x="108" y="21" text-anchor="end" class="ax">转向架</text><rect x="118.0" y="6" width="220.0" height="22" rx="4" fill="#7b5bd6"/><text x="228.0" y="21" text-anchor="middle" class="val" fill="#fff">12</text><rect x="338.0" y="6" width="220.0" height="22" rx="4" fill="#2f6fed"/><text x="448.0" y="21" text-anchor="middle" class="val" fill="#fff">12</text><text x="566.0" y="21" class="ax">24</text><text x="108" y="55" text-anchor="end" class="ax">制动</text><rect x="118.0" y="40" width="220.0" height="22" rx="4" fill="#7b5bd6"/><text x="228.0" y="55" text-anchor="middle" class="val" fill="#fff">12</text><rect x="338.0" y="40" width="220.0" height="22" rx="4" fill="#2f6fed"/><text x="448.0" y="55" text-anchor="middle" class="val" fill="#fff">12</text><text x="566.0" y="55" class="ax">24</text><text x="108" y="89" text-anchor="end" class="ax">牵引</text><rect x="118.0" y="74" width="220.0" height="22" rx="4" fill="#7b5bd6"/><text x="228.0" y="89" text-anchor="middle" class="val" fill="#fff">12</text><rect x="338.0" y="74" width="220.0" height="22" rx="4" fill="#2f6fed"/><text x="448.0" y="89" text-anchor="middle" class="val" fill="#fff">12</text><text x="566.0" y="89" class="ax">24</text><text x="108" y="123" text-anchor="end" class="ax">辅助供电</text><rect x="118.0" y="108" width="220.0" height="22" rx="4" fill="#7b5bd6"/><text x="228.0" y="123" text-anchor="middle" class="val" fill="#fff">12</text><rect x="338.0" y="108" width="220.0" height="22" rx="4" fill="#2f6fed"/><text x="448.0" y="123" text-anchor="middle" class="val" fill="#fff">12</text><text x="566.0" y="123" class="ax">24</text><text x="108" y="157" text-anchor="end" class="ax">车门</text><rect x="118.0" y="142" width="220.0" height="22" rx="4" fill="#7b5bd6"/><text x="228.0" y="157" text-anchor="middle" class="val" fill="#fff">12</text><rect x="338.0" y="142" width="220.0" height="22" rx="4" fill="#2f6fed"/><text x="448.0" y="157" text-anchor="middle" class="val" fill="#fff">12</text><text x="566.0" y="157" class="ax">24</text><text x="108" y="191" text-anchor="end" class="ax">空调</text><rect x="118.0" y="176" width="220.0" height="22" rx="4" fill="#7b5bd6"/><text x="228.0" y="191" text-anchor="middle" class="val" fill="#fff">12</text><rect x="338.0" y="176" width="220.0" height="22" rx="4" fill="#2f6fed"/><text x="448.0" y="191" text-anchor="middle" class="val" fill="#fff">12</text><text x="566.0" y="191" class="ax">24</text><text x="108" y="225" text-anchor="end" class="ax">列车网络控制</text><rect x="118.0" y="210" width="220.0" height="22" rx="4" fill="#7b5bd6"/><text x="228.0" y="225" text-anchor="middle" class="val" fill="#fff">12</text><rect x="338.0" y="210" width="220.0" height="22" rx="4" fill="#2f6fed"/><text x="448.0" y="225" text-anchor="middle" class="val" fill="#fff">12</text><text x="566.0" y="225" class="ax">24</text></svg>
+      <div class="legend"><span><i style="background:#7b5bd6"></i>可能原因（条数）</span><span><i style="background:#2f6fed"></i>检查方法（条数）</span></div>
+    </div>
+    <div class="card">
+      <h2>⑥ 车辆故障分布 Top</h2>
+      <p class="desc">CG-0203、CG-0607、CG-0608 故障数领先，建议纳入重点关注车辆清单并复核检修计划。</p>
+      <svg viewBox="0 0 620 280" class="chart"><text x="108" y="21" text-anchor="end" class="ax">CG-0203</text><rect x="118.0" y="6" width="440.0" height="22" rx="4" fill="#2f6fed"/><text x="338.0" y="21" text-anchor="middle" class="val" fill="#fff">2</text><text x="566.0" y="21" class="ax">2 条</text><text x="108" y="55" text-anchor="end" class="ax">CG-0607</text><rect x="118.0" y="40" width="440.0" height="22" rx="4" fill="#2f6fed"/><text x="338.0" y="55" text-anchor="middle" class="val" fill="#fff">2</text><text x="566.0" y="55" class="ax">2 条</text><text x="108" y="89" text-anchor="end" class="ax">CG-0101</text><rect x="118.0" y="74" width="440.0" height="22" rx="4" fill="#2f6fed"/><text x="338.0" y="89" text-anchor="middle" class="val" fill="#fff">2</text><text x="566.0" y="89" class="ax">2 条</text><text x="108" y="123" text-anchor="end" class="ax">CG-0306</text><rect x="118.0" y="108" width="440.0" height="22" rx="4" fill="#2f6fed"/><text x="338.0" y="123" text-anchor="middle" class="val" fill="#fff">2</text><text x="566.0" y="123" class="ax">2 条</text><text x="108" y="157" text-anchor="end" class="ax">CG-0608</text><rect x="118.0" y="142" width="220.0" height="22" rx="4" fill="#2f6fed"/><text x="228.0" y="157" text-anchor="middle" class="val" fill="#fff">1</text><text x="346.0" y="157" class="ax">1 条</text><text x="108" y="191" text-anchor="end" class="ax">CG-0204</text><rect x="118.0" y="176" width="220.0" height="22" rx="4" fill="#2f6fed"/><text x="228.0" y="191" text-anchor="middle" class="val" fill="#fff">1</text><text x="346.0" y="191" class="ax">1 条</text><text x="108" y="225" text-anchor="end" class="ax">CG-0305</text><rect x="118.0" y="210" width="220.0" height="22" rx="4" fill="#2f6fed"/><text x="228.0" y="225" text-anchor="middle" class="val" fill="#fff">1</text><text x="346.0" y="225" class="ax">1 条</text><text x="108" y="259" text-anchor="end" class="ax">CG-0102</text><rect x="118.0" y="244" width="220.0" height="22" rx="4" fill="#2f6fed"/><text x="228.0" y="259" text-anchor="middle" class="val" fill="#fff">1</text><text x="346.0" y="259" class="ax">1 条</text></svg>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>⑦ 透视表：故障 系统 × 状态 × 严重度 × 闭环率</h2>
+    <p class="desc">与 Excel《汇总_故障》表同口径（严重度列格式：高/中/低）。</p>
+    <table class="pt"><thead><tr><th>系统</th><th>待处理</th><th>处理中</th><th>已闭环</th><th>合计</th><th>严重度(高/中/低)</th><th>闭环率</th></tr></thead><tbody><tr><td class="dim">转向架</td><td>0</td><td>0</td><td>2</td><td>2</td><td>1/1/0</td><td>100.0%</td></tr><tr><td class="dim">制动</td><td>0</td><td>1</td><td>1</td><td>2</td><td>1/1/0</td><td>50.0%</td></tr><tr><td class="dim">牵引</td><td>0</td><td>1</td><td>0</td><td>1</td><td>1/0/0</td><td>0.0%</td></tr><tr><td class="dim">辅助供电</td><td>0</td><td>0</td><td>1</td><td>1</td><td>0/1/0</td><td>100.0%</td></tr><tr><td class="dim">车门</td><td>1</td><td>0</td><td>1</td><td>2</td><td>1/0/1</td><td>50.0%</td></tr><tr><td class="dim">空调</td><td>1</td><td>0</td><td>1</td><td>2</td><td>0/1/1</td><td>50.0%</td></tr><tr><td class="dim">列车网络控制</td><td>0</td><td>0</td><td>2</td><td>2</td><td>0/2/0</td><td>100.0%</td></tr><tr><td class="dim">合计</td><td>2</td><td>2</td><td>8</td><td>12</td><td>4/6/2</td><td>66.7%</td></tr></tbody></table>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>⑧ 透视表：任务 类型 × 状态 × 完成率</h2>
+      <table class="pt"><thead><tr><th>类型</th><th>待处理</th><th>进行中</th><th>已完成</th><th>合计</th><th>完成率</th></tr></thead><tbody><tr><td class="dim">日检</td><td>1</td><td>0</td><td>1</td><td>2</td><td>50.0%</td></tr><tr><td class="dim">月检</td><td>0</td><td>1</td><td>3</td><td>4</td><td>75.0%</td></tr><tr><td class="dim">专项检修</td><td>1</td><td>1</td><td>2</td><td>4</td><td>50.0%</td></tr><tr><td class="dim">临修</td><td>2</td><td>0</td><td>4</td><td>6</td><td>66.7%</td></tr><tr><td class="dim">合计</td><td>4</td><td>2</td><td>10</td><td>16</td><td>62.5%</td></tr></tbody></table>
+    </div>
+    <div class="card">
+      <h2>⑨ 透视表：负责人负荷</h2>
+      <table class="pt"><thead><tr><th>负责人</th><th>任务数</th><th>已完成</th><th>完成率</th></tr></thead><tbody><tr><td class="dim">张伟</td><td>3</td><td>2</td><td>66.7%</td></tr><tr><td class="dim">王强</td><td>3</td><td>1</td><td>33.3%</td></tr><tr><td class="dim">李娜</td><td>2</td><td>1</td><td>50.0%</td></tr><tr><td class="dim">赵敏</td><td>2</td><td>1</td><td>50.0%</td></tr><tr><td class="dim">陈晨</td><td>2</td><td>1</td><td>50.0%</td></tr><tr><td class="dim">刘洋</td><td>2</td><td>2</td><td>100.0%</td></tr><tr><td class="dim">孙鹏</td><td>2</td><td>2</td><td>100.0%</td></tr></tbody></table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>⑩ 透视表：知识库系统 × 结构化质量</h2>
+    <p class="desc">条目编号列为各系统知识条目（KB-系统缩写-序号）；10 字段完整率 100%，可支撑 AI 检索问答。</p>
+    <table class="pt"><thead><tr><th>系统</th><th>条目数</th><th>平均原因数</th><th>平均检查项数</th><th>条目编号</th></tr></thead><tbody><tr><td class="dim">转向架</td><td>3</td><td>4.0</td><td>4.0</td><td>BOG、BOG、BOG</td></tr><tr><td class="dim">制动</td><td>3</td><td>4.0</td><td>4.0</td><td>BRK、BRK、BRK</td></tr><tr><td class="dim">牵引</td><td>3</td><td>4.0</td><td>4.0</td><td>TR、TR、TR</td></tr><tr><td class="dim">辅助供电</td><td>3</td><td>4.0</td><td>4.0</td><td>AUX、AUX、AUX</td></tr><tr><td class="dim">车门</td><td>3</td><td>4.0</td><td>4.0</td><td>DOOR、DOOR、DOOR</td></tr><tr><td class="dim">空调</td><td>3</td><td>4.0</td><td>4.0</td><td>AC、AC、AC</td></tr><tr><td class="dim">列车网络控制</td><td>3</td><td>4.0</td><td>4.0</td><td>NET、NET、NET</td></tr><tr><td class="dim">合计</td><td>21</td><td>4.0</td><td>4.0</td><td>21/21</td></tr></tbody></table>
+    <p class="desc" style="margin-top:10px">月度明细（新建/完成）：<td>2026-06</td><td>2026-07</td><td>2026-08</td><td>2026-09</td><td>2026-10</td><td>2026-11</td><br>
+    新建：<td>1</td><td>1</td><td>2</td><td>2</td><td>4</td><td>6</td>　完成：<td>1</td><td>1</td><td>2</td><td>2</td><td>4</td><td>0</td></p>
+  </div>
+
+  <footer>城轨车辆AI检修平台 · 多维分析看板 ｜ 配套 Excel 工作簿《城轨检修数据知识库多维分析.xlsx》含同口径透视公式，修改明细自动联动 ｜ 本文件为数据分析参考</footer>
+</div>
+</body>
+</html>

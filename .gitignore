@@ -1,0 +1,14 @@
+# 依赖
+node_modules/
+
+# 发布产物（由源码构建，不入库）
+dist/
+
+# 构建草稿与截图
+tools/
+screenshots/
+
+# 系统文件
+.DS_Store
+Thumbs.db
+*.log

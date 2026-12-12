@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>城轨车辆AI检修平台 · 流程图集</title>
+<style>
+  :root{
+    --bg:#f5f7fa; --card:#ffffff; --ink:#1f2d3d; --sub:#5e6d82;
+    --line:#d8e0ea; --blue:#2f6fed; --blue-bg:#e8f0fe;
+    --green:#0f9d6e; --green-bg:#e6f7f0;
+    --orange:#e88a1a; --orange-bg:#fdf3e5;
+    --red:#d64550; --red-bg:#fdecec;
+    --purple:#7b5bd6; --purple-bg:#f1ecfc;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;padding:32px 16px 64px}
+  .wrap{max-width:1080px;margin:0 auto}
+  header.page-head{text-align:center;margin-bottom:36px}
+  header.page-head h1{font-size:28px;margin-bottom:8px}
+  header.page-head p{color:var(--sub);font-size:14px}
+  .meta-chips{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+  .meta-chips span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 14px;font-size:12px;color:var(--sub)}
+  section.diag{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px;margin-bottom:32px;box-shadow:0 1px 4px rgba(31,45,61,.06)}
+  section.diag h2{font-size:20px;display:flex;align-items:center;gap:10px;margin-bottom:6px}
+  section.diag h2 .no{background:var(--blue);color:#fff;border-radius:8px;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;flex:none}
+  section.diag>p.desc{color:var(--sub);font-size:13px;margin-bottom:20px}
+  .svgbox{width:100%;overflow-x:auto}
+  .svgbox svg{min-width:640px;width:100%;height:auto;display:block}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);font-size:12px;color:var(--sub)}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+  /* SVG 节点样式 */
+  .n{fill:var(--card);stroke:var(--line);stroke-width:1.2;rx:8}
+  .n-blue{fill:var(--blue-bg);stroke:var(--blue)}
+  .n-green{fill:var(--green-bg);stroke:var(--green)}
+  .n-orange{fill:var(--orange-bg);stroke:var(--orange)}
+  .n-red{fill:var(--red-bg);stroke:var(--red)}
+  .n-purple{fill:var(--purple-bg);stroke:var(--purple)}
+  .t{font-size:13px;fill:var(--ink);text-anchor:middle;dominant-baseline:middle;font-weight:600}
+  .t2{font-size:11px;fill:var(--sub);text-anchor:middle;dominant-baseline:middle}
+  .lbl{font-size:11px;fill:var(--sub);text-anchor:middle}
+  .flow{stroke:#9aa9bd;stroke-width:1.4;fill:none;marker-end:url(#arrow)}
+  .flow-hl{stroke:var(--blue);stroke-width:1.6;fill:none;marker-end:url(#arrow-b)}
+  .band{fill:#f0f4f9;stroke:var(--line);stroke-dasharray:4 3;rx:10}
+  .band-t{font-size:12px;fill:var(--sub);font-weight:700}
+  footer{text-align:center;color:var(--sub);font-size:12px;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="page-head">
+    <h1>城轨车辆AI检修平台 · 流程图集</h1>
+    <p>涵盖系统架构、AI 诊断、任务生命周期、故障闭环与知识库检索五大核心流程</p>
+    <div class="meta-chips">
+      <span>版本 v2.0</span><span>7 大检修系统</span><span>知识库 21 条 × 10 字段</span><span>更新日期 2026-11-09</span>
+    </div>
+  </header>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa9bd"/></marker>
+    <marker id="arrow-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2f6fed"/></marker>
+    <marker id="arrow-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0f9d6e"/></marker>
+    <marker id="arrow-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d64550"/></marker>
+  </defs></svg>
+
+  <!-- ============ 1 系统总体架构 ============ -->
+  <section class="diag">
+    <h2><span class="no">1</span>系统总体架构图</h2>
+    <p class="desc">纯前端单页应用（SPA），数据持久化于浏览器 localStorage，知识库与诊断引擎为本地规则推理，可选接入外部大模型 API。</p>
+    <div class="svgbox">
+    <svg viewBox="0 0 960 470" role="img" aria-label="系统总体架构图">
+      <rect x="20" y="20" width="920" height="90" rx="10" fill="#eef4fd" stroke="#2f6fed" stroke-dasharray="4 3"/>
+      <text class="band-t" x="36" y="42">用户层</text>
+      <rect x="60" y="58" width="180" height="40" rx="8" class="n n-blue"/><text class="t" x="150" y="72">检修工人</text><text class="t2" x="150" y="88">移动端 · 任务执行</text>
+      <rect x="270" y="58" width="180" height="40" rx="8" class="n n-blue"/><text class="t" x="360" y="72">检修工程师</text><text class="t2" x="360" y="88">PC 端 · 诊断分析</text>
+      <rect x="480" y="58" width="180" height="40" rx="8" class="n n-blue"/><text class="t" x="570" y="72">技术/质量主管</text><text class="t2" x="570" y="88">统计 · 档案审计</text>
+      <rect x="690" y="58" width="180" height="40" rx="8" class="n n-blue"/><text class="t" x="780" y="72">系统管理员</text><text class="t2" x="780" y="88">设置 · 数据导入导出</text>
+
+      <rect x="20" y="130" width="920" height="120" rx="10" fill="#f3effc" stroke="#7b5bd6" stroke-dasharray="4 3"/>
+      <text class="band-t" x="36" y="152">前端应用层（index.html + assets/js，Hash 路由 SPA）</text>
+      <rect x="55" y="168" width="130" height="40" rx="8" class="n n-purple"/><text class="t" x="120" y="182">首页总览</text><text class="t2" x="120" y="198">状态/预警/任务</text>
+      <rect x="200" y="168" width="130" height="40" rx="8" class="n n-purple"/><text class="t" x="265" y="182">AI 故障诊断</text><text class="t2" x="265" y="198">症状输入+推理</text>
+      <rect x="345" y="168" width="130" height="40" rx="8" class="n n-purple"/><text class="t" x="410" y="182">故障知识库</text><text class="t2" x="410" y="198">检索/详情/标签</text>
+      <rect x="490" y="168" width="130" height="40" rx="8" class="n n-purple"/><text class="t" x="555" y="182">车辆/任务/记录</text><text class="t2" x="555" y="198">档案与闭环管理</text>
+      <rect x="635" y="168" width="130" height="40" rx="8" class="n n-purple"/><text class="t" x="700" y="182">数据统计</text><text class="t2" x="700" y="198">实时指标看板</text>
+      <rect x="780" y="168" width="130" height="40" rx="8" class="n n-purple"/><text class="t" x="845" y="182">系统设置</text><text class="t2" x="845" y="198">AI配置/导入导出</text>
+
+      <rect x="20" y="270" width="920" height="90" rx="10" fill="#e9f7f2" stroke="#0f9d6e" stroke-dasharray="4 3"/>
+      <text class="band-t" x="36" y="292">核心引擎层（assets/js/core + pages）</text>
+      <rect x="80" y="308" width="230" height="40" rx="8" class="n n-green"/><text class="t" x="195" y="322">数据仓库 Store</text><text class="t2" x="195" y="338">单一数据源 · CRUD · 校验 · 统计</text>
+      <rect x="365" y="308" width="230" height="40" rx="8" class="n n-green"/><text class="t" x="480" y="322">诊断引擎 DiagnosisEngine</text><text class="t2" x="480" y="338">知识库匹配 · 规则推理 · 置信度</text>
+      <rect x="650" y="308" width="230" height="40" rx="8" class="n n-green"/><text class="t" x="765" y="322">路由/组件 Router + CGUI</text><text class="t2" x="765" y="338">Hash 路由 · 弹窗 · Toast</text>
+
+      <rect x="20" y="380" width="920" height="70" rx="10" fill="#fdf3e5" stroke="#e88a1a" stroke-dasharray="4 3"/>
+      <text class="band-t" x="36" y="402">数据持久层</text>
+      <rect x="80" y="412" width="330" height="26" rx="6" class="n n-orange"/><text class="t" x="245" y="425">浏览器 localStorage（cg-ai-mro:v2）</text>
+      <rect x="550" y="412" width="330" height="26" rx="6" class="n n-orange"/><text class="t" x="715" y="425">JSON 导入 / 导出（备份与迁移）</text>
+
+      <line class="flow" x1="480" y1="110" x2="480" y2="128"/>
+      <line class="flow" x1="480" y1="250" x2="480" y2="268"/>
+      <line class="flow" x1="480" y1="360" x2="480" y2="378"/>
+    </svg>
+    </div>
+    <div class="legend">
+      <span><i style="background:var(--blue-bg);border:1px solid var(--blue)"></i>用户角色</span>
+      <span><i style="background:var(--purple-bg);border:1px solid var(--purple)"></i>页面模块</span>
+      <span><i style="background:var(--green-bg);border:1px solid var(--green)"></i>核心引擎</span>
+      <span><i style="background:var(--orange-bg);border:1px solid var(--orange)"></i>数据持久层</span>
+    </div>
+  </section>
+
+  <!-- ============ 2 AI 诊断流程 ============ -->
+  <section class="diag">
+    <h2><span class="no">2</span>AI 故障诊断流程图</h2>
+    <p class="desc">从症状录入到诊断结论生成的完整链路：演示模式走本地知识库规则推理；配置大模型后走 AI 接口并仍引用知识库条目作为证据。</p>
+    <div class="svgbox">
+    <svg viewBox="0 0 960 430" role="img" aria-label="AI故障诊断流程图">
+      <rect x="30" y="30" width="170" height="52" rx="8" class="n n-blue"/>
+      <text class="t" x="115" y="50">开始：进入诊断页</text><text class="t2" x="115" y="68">#/diagnosis</text>
+
+      <rect x="260" y="30" width="190" height="52" rx="8" class="n"/>
+      <text class="t" x="355" y="50">选择车辆 + 系统</text><text class="t2" x="355" y="68">8 类车辆档案 · 7 大系统</text>
+
+      <rect x="510" y="30" width="190" height="52" rx="8" class="n"/>
+      <text class="t" x="605" y="50">录入故障现象</text><text class="t2" x="605" y="68">症状 + 发生时间 + 描述</text>
+
+      <rect x="760" y="30" width="170" height="52" rx="8" class="n n-orange"/>
+      <text class="t" x="845" y="50">选择诊断模式</text><text class="t2" x="845" y="68">演示 / AI 接口</text>
+
+      <line class="flow-hl" x1="200" y1="56" x2="258" y2="56"/>
+      <line class="flow-hl" x1="450" y1="56" x2="508" y2="56"/>
+      <line class="flow-hl" x1="700" y1="56" x2="758" y2="56"/>
+
+      <!-- 分支 -->
+      <line class="flow" x1="845" y1="82" x2="845" y2="120"/>
+      <rect x="700" y="120" width="290" height="60" rx="8" class="n n-purple"/>
+      <text class="t" x="845" y="140">知识库检索 searchKb()</text><text class="t2" x="845" y="158">按系统 + 关键词命中 21 条条目（ID/现象/原因/检查/标签全文匹配）</text>
+      <line class="flow-hl" x1="698" y1="150" x2="480" y2="150"/>
+
+      <rect x="280" y="118" width="200" height="64" rx="8" class="n n-green"/>
+      <text class="t" x="380" y="140">规则推理引擎</text><text class="t2" x="380" y="158">生成结论摘要 / 证据 / 原因排序</text><text class="t2" x="380" y="172">（匹配度%）/ 检查建议 / 知识引用</text>
+
+      <rect x="280" y="210" width="200" height="56" rx="8" class="n n-red"/>
+      <text class="t" x="380" y="230">信息是否充足？</text><text class="t2" x="380" y="250">现象描述过短 / 无命中</text>
+      <line class="flow" x1="380" y1="182" x2="380" y2="208"/>
+      <line class="flow" x1="280" y1="238" x2="150" y2="238"/>
+      <line class="flow" x1="150" y1="238" x2="150" y2="60" style="stroke-dasharray:5 4"/>
+      <text class="lbl" x="212" y="232">否 → 提示补充，不编造结论</text>
+
+      <rect x="540" y="210" width="200" height="56" rx="8" class="n n-blue"/>
+      <text class="t" x="640" y="230">生成诊断报告</text><text class="t2" x="640" y="250">置信度（较高/中等）+ 操作建议</text>
+      <line class="flow-hl" x1="480" y1="238" x2="538" y2="238"/>
+      <text class="lbl" x="508" y="232">是</text>
+
+      <rect x="540" y="300" width="200" height="56" rx="8" class="n n-orange"/>
+      <text class="t" x="640" y="320">保存诊断记录</text><text class="t2" x="640" y="340">saveDiagnosis → diagnoses 集合</text>
+      <line class="flow-hl" x1="640" y1="266" x2="640" y2="298"/>
+
+      <rect x="800" y="300" width="130" height="56" rx="8" class="n n-green"/>
+      <text class="t" x="865" y="320">关联故障记录</text><text class="t2" x="865" y="340">诊断结果挂到故障</text>
+      <line class="flow" x1="740" y1="328" x2="798" y2="328"/>
+
+      <rect x="30" y="300" width="180" height="56" rx="8" class="n"/>
+      <text class="t" x="120" y="320">跳转诊断详情页</text><text class="t2" x="120" y="340">#/diagnosis/:id · 可导出</text>
+      <line class="flow" x1="538" y1="328" x2="212" y2="328"/>
+      <line class="flow" x1="120" y1="300" x2="120" y2="90" style="stroke-dasharray:5 4"/>
+      <text class="lbl" x="120" y="290">返回继续诊断</text>
+    </svg>
+    </div>
+    <div class="legend">
+      <span><i style="background:var(--blue-bg);border:1px solid var(--blue)"></i>页面/输出</span>
+      <span><i style="background:var(--purple-bg);border:1px solid var(--purple)"></i>知识库检索</span>
+      <span><i style="background:var(--green-bg);border:1px solid var(--green)"></i>推理引擎</span>
+      <span><i style="background:var(--orange-bg);border:1px solid var(--orange)"></i>数据动作</span>
+      <span><i style="background:var(--red-bg);border:1px solid var(--red)"></i>校验/异常分支</span>
+    </div>
+  </section>
+
+  <!-- ============ 3 任务生命周期状态机 ============ -->
+  <section class="diag">
+    <h2><span class="no">3</span>检修任务生命周期状态机</h2>
+    <p class="desc">任务状态单向流转：待处理 → 进行中 → 已完成。完成动作触发「生成检修记录 + 闭环关联故障」两个副作用，记录与任务一一对应、不重复生成。</p>
+    <div class="svgbox">
+    <svg viewBox="0 0 960 330" role="img" aria-label="检修任务生命周期状态机">
+      <circle cx="70" cy="140" r="14" fill="#1f2d3d"/><circle cx="70" cy="140" r="7" fill="#fff"/>
+
+      <rect x="150" y="110" width="180" height="60" rx="10" class="n n-orange" stroke-width="2"/>
+      <text class="t" x="240" y="132">待处理</text><text class="t2" x="240" y="150">创建时自动生成检查清单</text>
+      <line class="flow" x1="86" y1="140" x2="148" y2="140"/><text class="lbl" x="115" y="132">创建任务</text>
+
+      <rect x="420" y="110" width="180" height="60" rx="10" class="n n-blue" stroke-width="2"/>
+      <text class="t" x="510" y="132">进行中</text><text class="t2" x="510" y="150">填写检查项结果（合格/不合格/不适用）</text>
+      <line class="flow" x1="330" y1="140" x2="418" y2="140"/><text class="lbl" x="374" y="132">开始执行 / 指派</text>
+      <path class="flow" d="M240 170 C240 240 510 240 510 172" style="stroke-dasharray:5 4"/><text class="lbl" x="370" y="242">改期 / 退回重做</text>
+
+      <rect x="700" y="110" width="180" height="60" rx="10" class="n n-green" stroke-width="2"/>
+      <text class="t" x="790" y="132">已完成</text><text class="t2" x="790" y="150">填写结论与检修报告</text>
+      <line class="flow" x1="600" y1="140" x2="698" y2="140"/><text class="lbl" x="648" y="132">完成任务</text>
+
+      <!-- 副作用 -->
+      <rect x="620" y="240" width="170" height="52" rx="8" class="n n-green"/>
+      <text class="t" x="705" y="258">生成检修记录</text><text class="t2" x="705" y="276">同一任务仅一条记录</text>
+      <line class="flow" x1="760" y1="170" x2="715" y2="238" style="marker-end:url(#arrow-g)"/>
+
+      <rect x="820" y="240" width="130" height="52" rx="8" class="n n-green"/>
+      <text class="t" x="885" y="258">闭环关联故障</text><text class="t2" x="885" y="276">无不合格项时闭环</text>
+      <line class="flow" x1="792" y1="266" x2="818" y2="266" style="marker-end:url(#arrow-g)"/>
+
+      <rect x="150" y="240" width="200" height="52" rx="8" class="n n-red"/>
+      <text class="t" x="250" y="258">删除任务</text><text class="t2" x="250" y="276">级联删除对应检修记录</text>
+      <path class="flow" d="M470 168 C420 266 352 266 352 266" style="stroke-dasharray:5 4" />
+      <text class="lbl" x="430" y="230">任意状态可删除</text>
+    </svg>
+    </div>
+    <div class="legend">
+      <span><i style="background:var(--orange-bg);border:1px solid var(--orange)"></i>初始状态</span>
+      <span><i style="background:var(--blue-bg);border:1px solid var(--blue)"></i>执行中</span>
+      <span><i style="background:var(--green-bg);border:1px solid var(--green)"></i>终态及副作用</span>
+      <span><i style="background:var(--red-bg);border:1px solid var(--red)"></i>可逆/删除操作</span>
+    </div>
+  </section>
+
+  <!-- ============ 4 故障闭环流程 ============ -->
+  <section class="diag">
+    <h2><span class="no">4</span>故障处理闭环流程图</h2>
+    <p class="desc">故障从多渠道报修进入，经诊断与检修任务执行后闭环；闭环率等统计指标全部由真实记录实时计算。</p>
+    <div class="svgbox">
+    <svg viewBox="0 0 960 300" role="img" aria-label="故障闭环流程图">
+      <rect x="30" y="110" width="150" height="64" rx="8" class="n n-blue"/>
+      <text class="t" x="105" y="130">故障上报</text><text class="t2" x="105" y="148">司机报修 / 巡检 / 车载监测</text><text class="t2" x="105" y="162">乘客投诉 / 计划检修</text>
+
+      <rect x="240" y="110" width="150" height="64" rx="8" class="n n-orange" stroke-width="2"/>
+      <text class="t" x="315" y="130">待处理</text><text class="t2" x="315" y="148">定级严重度（高/中/低）</text><text class="t2" x="315" y="162">关联车辆与系统</text>
+      <line class="flow-hl" x1="180" y1="142" x2="238" y2="142"/>
+
+      <rect x="450" y="110" width="150" height="64" rx="8" class="n n-purple"/>
+      <text class="t" x="525" y="130">AI 辅助诊断</text><text class="t2" x="525" y="148">知识库匹配原因排序</text><text class="t2" x="525" y="162">输出检查建议</text>
+      <line class="flow-hl" x1="390" y1="142" x2="448" y2="142"/>
+
+      <rect x="450" y="30" width="150" height="52" rx="8" class="n n-blue"/>
+      <text class="t" x="525" y="50">创建检修任务</text><text class="t2" x="525" y="68">关联故障编号 F-xxxx</text>
+      <line class="flow" x1="525" y1="108" x2="525" y2="84"/>
+
+      <rect x="660" y="110" width="150" height="64" rx="8" class="n n-blue" stroke-width="2"/>
+      <text class="t" x="735" y="130">处理中</text><text class="t2" x="735" y="148">任务执行检查清单</text><text class="t2" x="735" y="162">记录处理措施</text>
+      <line class="flow-hl" x1="600" y1="142" x2="658" y2="142"/>
+
+      <rect x="660" y="30" width="150" height="52" rx="8" class="n n-orange"/>
+      <text class="t" x="735" y="50">处置建议（高严重度）</text><text class="t2" x="735" y="68">隔离 / 扣车 / 限速回段</text>
+      <line class="flow" x1="735" y1="108" x2="735" y2="84" style="stroke-dasharray:5 4"/><text class="lbl" x="735" y="100">严重时先行处置</text>
+
+      <rect x="870" y="110" width="70" height="64" rx="34" class="n n-green" stroke-width="2"/>
+      <text class="t" x="905" y="136">已闭环</text><text class="t2" x="905" y="154">复测合格</text>
+      <line class="flow" x1="810" y1="142" x2="868" y2="142" style="marker-end:url(#arrow-g)"/><text class="lbl" x="838" y="132">任务完成</text>
+
+      <path class="flow" d="M905 176 C905 275 315 275 315 176" style="stroke-dasharray:5 4"/><text class="lbl" x="610" y="272">复测不合格 → 退回继续处理</text>
+    </svg>
+    </div>
+    <div class="legend">
+      <span><i style="background:var(--orange-bg);border:1px solid var(--orange)"></i>状态节点</span>
+      <span><i style="background:var(--purple-bg);border:1px solid var(--purple)"></i>AI 环节</span>
+      <span><i style="background:var(--green-bg);border:1px solid var(--green)"></i>终态（闭环）</span>
+    </div>
+  </section>
+
+  <!-- ============ 5 知识库检索 ============ -->
+  <section class="diag">
+    <h2><span class="no">5</span>知识库检索与问答流程图</h2>
+    <p class="desc">知识库 21 条结构化条目（每条 10 字段）是 AI 检索问答的底座：页面检索、全局搜索与诊断引擎共用同一 searchKb() 接口，保证口径一致。</p>
+    <div class="svgbox">
+    <svg viewBox="0 0 960 400" role="img" aria-label="知识库检索流程图">
+      <rect x="30" y="30" width="240" height="76" rx="10" class="n n-purple" stroke-width="2"/>
+      <text class="t" x="150" y="50">结构化知识库（底座）</text>
+      <text class="t2" x="150" y="68">7 大系统 × 3 条 = 21 条</text>
+      <text class="t2" x="150" y="84">10 字段：ID/系统/名称/现象/原因/检查/处理/范围/参考/标签</text>
+
+      <rect x="30" y="160" width="240" height="56" rx="8" class="n n-orange"/>
+      <text class="t" x="150" y="180">searchKb(query, system)</text><text class="t2" x="150" y="198">分词匹配：名称/现象/原因/检查/标签/处理</text>
+      <line class="flow" x1="150" y1="106" x2="150" y2="158"/>
+
+      <rect x="380" y="70" width="170" height="52" rx="8" class="n n-blue"/>
+      <text class="t" x="465" y="90">知识库页检索</text><text class="t2" x="465" y="108">#/kb 关键词 + 系统筛选</text>
+      <line class="flow" x1="272" y1="180" x2="440" y2="124" style="marker-end:url(#arrow-b)"/>
+
+      <rect x="380" y="160" width="170" height="52" rx="8" class="n n-blue"/>
+      <text class="t" x="465" y="180">全局搜索框</text><text class="t2" x="465" y="198">顶栏跨模块联想检索</text>
+      <line class="flow" x1="272" y1="188" x2="378" y2="188" style="marker-end:url(#arrow-b)"/>
+
+      <rect x="380" y="250" width="170" height="52" rx="8" class="n n-blue"/>
+      <text class="t" x="465" y="270">AI 诊断引擎引用</text><text class="t2" x="465" y="288">诊断结果 refs 引用条目 ID</text>
+      <line class="flow" x1="272" y1="200" x2="440" y2="268" style="marker-end:url(#arrow-b)"/>
+
+      <rect x="620" y="70" width="170" height="52" rx="8" class="n n-green"/>
+      <text class="t" x="705" y="90">返回命中列表</text><text class="t2" x="705" y="108">卡片展示：系统/现象/原因数</text>
+
+      <rect x="620" y="160" width="170" height="52" rx="8" class="n n-green"/>
+      <text class="t" x="705" y="180">条目详情页</text><text class="t2" x="705" y="198">#/kb/:id 十字段完整呈现</text>
+
+      <rect x="620" y="250" width="170" height="52" rx="8" class="n n-green"/>
+      <text class="t" x="705" y="270">关联数据展示</text><text class="t2" x="705" y="288">同系统故障记录 + 诊断引用</text>
+
+      <line class="flow" x1="552" y1="96" x2="618" y2="96" style="marker-end:url(#arrow-g)"/>
+      <line class="flow" x1="552" y1="186" x2="618" y2="186" style="marker-end:url(#arrow-g)"/>
+      <line class="flow" x1="552" y1="276" x2="618" y2="276" style="marker-end:url(#arrow-g)"/>
+
+      <rect x="830" y="70" width="110" height="52" rx="8" class="n n-orange"/>
+      <text class="t" x="885" y="90">用此条目诊断</text><text class="t2" x="885" y="108">预填症状跳转</text>
+      <line class="flow" x1="790" y1="96" x2="828" y2="96"/>
+      <path class="flow" d="M885 124 C885 165 790 165 466 240 C400 255 350 262 320 262" style="stroke-dasharray:5 4"/>
+      <text class="lbl" x="610" y="205">回到诊断流程（见流程 2）</text>
+
+      <rect x="30" y="290" width="240" height="70" rx="8" class="n"/>
+      <text class="t" x="150" y="312">字段口径约定</text>
+      <text class="t2" x="150" y="330">causes 按排查优先级排列；checks 为可执行检查项</text>
+      <text class="t2" x="150" y="346">handling 含量化处置阈值；refs 引用规程/工艺卡</text>
+    </svg>
+    </div>
+    <div class="legend">
+      <span><i style="background:var(--purple-bg);border:1px solid var(--purple)"></i>知识库底座</span>
+      <span><i style="background:var(--blue-bg);border:1px solid var(--blue)"></i>检索入口（3 个）</span>
+      <span><i style="background:var(--green-bg);border:1px solid var(--green)"></i>结果呈现</span>
+      <span><i style="background:var(--orange-bg);border:1px solid var(--orange)"></i>接口/动作</span>
+    </div>
+  </section>
+
+  <footer>城轨车辆AI检修平台 · 流程图集 · 本文件为产品设计参考文档</footer>
+</div>
+</body>
+</html>

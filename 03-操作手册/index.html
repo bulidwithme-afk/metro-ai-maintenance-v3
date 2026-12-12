@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>城轨车辆AI检修平台 · 操作手册</title>
+<style>
+  :root{
+    --bg:#f5f7fa; --card:#fff; --ink:#1f2d3d; --sub:#5e6d82; --line:#dde4ee;
+    --blue:#2f6fed; --blue-l:#e8f0fe; --green:#0f9d6e; --green-l:#e6f7f0;
+    --orange:#e88a1a; --orange-l:#fdf3e5; --red:#d64550; --red-l:#fdecec;
+    --code:#f4f6f9;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:var(--bg);color:var(--ink);line-height:1.75;font-size:14.5px;padding:36px 16px 64px}
+  .doc{max-width:920px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:44px 52px;box-shadow:0 2px 8px rgba(31,45,61,.07)}
+  .doc-head{text-align:center;border-bottom:2px solid var(--line);padding-bottom:26px;margin-bottom:30px}
+  .doc-head h1{font-size:26px;margin-bottom:10px}
+  .doc-head .ver{color:var(--sub);font-size:13px}
+  h2{font-size:19px;margin:34px 0 14px;padding-left:12px;border-left:4px solid var(--blue)}
+  h3{font-size:15.5px;margin:22px 0 10px;color:#2c3e50}
+  p{margin:8px 0}
+  ul,ol{margin:8px 0 8px 22px}
+  li{margin:4px 0}
+  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13.5px}
+  th{background:#f0f4f9;text-align:left}
+  th,td{border:1px solid var(--line);padding:8px 12px;vertical-align:top}
+  code{background:var(--code);border:1px solid var(--line);border-radius:4px;padding:1px 6px;font-family:Consolas,Monaco,monospace;font-size:12.5px}
+  pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:12px 16px;overflow-x:auto;margin:10px 0}
+  pre code{background:none;border:none;padding:0;font-size:13px;line-height:1.7}
+  .tip{background:var(--green-l);border-left:4px solid var(--green);border-radius:0 8px 8px 0;padding:10px 14px;margin:12px 0;font-size:13.5px}
+  .warn{background:var(--orange-l);border-left:4px solid var(--orange);border-radius:0 8px 8px 0;padding:10px 14px;margin:12px 0;font-size:13.5px}
+  .danger{background:var(--red-l);border-left:4px solid var(--red);border-radius:0 8px 8px 0;padding:10px 14px;margin:12px 0;font-size:13.5px}
+  .toc{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:18px 26px;margin-bottom:10px}
+  .toc b{font-size:14px}
+  .toc ol{columns:2;column-gap:36px;margin-top:8px}
+  .toc a{color:var(--blue);text-decoration:none}
+  .step{display:inline-flex;width:22px;height:22px;background:var(--blue);color:#fff;border-radius:50%;align-items:center;justify-content:center;font-size:12px;margin-right:8px;flex:none}
+  .kbd{background:#35414f;color:#fff;border-radius:4px;padding:1px 7px;font-size:12px;font-family:Consolas,monospace}
+  footer{margin-top:40px;padding-top:16px;border-top:1px dashed var(--line);color:var(--sub);font-size:12.5px;text-align:center}
+  @media(max-width:640px){.doc{padding:24px 20px}.toc ol{columns:1}}
+</style>
+</head>
+<body>
+<div class="doc">
+  <div class="doc-head">
+    <h1>城轨车辆AI检修平台 · 操作手册</h1>
+    <div class="ver">版本 v2.0 · 升级版 ｜ 更新日期 2026-11-09 ｜ 适用对象：检修工人、检修工程师、技术/质量主管、系统管理员</div>
+  </div>
+
+  <nav class="toc">
+    <b>目录</b>
+    <ol>
+      <li><a href="#ch1">项目简介</a></li>
+      <li><a href="#ch2">环境准备</a></li>
+      <li><a href="#ch3">安装与部署步骤</a></li>
+      <li><a href="#ch4">核心功能操作流程</a></li>
+      <li><a href="#ch5">技术栈与目录结构</a></li>
+      <li><a href="#ch6">常见问题与故障排查</a></li>
+    </ol>
+  </nav>
+
+  <!-- ============ 1 项目简介 ============ -->
+  <h2 id="ch1">1. 项目简介</h2>
+  <p><b>城轨车辆AI检修平台（URBAN RAIL · INTELLIGENT MRO）</b>是一款面向地铁车辆检修业务的纯前端智能运维工具。平台以「结构化知识库 + AI 辅助诊断」为核心，围绕车辆档案、故障管理、检修任务、检修记录与数据统计形成完整业务闭环。</p>
+  <h3>1.1 核心能力一览</h3>
+  <table>
+    <tr><th style="width:26%">模块</th><th>能力说明</th></tr>
+    <tr><td><b>故障知识库</b></td><td>覆盖地铁车辆 <b>7 大检修系统</b>（转向架、制动、牵引、辅助供电、车门、空调、列车网络控制），每系统 3 条、共 <b>21 条结构化知识</b>；每条固定 <b>10 个字段</b>：编号（ID）、所属系统、故障名称、故障现象、可能原因、检查方法、处理建议、适用范围、参考资料、关键词标签。该知识库同时是 AI 检索问答的底座。</td></tr>
+    <tr><td><b>AI 故障诊断</b></td><td>录入车辆 + 系统 + 故障现象后，自动匹配知识库并做规则推理，输出结论摘要、置信度、原因排序（匹配度 %）、检查建议、知识条目引用与操作建议；默认使用本地知识库规则推理（演示模式），支持配置大模型接口。</td></tr>
+    <tr><td><b>车辆档案</b></td><td>管理车辆编号、车型（A/B/L/市域D 型）、线路、所属车辆段、走行里程、状态与投运日期，并联动展示该车的故障、任务、记录与诊断。</td></tr>
+    <tr><td><b>检修任务</b></td><td>支持日检/月检/专项检修/临修/架修 5 类任务，创建时自动生成对应检查清单模板；任务完成自动归档检修记录并闭环关联故障。</td></tr>
+    <tr><td><b>检修记录</b></td><td>由已完成任务自动生成（一一对应、不重复），记录检查项结果、合格率、处理结论与工时。</td></tr>
+    <tr><td><b>数据统计</b></td><td>故障闭环率、任务完成率、逾期任务、故障系统分布、近 6 个月任务趋势、车辆故障排行等，全部由真实记录实时计算，无写死数字。</td></tr>
+    <tr><td><b>系统设置</b></td><td>AI 接口配置（端点/模型/密钥）、组织名称、数据 JSON 导入导出、清空业务数据（保留知识库）、恢复演示数据。</td></tr>
+  </table>
+  <h3>1.2 产品形态与数据存储</h3>
+  <ul>
+    <li>单页应用（SPA），打开 <code>index.html</code> 即可使用，无需安装数据库或后端服务；</li>
+    <li>全部业务数据保存在<b>本机浏览器 localStorage</b>（键名 <code>cg-ai-mro:v2</code>），不上传服务器；</li>
+    <li>首次打开自动写入演示数据（8 车辆 / 12 故障 / 16 任务 / 21 知识 / 3 诊断），并显示「演示数据」标识；</li>
+    <li>支持 JSON 导入导出用于备份、迁移与跨设备交接。</li>
+  </ul>
+
+  <!-- ============ 2 环境准备 ============ -->
+  <h2 id="ch2">2. 环境准备</h2>
+  <h3>2.1 使用（浏览）环境</h3>
+  <table>
+    <tr><th style="width:30%">项目</th><th>要求</th></tr>
+    <tr><td>浏览器</td><td>Chrome / Edge 88+ 或同等内核的现代浏览器（需支持 ES6 与 localStorage）</td></tr>
+    <tr><td>网络</td><td>离线可用；仅配置外部大模型诊断时需要联网</td></tr>
+    <tr><td>权限</td><td>浏览器需允许 localStorage（请勿长期使用无痕/隐私模式）</td></tr>
+    <tr><td>分辨率</td><td>PC 端 ≥1280×800 体验最佳；移动端自动切换底部 Tab 导航</td></tr>
+  </table>
+  <h3>2.2 开发/测试环境</h3>
+  <table>
+    <tr><th style="width:30%">项目</th><th>要求</th></tr>
+    <tr><td>Node.js</td><td>≥14（用于运行自动化测试 <code>tests/run-tests.cjs</code>，无需浏览器即可验证数据层与诊断引擎）</td></tr>
+    <tr><td>本地服务器（可选）</td><td>任意静态服务器，如 <code>npx serve</code>、VS Code Live Server、Python <code>http.server</code></td></tr>
+    <tr><td>外部大模型（可选）</td><td>如需真实 AI 诊断，准备兼容 OpenAI 接口格式的服务端点与 API Key</td></tr>
+  </table>
+  <div class="tip">💡 直接双击 <code>index.html</code> 也能运行（纯静态、无跨域接口）；但建议通过本地服务器访问，以便后续扩展与团队共享。</div>
+
+  <!-- ============ 3 安装与部署 ============ -->
+  <h2 id="ch3">3. 安装与部署步骤</h2>
+  <h3>3.1 获取项目</h3>
+  <pre><code>项目目录（示例）：D:\deepseek harness\
+├── index.html          # 应用入口
+├── assets\             # 样式与脚本
+├── tests\              # 自动化测试（Node）
+└── docs\               # 项目相关文档</code></pre>
+  <h3>3.2 方式一：本地直接使用（最快）</h3>
+  <p><span class="step">1</span>将项目文件夹复制到目标电脑；<br>
+  <span class="step">2</span>双击 <code>index.html</code>，浏览器自动打开平台首页；<br>
+  <span class="step">3</span>首次打开自动初始化演示数据，侧边栏底部显示「数据服务正常 · 本地存储 · 已同步」即部署成功。</p>
+  <h3>3.3 方式二：本地静态服务器部署（推荐）</h3>
+  <pre><code># 任选其一，在项目根目录执行：
+npx serve .                      # Node 静态服务器
+python -m http.server 8080       # Python 静态服务器（Windows: py -m http.server 8080）</code></pre>
+  <p>浏览器访问 <code>http://localhost:8080</code> 即可。团队内网共享时，将 8080 端口开放给局域网，同事通过 <code>http://&lt;你的IP&gt;:8080</code> 访问（注意：各人数据仍保存在各自浏览器中）。</p>
+  <h3>3.4 运行自动化测试（验证部署正确性）</h3>
+  <pre><code>node tests/run-tests.cjs</code></pre>
+  <p>预期输出末行：<code>通过 25 项，失败 0 项 · 全部测试通过</code>。测试覆盖：种子数据与持久化、车辆档案、检修任务与记录、统计口径、知识库与诊断引擎、导入导出、清空数据保留知识库共 7 组 25 项断言。</p>
+  <h3>3.5 部署验收清单</h3>
+  <table>
+    <tr><th>检查项</th><th>预期结果</th></tr>
+    <tr><td>首页打开</td><td>KPI 卡显示「车辆 8 / 故障 12 / 任务 16」，顶栏出现「演示数据」标识</td></tr>
+    <tr><td>知识库页</td><td>显示「共 21 条知识」，7 个系统筛选各 3 条</td></tr>
+    <tr><td>AI 诊断</td><td>选择车辆+制动系统+输入「制动不缓解」，可返回带知识引用（KB-BRK-01 等）的诊断结果</td></tr>
+    <tr><td>数据持久化</td><td>新建一条车辆后刷新页面，数据仍在</td></tr>
+    <tr><td>自动化测试</td><td>25/25 通过</td></tr>
+  </table>
+
+  <!-- ============ 4 核心功能操作流程 ============ -->
+  <h2 id="ch4">4. 核心功能操作流程</h2>
+  <h3>4.1 AI 故障诊断（核心流程）</h3>
+  <p><span class="step">1</span>侧边栏进入「<b>AI故障诊断</b>」；<br>
+  <span class="step">2</span>选择车辆（下拉列出编号+车型+状态）与所属系统（7 大系统之一）；<br>
+  <span class="step">3</span>填写<b>故障现象</b>（必填，建议包含部位+异常表现，如「制动缸压力波动，缓解迟缓 4 秒」）、发生时间与补充描述；<br>
+  <span class="step">4</span>点击「开始诊断」，系统匹配知识库并推理，右侧生成诊断结果：结论摘要 → 置信度 → 可能原因（按匹配度排序）→ 建议检查 → 知识库引用（可点击直达条目详情）→ 操作建议；<br>
+  <span class="step">5</span>诊断结果自动保存，可在「检修记录」侧的<b>诊断记录</b>中查看历史，并可关联到对应故障。</p>
+  <div class="warn">⚠ 现象描述过短或知识库无命中时，系统会提示补充信息，<b>不会编造高置信度结论</b>。高严重度故障（如轴温超 90℃、制动不缓解）请先按知识库处置建议执行隔离/扣车，再做诊断分析。</div>
+  <h3>4.2 知识库检索与使用</h3>
+  <p><span class="step">1</span>进入「<b>故障知识库</b>」，可通过顶部搜索框（匹配名称/现象/原因/检查/处理建议/标签）或系统筛选胶囊定位条目；<br>
+  <span class="step">2</span>点击卡片进入条目详情：按「故障现象 → 可能原因（按排查优先级）→ 检查方法 → 处理建议（含量化阈值，如保压压降 &gt;0.02MPa/5min 判定泄漏）」顺序执行现场排查；<br>
+  <span class="step">3</span>详情页提供「<b>用此条目诊断</b>」按钮：自动预填系统与现象跳转诊断页；「关联数据」区显示同系统故障记录数与引用本条目的诊断数，辅助判断故障频发度。</p>
+  <h3>4.3 检修任务管理</h3>
+  <p><span class="step">1</span>「检修任务」页点击「<b>新建任务</b>」，填写车辆、标题、类型（日检/月检/专项检修/临修/架修）、负责人、计划起止日期，可关联故障编号；<br>
+  <span class="step">2</span>创建后系统按类型自动生成检查清单（如日检 5 项、月检 6 项、架修 6 项）；<br>
+  <span class="step">3</span>执行时逐项填写结果（合格/不合格/不适用/未检），补充结论摘要与检修报告；<br>
+  <span class="step">4</span>点击「<b>标记完成</b>」：任务归档并<b>自动生成检修记录</b>（同一任务仅一条，重复完成不重复生成）；若关联故障且无不合格项，故障自动置为「已闭环」；<br>
+  <span class="step">5</span>不合格项存在时故障保持「处理中」，整改复检合格后再闭环。</p>
+  <h3>4.4 车辆档案管理</h3>
+  <p><span class="step">1</span>「车辆档案」页可新增/编辑车辆：编号（字母数字短横线，3-16 位，全局唯一）、车型、线路、车辆段、走行里程、状态（运营/检修中/停用）、投运日期；<br>
+  <span class="step">2</span>进入车辆详情可查看该车的全部故障、任务、记录与诊断时间线；<br>
+  <span class="step">3</span>删除车辆将<b>级联删除</b>其关联的故障、任务、记录与诊断，操作前请确认并建议先导出 JSON 备份。</p>
+  <h3>4.5 数据导入导出与 AI 接口配置</h3>
+  <ul>
+    <li><b>导出</b>：系统设置 → 导出 JSON，得到包含车辆/故障/任务/记录/诊断/知识库的完整快照，建议每周备份；</li>
+    <li><b>导入</b>：系统设置 → 导入 JSON，覆盖当前数据（格式校验失败会被拒绝，不会破坏现有数据）；</li>
+    <li><b>AI 接口</b>：系统设置 → AI 配置，填写端点、模型名与 API Key；留空则使用本地知识库规则推理（演示模式）；</li>
+    <li><b>恢复演示数据</b>：系统设置 → 重置演示数据，可一键回到初始化状态（会覆盖当前业务数据）。</li>
+  </ul>
+
+  <!-- ============ 5 技术栈与目录结构 ============ -->
+  <h2 id="ch5">5. 技术栈与目录结构</h2>
+  <h3>5.1 技术栈</h3>
+  <table>
+    <tr><th style="width:30%">层</th><th>选型与说明</th></tr>
+    <tr><td>前端框架</td><td>原生 JavaScript（ES5 风格 IIFE 模块化，无框架依赖），Hash 路由 SPA（<code>#/home</code> 等）</td></tr>
+    <tr><td>样式</td><td>纯 CSS（<code>theme.css</code> 设计令牌 + <code>components.css</code> 组件库），响应式布局（PC 侧边栏 / 移动端底部 Tab）</td></tr>
+    <tr><td>数据层</td><td><code>store.js</code> 单一数据源（Store 模式）：CRUD、校验、关联查询、统计全部由真实记录计算；localStorage 持久化（schema v2）</td></tr>
+    <tr><td>诊断引擎</td><td><code>diagnosis.js</code> 本地知识库规则推理：关键词匹配 → 证据生成 → 原因匹配度排序 → 置信度评定；可选外部大模型</td></tr>
+    <tr><td>知识库</td><td>21 条结构化条目（7 系统 × 3 条，每条 10 字段），页面检索 / 全局搜索 / 诊断引擎共用 <code>searchKb()</code> 接口</td></tr>
+    <tr><td>测试</td><td>Node 原生 <code>assert</code> 编写的 25 项自动化测试（<code>tests/run-tests.cjs</code>），内存 storage 注入，无需浏览器</td></tr>
+    <tr><td>无障碍</td><td>跳转链接（skip-link）、aria 标签、键盘可达、role=status 的 Toast 通知</td></tr>
+  </table>
+  <h3>5.2 目录结构</h3>
+  <pre><code>deepseek harness/
+├── index.html                  # 应用入口（侧边导航 + 视图容器 + 图标库）
+├── start.bat                   # Windows 一键启动
+├── assets/
+│   ├── css/
+│   │   ├── theme.css           # 设计令牌与主题
+│   │   └── components.css      # 通用组件样式
+│   └── js/
+│       ├── app.js              # 应用装配（路由注册、全局搜索、订阅刷新）
+│       ├── core/
+│       │   ├── store.js        # ★ 单一数据源：种子数据、CRUD、统计、知识库 searchKb
+│       │   ├── ui.js           # CGUI 组件：弹窗、Toast、图标、防抖
+│       │   └── router.js       # Hash 路由
+│       └── pages/
+│           ├── home.js         # 首页总览
+│           ├── vehicles.js     # 车辆档案
+│           ├── tasks.js        # 检修任务
+│           ├── diagnosis.js    # AI 故障诊断（含诊断引擎 DiagnosisEngine）
+│           ├── kb.js           # 故障知识库（列表 + 详情）
+│           ├── records.js      # 检修记录
+│           ├── stats.js        # 数据统计
+│           └── settings.js     # 系统设置（AI 配置/导入导出）
+├── tests/
+│   └── run-tests.cjs           # 25 项自动化测试（Node 直接运行）
+├── docs/                       # 项目文档资料
+├── screenshots/                # 页面截图
+├── 01-流程图/index.html        # 架构与核心流程图集
+├── 02-原型图/index.html        # 核心页面原型图集
+├── 03-操作手册/index.html      # 本手册
+└── 04-PRD/index.html           # 产品需求文档</code></pre>
+  <h3>5.3 关键扩展点</h3>
+  <ul>
+    <li><b>新增知识条目</b>：在 <code>store.js</code> 的 <code>seedKb()</code> 中按 10 字段格式追加，或通过「导出 → 编辑 JSON 的 kb 数组 → 导入」方式维护；条目 ID 命名规范 <code>KB-&lt;系统缩写&gt;-&lt;序号&gt;</code>（如 KB-BRK-04）；</li>
+    <li><b>新增检查清单模板</b>：扩展 <code>CHECK_TEMPLATES</code> 对象；</li>
+    <li><b>接入真实 AI</b>：在系统设置填写接口信息，诊断引擎自动切换模式并在结果中标注所用模型。</li>
+  </ul>
+
+  <!-- ============ 6 常见问题与故障排查 ============ -->
+  <h2 id="ch6">6. 常见问题与故障排查</h2>
+  <table>
+    <tr><th style="width:34%">问题现象</th><th>可能原因</th><th>解决方法</th></tr>
+    <tr><td>打开页面白屏</td><td>文件不完整或路径含特殊字符；浏览器内核过旧</td><td>确认 <code>assets/</code> 目录完整；改用 Chrome/Edge 最新版；将项目放到无中文空格问题的路径（如 <code>D:\deepseek-harness\</code>）</td></tr>
+    <tr><td>刷新后数据丢失</td><td>使用了无痕/隐私模式，或浏览器清理了站点数据</td><td>使用正常窗口；按第 4.5 节定期导出 JSON 备份；丢失后可导入最近备份恢复</td></tr>
+    <tr><td>诊断结果为「演示模式」</td><td>系统设置中 AI 接口未配置</td><td>属正常行为：本地知识库规则推理即演示模式；需要真实大模型诊断时在设置中填写端点/模型/密钥</td></tr>
+    <tr><td>诊断提示「信息不足」</td><td>故障现象描述过短或知识库无匹配条目</td><td>补充部位、异常表现、数值（如温度/压力/时间）；或检查是否选错系统；必要时先在知识库扩充同类条目</td></tr>
+    <tr><td>任务无法标记完成</td><td>任务关联的车辆已被删除</td><td>编辑任务重新选择车辆后再完成；避免删除仍被任务引用的车辆</td></tr>
+    <tr><td>重复完成生成了多条记录？</td><td>——</td><td>系统设计上同一任务只保留一条检修记录，重复完成会更新而非新增；若出现异常请导出 JSON 检查 records 数组并反馈开发</td></tr>
+    <tr><td>统计数字与列表对不上</td><td>页面缓存未刷新</td><td>所有统计由真实记录实时计算（无写死数字）；按 <span class="kbd">F5</span> 刷新后核对，仍不一致时运行 <code>node tests/run-tests.cjs</code> 定位</td></tr>
+    <tr><td>导入 JSON 失败</td><td>文件缺少 <code>vehicles/tasks</code> 数组或非法 JSON</td><td>核对导出文件未被手工修改；错误提示会说明具体原因（解析失败 / 格式不正确）</td></tr>
+    <tr><td>清空数据后知识库没了？</td><td>——</td><td>「清空业务数据」<b>保留知识库 21 条</b>（有自动化测试保障）；知识库仅随「重置演示数据/导入覆盖」变化</td></tr>
+    <tr><td>测试运行报错</td><td>Node 版本过低或路径问题</td><td>升级 Node ≥14；在项目根目录执行命令；测试不依赖浏览器与网络</td></tr>
+    <tr><td>多人同时使用数据不同步</td><td>数据各自保存在本人浏览器 localStorage</td><td>当前版本为单机数据；跨人共享请使用「导出 JSON → 交给对方导入」流程，或后续版本接入云端存储</td></tr>
+  </table>
+  <div class="danger">🛡 安全提示：AI 接口密钥仅保存在本机浏览器中，请勿将含密钥的导出文件外发；诊断结论为辅助参考，<b>现场处置必须以官方检修规程与工艺卡为准</b>。</div>
+
+  <footer>城轨车辆AI检修平台 · 操作手册 v2.0 ｜ 本文档为产品设计参考，具体实施请结合公司合规与安全管理要求确认</footer>
+</div>
+</body>
+</html>

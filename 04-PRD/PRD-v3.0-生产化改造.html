@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>城轨车辆AI检修平台 · v3.0 生产化改造 PRD</title>
+<style>
+  :root{
+    --bg:#f5f7fa; --card:#fff; --ink:#1f2d3d; --sub:#5e6d82; --line:#dde4ee;
+    --blue:#2f6fed; --green:#0f9d6e; --green-l:#e6f7f0; --orange:#e88a1a; --orange-l:#fdf3e5;
+    --red:#d64550; --red-l:#fdecec; --code:#f4f6f9; --purple:#7b5bd6; --purple-l:#f1ecfc;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:var(--bg);color:var(--ink);line-height:1.75;font-size:14.5px;padding:36px 16px 64px}
+  .doc{max-width:980px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:44px 52px;box-shadow:0 2px 8px rgba(31,45,61,.07)}
+  .doc-head{text-align:center;border-bottom:2px solid var(--line);padding-bottom:24px;margin-bottom:24px}
+  .doc-head h1{font-size:26px;margin-bottom:10px}
+  .doc-head .ver{color:var(--sub);font-size:13px}
+  h2{font-size:19px;margin:34px 0 14px;padding-left:12px;border-left:4px solid var(--blue)}
+  h3{font-size:15.5px;margin:20px 0 10px;color:#2c3e50}
+  p{margin:8px 0}
+  ul,ol{margin:8px 0 8px 22px}
+  li{margin:4px 0}
+  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13.5px}
+  th{background:#f0f4f9;text-align:left}
+  th,td{border:1px solid var(--line);padding:8px 12px;vertical-align:top}
+  code{background:var(--code);border:1px solid var(--line);border-radius:4px;padding:1px 6px;font-family:Consolas,monospace;font-size:12.5px}
+  pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:12px 16px;overflow-x:auto;margin:10px 0}
+  pre code{background:none;border:none;padding:0}
+  .toc{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:18px 26px;margin-bottom:10px}
+  .toc ol{columns:2;column-gap:36px;margin-top:8px}
+  .toc a{color:var(--blue);text-decoration:none}
+  .p0{display:inline-block;background:var(--red-l);color:var(--red);border-radius:4px;padding:0 8px;font-size:12px;font-weight:700}
+  .p1{display:inline-block;background:var(--orange-l);color:var(--orange);border-radius:4px;padding:0 8px;font-size:12px;font-weight:700}
+  .p2{display:inline-block;background:#eef1f6;color:var(--sub);border-radius:4px;padding:0 8px;font-size:12px;font-weight:700}
+  .note{background:var(--purple-l);border-left:4px solid var(--purple);border-radius:0 8px 8px 0;padding:10px 14px;margin:12px 0;font-size:13.5px}
+  .warn{background:var(--orange-l);border-left:4px solid var(--orange);border-radius:0 8px 8px 0;padding:10px 14px;margin:12px 0;font-size:13.5px}
+  .metric{display:inline-block;background:var(--green-l);color:var(--green);border-radius:4px;padding:0 8px;font-size:12px;font-weight:700}
+  footer{margin-top:40px;padding-top:16px;border-top:1px dashed var(--line);color:var(--sub);font-size:12.5px;text-align:center}
+  @media(max-width:640px){.doc{padding:24px 20px}.toc ol{columns:1}}
+</style>
+</head>
+<body>
+<div class="doc">
+  <div class="doc-head">
+    <h1>城轨车辆AI检修平台 · v3.0 生产化改造 PRD</h1>
+    <div class="ver">文档版本 v3.0 ｜ 状态：评审稿 ｜ 日期 2026-11-09 ｜ 前序版本：v2.0（单机演示版） ｜ 评审记录：待第 1 轮评审</div>
+  </div>
+
+  <nav class="toc">
+    <b>目录</b>
+    <ol>
+      <li><a href="#s1">文档信息与变更记录</a></li>
+      <li><a href="#s2">背景与目标</a></li>
+      <li><a href="#s3">名词与术语</a></li>
+      <li><a href="#s4">需求范围</a></li>
+      <li><a href="#s5">方案对比与选型</a></li>
+      <li><a href="#s6">用户角色与权限矩阵</a></li>
+      <li><a href="#s7">功能需求清单</a></li>
+      <li><a href="#s8">非功能需求</a></li>
+      <li><a href="#s9">业务流程与状态流转</a></li>
+      <li><a href="#s10">数据与埋点</a></li>
+      <li><a href="#s11">权限与安全</a></li>
+      <li><a href="#s12">异常处理清单</a></li>
+      <li><a href="#s13">上线计划、依赖与迁移</a></li>
+      <li><a href="#s14">风险登记册</a></li>
+      <li><a href="#s15">附录（RTM / 合规）</a></li>
+    </ol>
+  </nav>
+
+  <div class="note"><b>关键假设（可推翻）</b>：①部署环境为车辆段内网私有化服务器，无公网出口；②通知渠道优先企业微信（已有则复用）；③后端选型 Node.js + PostgreSQL + Nginx，容器化交付；④不引入外部云服务与大模型公有云调用，AI 走本地知识库规则或内网私有化模型。以上若与实际 IT 现状冲突，第 5、8 章需同步调整。</div>
+
+  <!-- 1 -->
+  <h2 id="s1">一、文档信息与变更记录</h2>
+  <table>
+    <tr><th style="width:12%">版本</th><th style="width:14%">日期</th><th>变更内容</th></tr>
+    <tr><td>v3.0</td><td>2026-11-09</td><td>从单机演示版升级为可生产落地版本：新增服务端存储、账号与 RBAC、操作审计、离线同步、知识库审核运营、诊断结果回填、报修与派工、交接班、考核报表；补齐依赖分级、存量迁移、异常清单与风险登记册。</td></tr>
+    <tr><td>v2.0</td><td>2026-11-09</td><td>结构化知识库（21 条 × 10 字段）、AI 诊断、任务闭环、统计看板；纯前端 localStorage 形态。</td></tr>
+  </table>
+
+  <!-- 2 -->
+  <h2 id="s2">二、背景与目标</h2>
+  <h3>2.1 为什么要改造</h3>
+  <p>v2.0 已跑通「知识库 → 诊断 → 任务 → 记录 → 统计」业务闭环，25 项自动化测试通过。但作为生产系统存在三处硬缺口：</p>
+  <table>
+    <tr><th style="width:20%">缺口</th><th style="width:34%">现状</th><th>业务后果</th></tr>
+    <tr><td>数据不可靠</td><td>数据存浏览器 localStorage，清缓存即丢失、换设备即归零、多人各存一份</td><td>检修记录不能作为质量追溯依据，出事故无法举证；班组无法协同</td></tr>
+    <tr><td>动作不可溯</td><td>无登录、无角色、无操作日志，谁改的、何时改的查不到</td><td>闭环数据无法用于考核；误删误改无责任主体</td></tr>
+    <tr><td>知识不可运营</td><td>21 条一次录入，无审核、无发布状态、无扩充来源</td><td>知识库三个月后即过期，现场不敢用；无法持续长肉</td></tr>
+  </table>
+  <h3>2.2 改造目标</h3>
+  <ul>
+    <li><b>数据可信</b>：服务端集中存储 + 每日自动备份，任一记录可追溯到人、时间、前后值；</li>
+    <li><b>流程可用</b>：故障从报修到闭环全链路在系统内完成，工人端支持离线作业；</li>
+    <li><b>知识可运营</b>：条目有草稿/审核/发布/停用状态，未命中查询自动回流成扩充清单；</li>
+    <li><b>可试点可推广</b>：1 条线 1 个班组试点 4 周，指标达标后复制到全段。</li>
+  </ul>
+  <h3>2.3 成功指标（口径 + 目标值）</h3>
+  <table>
+    <tr><th style="width:22%">指标</th><th style="width:40%">口径</th><th>目标值</th></tr>
+    <tr><td>数据零丢失</td><td>月度因平台原因丢失的业务记录数（以备份比对为准）</td><td><span class="metric">0</span></td></tr>
+    <tr><td>记录可追溯率</td><td>含操作人 + 时间戳的记录数 ÷ 业务记录总数</td><td><span class="metric">100%</span></td></tr>
+    <tr><td>系统可用率</td><td>工作时段（06:00–24:00）服务可用分钟 ÷ 总分钟</td><td><span class="metric">≥99.5%</span></td></tr>
+    <tr><td>知识检索命中率</td><td>返回 ≥1 条相关条目的检索次数 ÷ 有效检索次数</td><td><span class="metric">≥85%</span></td></tr>
+    <tr><td>诊断采纳率</td><td>AI 推荐原因与实际定位一致的诊断数 ÷ 已回填诊断数</td><td><span class="metric">≥70%</span></td></tr>
+    <tr><td>故障上报线上化率</td><td>系统内创建故障数 ÷ 实际故障总数（以班组台账核对）</td><td><span class="metric">≥95%</span></td></tr>
+    <tr><td>故障闭环率</td><td>已闭环故障 ÷ 故障总数（按自然月）</td><td><span class="metric">≥90%</span></td></tr>
+    <tr><td>任务按时完成率</td><td>非逾期完成任务数 ÷ 应完成任务数（逾期 = 未完成且计划结束早于当日）</td><td><span class="metric">≥95%</span></td></tr>
+    <tr><td>离线数据回收率</td><td>离线暂存后成功同步的记录数 ÷ 离线暂存记录数</td><td><span class="metric">≥99%</span></td></tr>
+  </table>
+  <p class="sub" style="color:var(--sub);font-size:13px">说明：命中率、采纳率为首期目标（估算）；试运行前 2 周仅采集不考核，第 3 周按实测基线校准后再纳入班组考核。</p>
+
+  <!-- 3 -->
+  <h2 id="s3">三、名词与术语</h2>
+  <table>
+    <tr><th style="width:24%">术语</th><th>定义</th></tr>
+    <tr><td>结构化知识条目</td><td>10 字段固定结构：编号 / 所在系统 / 故障名称 / 故障现象 / 可能原因 / 检查方法 / 处理建议 / 适用范围 / 参考资料 / 标签。编号格式 <code>KB-&lt;系统缩写&gt;-&lt;两位序号&gt;</code>，发布后<b>禁止改号</b>（诊断引用会断链）。</td></tr>
+    <tr><td>条目状态</td><td>草稿 → 待审核 → 已发布 → 已停用。仅「已发布」对一线可见、可被诊断引用。</td></tr>
+    <tr><td>操作审计</td><td>对新增/修改/删除/状态流转记录「操作人 + 时间 + 前值 + 后值 + 来源 IP/终端」，只增不改。</td></tr>
+    <tr><td>离线作业</td><td>客户端在无网/弱网时本地暂存任务执行结果与故障上报，恢复网络后按「服务端为准 + 冲突留痕」策略同步。</td></tr>
+    <tr><td>诊断回填</td><td>现场处置后回填「实际原因 / 采用的知识条目 / 是否采纳 AI 建议」，用于计算采纳率并反哺知识库。</td></tr>
+    <tr><td>交接班</td><td>未完成故障与任务在班次间移交，记录移交人、接收人、移交说明与时间。</td></tr>
+    <tr><td>闭环率 / 逾期</td><td>闭环率 = 已闭环故障 ÷ 故障总数（自然月）；逾期 = 未完成且计划结束日期早于当日。</td></tr>
+  </table>
+
+  <!-- 4 -->
+  <h2 id="s4">四、需求范围</h2>
+  <h3>4.1 本期包含（v3.0）</h3>
+  <ul>
+    <li>服务端数据存储与每日自动备份；登录与 RBAC 四角色；全量操作审计；</li>
+    <li>知识库条目状态机与审核流、未命中查询清单、诊断结果回填与采纳率；</li>
+    <li>司机报修快捷入口、故障派工与通知、交接班移交；</li>
+    <li>离线暂存与同步、冲突留痕；班组/线路维度考核报表；</li>
+    <li>存量数据迁移（localStorage / JSON → 服务端）。</li>
+  </ul>
+  <h3>4.2 本期不包含</h3>
+  <ul>
+    <li>公有云多租户 SaaS 化（不做出租、不做跨单位隔离）；</li>
+    <li>车载实时数据（轴温、压力、门状态）直连采集与自动预警——列为 v3.2 依赖项；</li>
+    <li>大模型 RAG 向量检索与私有化模型部署（v4.0）；</li>
+    <li>物资备件库存、工时成本核算（独立系统边界）。</li>
+  </ul>
+
+  <!-- 5 -->
+  <h2 id="s5">五、方案对比与选型</h2>
+  <table>
+    <tr><th style="width:12%">方案</th><th style="width:22%">思路</th><th style="width:11%">成本</th><th style="width:11%">复杂度</th><th style="width:11%">体验</th><th style="width:15%">风险</th><th>结论</th></tr>
+    <tr><td>A 单机增强</td><td>保留 localStorage，加账号壳与导出加密</td><td>低</td><td>低</td><td>中</td><td>数据仍会丢，追溯做不到</td><td>不选：不解决核心缺口</td></tr>
+    <tr><td><b>B 内网私有化</b></td><td>段内服务器 + PostgreSQL + 前后端分离，Docker 交付</td><td>中</td><td>中</td><td>好</td><td>需 IT 提供服务器与运维</td><td><b>推荐</b>：数据可控、合规无外流、可离线内网使用</td></tr>
+    <tr><td>C 公有云 SaaS</td><td>云数据库 + 对象存储 + 托管服务</td><td>持续费用</td><td>中</td><td>好</td><td>运营数据出内网，合规审批长</td><td>不选：数据敏感，审批不可控</td></tr>
+  </table>
+  <p><b>推荐 B 的理由</b>：检修故障数据属运营安全敏感数据，私有化部署是合规前置条件；内网环境网络不稳定，服务端同网段部署可保证低延迟；容器化交付降低 IT 运维门槛。不选 C 不是技术原因，而是合规与审批周期不可控。</p>
+  <p><b>演进路径</b>：v3.0 私有化单实例（本期）→ 触发条件「同一段内 ≥3 条线共用」时升级为主备双实例 + 读写分离 → v4.0 接入车载数据与私有化模型，触发条件「车载接口开放且试点指标达标」。</p>
+
+  <!-- 6 -->
+  <h2 id="s6">六、用户角色与权限矩阵</h2>
+  <table>
+    <tr><th style="width:16%">角色</th><th style="width:26%">功能权限</th><th style="width:22%">数据权限</th><th>关键约束</th></tr>
+    <tr><td>检修工人</td><td>查看分配给自己的任务、执行清单、报修、查看已发布知识、诊断（只读结果）</td><td>本人任务与本人提交记录</td><td>不能发布知识条目、不能删除记录、不能改他人任务</td></tr>
+    <tr><td>检修工程师</td><td>任务派工、故障受理与闭环、诊断、诊断回填、知识条目起草</td><td>本班组 / 本线路</td><td>闭环故障须填实际原因；不能审核自己起草的条目</td></tr>
+    <tr><td>技术/质量主管</td><td>知识条目审核发布与停用、考核报表、看板、交接班监督</td><td>本段全部</td><td>停用条目须填原因；发布须双人复核（起草人 ≠ 审核人）</td></tr>
+    <tr><td>系统管理员</td><td>账号与角色、组织架构、备份恢复、AI 接口配置、审计查询</td><td>全部（业务数据只读，不可改内容）</td><td>不得修改业务记录内容，仅可停用账号；恢复备份须二次确认并留痕</td></tr>
+  </table>
+
+  <!-- 7 -->
+  <h2 id="s7">七、功能需求清单</h2>
+  <p>优先级：<b class="p0">Must</b> 生产上线门槛　<b class="p1">Should</b> 本期应做　<b class="p2">Could</b> 可延后。验收标准用 Given/When/Then。</p>
+  <table>
+    <tr><th style="width:7%">编号</th><th style="width:17%">功能</th><th style="width:8%">优先级</th><th>需求描述与验收要点</th></tr>
+    <tr><td>FR-01</td><td>服务端数据存储</td><td><b class="p0">Must</b></td><td>车辆/故障/任务/记录/诊断/知识库/审计全部入库（PostgreSQL），前端仅保留离线草稿。GWT：Given 两台终端登录同一账号，When A 新建任务，Then B 刷新后可见；Given 清空浏览器缓存，Then 数据不丢。</td></tr>
+    <tr><td>FR-02</td><td>登录与账号</td><td><b class="p0">Must</b></td><td>工号 + 密码登录（首登强制改密，密码 ≥8 位含字母数字）；连续 5 次失败锁定 15 分钟；账号由管理员开通，离职即停用。GWT：Given 停用账号，When 登录，Then 拒绝并提示联系管理员。</td></tr>
+    <tr><td>FR-03</td><td>RBAC 权限</td><td><b class="p0">Must</b></td><td>四角色按第 6 章矩阵校验；服务端强制鉴权（前端隐藏不算），越权请求返回 403 并记审计。GWT：Given 检修工人，When 调用知识发布接口，Then 403 且审计留痕。</td></tr>
+    <tr><td>FR-04</td><td>操作审计</td><td><b class="p0">Must</b></td><td>新增/修改/删除/状态流转/登录/备份恢复全记审计（操作人、时间、对象 ID、前值、后值、终端）。审计只增不改，保留 ≥3 年。GWT：Given 修改任务状态，When 查审计，Then 可见前后值与操作人。</td></tr>
+    <tr><td>FR-05</td><td>知识条目状态机</td><td><b class="p0">Must</b></td><td>草稿 → 待审核 → 已发布 → 已停用；发布需审核人 ≠ 起草人；停用须填原因；已发布条目禁改编号。GWT：Given 草稿条目，When 起草人尝试自审通过，Then 拒绝并提示需他人审核。</td></tr>
+    <tr><td>FR-06</td><td>未命中查询清单</td><td><b class="p0">Must</b></td><td>检索与诊断未命中时记录查询词、系统、时间、查询人；按词频聚合，主管可标记「已扩充 / 忽略」。GWT：Given 检索无结果，When 主管打开清单，Then 该词出现且可按频次排序。</td></tr>
+    <tr><td>FR-07</td><td>诊断结果回填</td><td><b class="p0">Must</b></td><td>闭环故障时必须回填：实际原因、采用的知识条目、AI 建议是否采纳、未采纳原因（枚举）。GWT：Given 未回填，When 点闭环，Then 拦截并高亮必填项。</td></tr>
+    <tr><td>FR-08</td><td>采纳率与命中率统计</td><td><b class="p1">Should</b></td><td>按系统/班组/月份统计命中率与采纳率，口径见 2.3；支持导出。GWT：Given 10 条诊断中 7 条采纳，Then 采纳率显示 70%。</td></tr>
+    <tr><td>FR-09</td><td>司机报修入口</td><td><b class="p0">Must</b></td><td>移动端极简表单（车号/位置/现象/严重度/照片），提交即生成待处理故障并通知调度与工程师；无账号场景用「报修码 + 车号」校验。GWT：Given 司机提交报修，When 工程师打开故障列表，Then 新故障置顶且来源标记「司机报修」。</td></tr>
+    <tr><td>FR-10</td><td>派工与通知</td><td><b class="p1">Should</b></td><td>故障/任务指派到人，通过企业微信推送（新任务、逾期前 2 小时、逾期当日）；失败自动降级为站内消息。GWT：Given 派工成功，When 接收人未读，Then 站内红点 + 企微消息各一条。</td></tr>
+    <tr><td>FR-11</td><td>离线作业与同步</td><td><b class="p0">Must</b></td><td>工人端离线可打开已下发任务、填清单、报修；本地队列按序同步。冲突策略：服务端为准，客户端改动另存「冲突留痕」供工程师裁决。GWT：Given 离线完成 3 项清单，When 恢复网络，Then 3 项上传成功且离线标记消失；Given 同项被他人先改，Then 生成冲突条目并提示。</td></tr>
+    <tr><td>FR-12</td><td>交接班</td><td><b class="p1">Should</b></td><td>班次结束时未完成故障/任务生成移交单，接收人确认后责任转移并记审计；未确认则挂起并提醒主管。GWT：Given 移交未确认，When 次日查任务，Then 显示「待接收」且原责任人仍可查看。</td></tr>
+    <tr><td>FR-13</td><td>考核报表</td><td><b class="p1">Should</b></td><td>按班组/线路/月份输出闭环率、按时完成率、平均处置时长、逾期清单；支持导出 Excel。GWT：Given 选择 10 月 + 1 号线，Then 报表数字与明细可下钻核对。</td></tr>
+    <tr><td>FR-14</td><td>自动备份与恢复</td><td><b class="p0">Must</b></td><td>每日 02:00 全量备份 + 每小时增量，保留 30 天；恢复须管理员二次确认 + 输入确认码，全过程审计。GWT：Given 误删车辆，When 管理员从昨日备份恢复，Then 数据回到删除前且审计记录可查。</td></tr>
+    <tr><td>FR-15</td><td>监控与告警</td><td><b class="p1">Should</b></td><td>服务健康、接口 5xx 率、同步失败数、磁盘余量监控；阈值触发企微告警（5xx &gt;1% 持续 5 分钟、磁盘 &lt;15%）。GWT：Given 磁盘降至 10%，Then 5 分钟内产生告警。</td></tr>
+    <tr><td>FR-16</td><td>存量数据迁移</td><td><b class="p0">Must</b></td><td>支持导入 v2.0 导出 JSON，字段映射校验（21 条知识 + 业务数据），重复编号跳过并报告；迁移前后条数对账。GWT：Given 导入含 8 车辆/12 故障的 JSON，Then 服务端条数一致且知识条目 21 条。</td></tr>
+    <tr><td>FR-17</td><td>知识库规模扩充</td><td><b class="p1">Should</b></td><td>上线前按线路高频故障扩充至 ≥150 条（每系统 ≥15 条），字段结构不变，参考资料须填规程/工艺卡编号。GWT：Given 抽查 10 条，Then 10 条 refs 均非空且指向真实规程。</td></tr>
+    <tr><td>FR-18</td><td>诊断与知识引用</td><td><b class="p0">Must</b></td><td>沿用 v2.0 规则推理，结果须附知识条目编号与匹配度；信息不足明示不确定。已停用条目不参与检索。GWT：Given 条目停用，When 诊断，Then 结果不再引用该条目。</td></tr>
+    <tr><td>FR-19</td><td>移动端与车间终端</td><td><b class="p1">Should</b></td><td>375px 起自适应；车间工位机（Chrome 内核）可全功能使用；触控目标 ≥44px。GWT：Given 375px 宽，Then 底部 Tab 可用且无横向滚动。</td></tr>
+    <tr><td>FR-20</td><td>审计查询界面</td><td><b class="p2">Could</b></td><td>按人/对象/时间/操作类型筛选审计，支持导出。GWT：Given 查某任务 ID，Then 返回该任务全部变更链。</td></tr>
+  </table>
+
+  <!-- 8 -->
+  <h2 id="s8">八、非功能需求</h2>
+  <h3>8.1 性能</h3>
+  <table>
+    <tr><th style="width:30%">指标</th><th>要求</th></tr>
+    <tr><td>接口响应</td><td>列表/详情接口 P95 ≤300ms，写操作 P95 ≤500ms（内网、1 万条记录量级）</td></tr>
+    <tr><td>并发</td><td>支持 50 人同时在线、峰值 20 QPS 不降级（按 1 个车辆段估算，需按实际段规模复核）</td></tr>
+    <tr><td>首屏</td><td>内网首屏可交互 ≤2s；离线模式冷启动 ≤1.5s</td></tr>
+    <tr><td>检索</td><td>150 条知识规模检索 ≤150ms；同步 100 条离线记录 ≤30s</td></tr>
+    <tr><td>备份窗口</td><td>全量备份对在线业务影响 ≤5 分钟（逻辑备份 + 快照）</td></tr>
+  </table>
+  <h3>8.2 安全</h3>
+  <table>
+    <tr><th style="width:30%">项</th><th>要求</th></tr>
+    <tr><td>传输</td><td>内网 HTTPS（自签或内部 CA），禁用明文 HTTP</td></tr>
+    <tr><td>存储</td><td>密码 bcrypt/Argon2 加盐哈希，禁止明文；敏感字段（手机号）加密存储、列表脱敏展示</td></tr>
+    <tr><td>鉴权</td><td>服务端逐请求校验角色与数据范围；Token 有效期 ≤8 小时，刷新需重新认证</td></tr>
+    <tr><td>审计</td><td>全量写操作留痕，保留 ≥3 年，不可篡改（仅追加 + 定期归档）</td></tr>
+    <tr><td>输入防护</td><td>SQL 参数化、输出转义防 XSS、上传文件类型白名单 + 大小限制（≤5MB）</td></tr>
+    <tr><td>AI 安全</td><td>不外传运营数据；诊断结论必须可溯源到知识条目；信息不足明示不确定</td></tr>
+    <tr><td>权限回收</td><td>账号停用 1 分钟内失效（Token 黑名单）</td></tr>
+  </table>
+  <h3>8.3 兼容与可用性</h3>
+  <table>
+    <tr><th style="width:30%">项</th><th>要求</th></tr>
+    <tr><td>浏览器</td><td>Chrome/Edge 88+；车间工位机同内核定制浏览器需实测</td></tr>
+    <tr><td>移动端</td><td>Android 8+ / iOS 14+ 主流机型；375–430px</td></tr>
+    <tr><td>可用率</td><td>工作时段 ≥99.5%，月度计划停机 ≤30 分钟且提前 24h 通告</td></tr>
+    <tr><td>降级</td><td>服务端不可达时客户端进入离线模式并明确提示，不静默失败</td></tr>
+    <tr><td>可访问性</td><td>键盘可达、aria 标签、Toast 播报、对比度 ≥4.5:1</td></tr>
+  </table>
+
+  <!-- 9 -->
+  <h2 id="s9">九、业务流程与状态流转</h2>
+  <table>
+    <tr><th style="width:14%">实体</th><th>状态机与规则</th></tr>
+    <tr><td>知识条目</td><td>草稿 →（提交）→ 待审核 →（审核通过）→ 已发布 →（停用，须填原因）→ 已停用；待审核可退回草稿。仅已发布可被检索/诊断引用；已发布禁改编号。</td></tr>
+    <tr><td>故障单</td><td>待处理 →（派工/受理）→ 处理中 →（处置完成 + 回填原因）→ 待复测 →（复测合格）→ 已闭环；复测不合格退回处理中。状态单向，回退须填原因并审计。</td></tr>
+    <tr><td>检修任务</td><td>待处理 → 进行中 → 已完成（生成唯一检修记录）；离线执行时本地状态「待同步」，同步后以服务端为准。</td></tr>
+    <tr><td>交接班单</td><td>待接收 → 已接收（责任转移）/ 超时未接收（挂起并提醒主管）→ 关闭。</td></tr>
+    <tr><td>离线同步</td><td>本地草稿 → 待上传 → 上传中 → 已同步 / 冲突（服务端为准 + 留痕待裁决）。</td></tr>
+  </table>
+
+  <!-- 10 -->
+  <h2 id="s10">十、数据与埋点</h2>
+  <h3>10.1 核心实体关系</h3>
+  <p>用户 1—N 任务（指派）；车辆 1—N 故障；故障 1—0..1 任务（处置）；任务 1—1 检修记录；诊断 N—1 车辆，诊断 N—N 知识条目（引用）；知识条目 1—N 审计；故障 1—N 诊断回填。</p>
+  <h3>10.2 关键新增字段</h3>
+  <table>
+    <tr><th style="width:22%">字段</th><th style="width:16%">类型</th><th>说明</th></tr>
+    <tr><td>created_by / updated_by</td><td>uuid</td><td>全部业务表必备，关联用户</td></tr>
+    <tr><td>source</td><td>enum</td><td>故障来源：司机报修 / 巡检 / 车载监测 / 计划检修</td></tr>
+    <tr><td>kb_status</td><td>enum</td><td>草稿 / 待审核 / 已发布 / 已停用</td></tr>
+    <tr><td>diagnosis_feedback</td><td>json</td><td>实际原因、采用条目、是否采纳、未采纳原因枚举</td></tr>
+    <tr><td>offline_created</td><td>bool</td><td>是否离线创建（统计离线回收率）</td></tr>
+    <tr><td>shift_handover_id</td><td>uuid</td><td>交接班单关联</td></tr>
+  </table>
+  <h3>10.3 埋点</h3>
+  <table>
+    <tr><th style="width:26%">事件</th><th style="width:30%">触发时机</th><th>上报字段</th></tr>
+    <tr><td>kb_search</td><td>检索提交</td><td>query、system、hit_count、user_role、duration_ms</td></tr>
+    <tr><td>kb_search_miss</td><td>命中 0 条</td><td>query、system、user_id（写入未命中清单）</td></tr>
+    <tr><td>diagnosis_submit / feedback</td><td>诊断生成 / 回填</td><td>refs、confidence、accepted、reason_code</td></tr>
+    <tr><td>task_offline_exec</td><td>离线完成清单项</td><td>task_id、item_id、offline_minutes</td></tr>
+    <tr><td>sync_conflict</td><td>同步冲突</td><td>object_type、object_id、field、resolution</td></tr>
+  </table>
+
+  <!-- 11 -->
+  <h2 id="s11">十一、权限与安全要求</h2>
+  <ul>
+    <li>鉴权在服务端执行，前端隐藏按钮不作为权限手段；每个接口声明所需角色与数据范围（本段/本班组/本人）。</li>
+    <li>数据隔离：默认按「段」隔离；同段内工程师按班组/线路过滤；管理员可跨班组查看但不可改业务内容。</li>
+    <li>敏感操作二次确认：删除车辆（提示级联数量）、恢复备份（输入确认码）、停用知识条目（填原因）、批量导出（记审计）。</li>
+    <li>导出管控：导出的 Excel/JSON 打水印（单位 + 导出人 + 时间），禁止外发提醒；单次导出上限 1 万行。</li>
+    <li>密钥与配置：AI 接口密钥存服务端环境变量，前端不可见；配置变更记审计。</li>
+  </ul>
+
+  <!-- 12 -->
+  <h2 id="s12">十二、异常处理清单</h2>
+  <table>
+    <tr><th style="width:24%">场景</th><th style="width:30%">系统行为</th><th>用户可见提示</th></tr>
+    <tr><td>服务端不可达</td><td>自动切离线模式，本地队列暂存</td><td>「当前为离线模式，数据将在恢复网络后上传」+ 角标</td></tr>
+    <tr><td>同步冲突</td><td>保留服务端值，客户端值存入冲突列表</td><td>「该项已被他人修改，已保留两版，请联系工程师确认」</td></tr>
+    <tr><td>并发修改同一条</td><td>乐观锁版本号校验失败返回 409</td><td>「记录已更新，请刷新后重试」</td></tr>
+    <tr><td>知识条目无命中</td><td>记录未命中清单，返回空态</td><td>「未找到相关条目，已记录该问题，建议补充部位/数值描述」</td></tr>
+    <tr><td>诊断信息不足</td><td>不给高置信度结论</td><td>「描述过短或缺少关键信息，无法给出可靠判断」</td></tr>
+    <tr><td>账号锁定 / 停用</td><td>拒绝登录，记审计</td><td>「账号已锁定 15 分钟」/「账号已停用，请联系管理员」</td></tr>
+    <tr><td>越权访问</td><td>403，记审计告警</td><td>「无权访问该功能，如需开通请联系主管」</td></tr>
+    <tr><td>附件超限 / 类型不合规</td><td>拒绝上传</td><td>「仅支持 jpg/png，单个不超过 5MB」</td></tr>
+    <tr><td>备份恢复中断</td><td>事务回滚，保留原数据</td><td>「恢复失败，数据未变更，请联系运维」</td></tr>
+    <tr><td>磁盘不足</td><td>阻止写入并告警</td><td>「存储空间不足，已通知运维」</td></tr>
+  </table>
+
+  <!-- 13 -->
+  <h2 id="s13">十三、上线计划、依赖与迁移</h2>
+  <h3>13.1 依赖就绪度（三档）</h3>
+  <table>
+    <tr><th style="width:24%">依赖项</th><th style="width:16%">所属</th><th style="width:10%">分级</th><th style="width:16%">最晚就绪</th><th>影响与替代</th></tr>
+    <tr><td>内网服务器（2C4G 起 + 200GB 存储）</td><td>IT 运维</td><td>阻塞</td><td>开发启动前</td><td>无服务器无法联调；替代：先用开发机验证，上线前必须到位</td></tr>
+    <tr><td>PostgreSQL 14+ 实例</td><td>IT 运维</td><td>阻塞</td><td>开发第 2 周</td><td>替代：容器内置实例（仅试点）</td></tr>
+    <tr><td>内网 HTTPS 证书</td><td>IT 运维</td><td>并行</td><td>上线前 1 周</td><td>替代：内部 CA 自签 + 客户端信任导入</td></tr>
+    <tr><td>企业微信应用与机器人</td><td>行政/IT</td><td>并行</td><td>上线前 2 周</td><td>可绕过：降级站内消息 + 短信</td></tr>
+    <tr><td>工号主数据（人员名单）</td><td>人事/IT</td><td>阻塞</td><td>账号开通前</td><td>替代：Excel 批量导入</td></tr>
+    <tr><td>车载数据接口</td><td>车辆供应商</td><td>可绕过</td><td>v3.2 再评估</td><td>本期不做，故障靠人工/司机报修</td></tr>
+    <tr><td>规程/工艺卡电子版</td><td>技术科</td><td>并行</td><td>知识扩充前</td><td>替代：先录高频 50 条，其余分批</td></tr>
+  </table>
+  <h3>13.2 存量迁移方案</h3>
+  <ol>
+    <li><b>冻结</b>：迁移窗口内暂停 v2.0 录入，通知使用人；</li>
+    <li><b>导出</b>：各终端导出 JSON（含知识库），汇总去重；</li>
+    <li><b>映射校验</b>：字段映射表核对，缺失必填项列异常清单，人工补录；</li>
+    <li><b>试导入</b>：导入测试库，前后条数对账（车辆/故障/任务/记录/诊断/知识 = 6 类逐项核对）；</li>
+    <li><b>正式导入</b>：导入生产库，抽样 20 条比对关键字段；</li>
+    <li><b>只读期</b>：v2.0 保留 30 天只读，作为回退依据；</li>
+    <li><b>回滚条件</b>：条数不符或关键字段错位 → 立即恢复备份并回退，重跑映射。</li>
+  </ol>
+  <h3>13.3 上线节奏</h3>
+  <table>
+    <tr><th style="width:14%">阶段</th><th style="width:22%">范围</th><th>出口标准</th></tr>
+    <tr><td>内测（2 周）</td><td>产品 + 开发 + 1 名工程师</td><td>核心链路无阻断缺陷；25 项既有测试 + 新增 30 项接口/权限/同步测试全通过</td></tr>
+    <tr><td>试点（4 周）</td><td>1 条线、1 个班组、约 15 人</td><td>数据零丢失；命中率 ≥80%、采纳率 ≥65%；工人日活 ≥70%</td></tr>
+    <tr><td>推广（4 周）</td><td>全段分 2 批</td><td>线上化率 ≥95%、闭环率 ≥90%；无 P1 事故</td></tr>
+  </table>
+
+  <!-- 14 -->
+  <h2 id="s14">十四、风险登记册</h2>
+  <table>
+    <tr><th style="width:7%">编号</th><th style="width:30%">风险</th><th style="width:8%">概率</th><th style="width:8%">影响</th><th style="width:8%">等级</th><th>应对</th></tr>
+    <tr><td>RK-01</td><td>现场不填数据，系统沦为台账摆设</td><td>4</td><td>5</td><td>高 20</td><td>离线可用降低填单成本；指标入班组考核；试点期每周跟班观察并现场纠偏</td></tr>
+    <tr><td>RK-02</td><td>知识库扩充不到位，检索命中率不达标</td><td>3</td><td>4</td><td>中 12</td><td>上线前 ≥150 条；未命中清单驱动扩充；技术科指定 1 名知识管理员</td></tr>
+    <tr><td>RK-03</td><td>内网服务器/证书不到位，拖慢上线</td><td>3</td><td>4</td><td>中 12</td><td>依赖分级已列阻塞项；提前 4 周走 IT 流程；备用开发机先联调</td></tr>
+    <tr><td>RK-04</td><td>离线同步冲突导致记录错乱</td><td>3</td><td>4</td><td>中 12</td><td>服务端为准 + 冲突留痕 + 人工裁决；试点期限定「一人一任务」，减少并发</td></tr>
+    <tr><td>RK-05</td><td>存量迁移字段错位或数据丢失</td><td>2</td><td>5</td><td>中 10</td><td>六类条数对账 + 20 条抽样 + 只读期 30 天 + 回滚预案</td></tr>
+    <tr><td>RK-06</td><td>权限设计过粗，跨班组看到不该看的数据</td><td>2</td><td>4</td><td>低 8</td><td>服务端数据范围校验 + 越权审计告警 + 上线前权限矩阵走查</td></tr>
+    <tr><td>RK-07</td><td>诊断结论被误当决策依据，处置失误</td><td>2</td><td>5</td><td>中 10</td><td>结果页与手册双重声明「辅助参考，以规程为准」；高风险故障强制人工复核</td></tr>
+    <tr><td>RK-08</td><td>单实例故障导致业务中断</td><td>2</td><td>4</td><td>低 8</td><td>每日备份 + 30 分钟恢复演练；v3.1 评估主备</td></tr>
+  </table>
+
+  <!-- 15 -->
+  <h2 id="s15">十五、附录</h2>
+  <h3>15.1 需求追踪矩阵（RTM）</h3>
+  <table>
+    <tr><th style="width:10%">需求</th><th style="width:26%">描述</th><th style="width:12%">章节</th><th style="width:16%">设计与原型</th><th>验收</th></tr>
+    <tr><td>FR-01</td><td>服务端存储</td><td>7 / 8.1</td><td>架构图 v3</td><td>AC-01 双端可见</td></tr>
+    <tr><td>FR-02/03</td><td>登录与 RBAC</td><td>6 / 7</td><td>登录页原型</td><td>AC-02 越权 403</td></tr>
+    <tr><td>FR-04</td><td>操作审计</td><td>11</td><td>审计列表页</td><td>AC-03 前后值可查</td></tr>
+    <tr><td>FR-05/06</td><td>知识运营</td><td>9</td><td>条目审核页</td><td>AC-04 自审被拒</td></tr>
+    <tr><td>FR-07/08</td><td>回填与采纳率</td><td>9 / 10</td><td>闭环弹窗</td><td>AC-05 未回填拦截</td></tr>
+    <tr><td>FR-09/10</td><td>报修与派工</td><td>7</td><td>移动端报修页</td><td>AC-06 来源标记</td></tr>
+    <tr><td>FR-11</td><td>离线同步</td><td>9 / 12</td><td>离线角标</td><td>AC-07 断网可执行</td></tr>
+    <tr><td>FR-14</td><td>备份恢复</td><td>8.2 / 13</td><td>设置页</td><td>AC-08 恢复成功</td></tr>
+    <tr><td>FR-16</td><td>迁移</td><td>13.2</td><td>迁移脚本</td><td>AC-09 六类对账</td></tr>
+  </table>
+  <h3>15.2 验收标准（关键项）</h3>
+  <table>
+    <tr><th style="width:9%">编号</th><th>可执行标准</th></tr>
+    <tr><td>AC-01</td><td>两台不同终端同账号登录，A 新建任务后 B 刷新可见；清空浏览器缓存后数据不丢。</td></tr>
+    <tr><td>AC-02</td><td>检修工人账号直接请求知识发布接口，返回 403，审计中出现该条记录。</td></tr>
+    <tr><td>AC-03</td><td>修改任务状态后，审计可按任务 ID 查到「操作人 / 时间 / 前状态 / 后状态」。</td></tr>
+    <tr><td>AC-04</td><td>起草人尝试审核自己起草的条目被拒绝，提示需他人审核。</td></tr>
+    <tr><td>AC-05</td><td>未回填实际原因即点闭环，操作被拦截并高亮必填项。</td></tr>
+    <tr><td>AC-06</td><td>司机端提交报修，工程师列表 10 秒内出现且来源为「司机报修」。</td></tr>
+    <tr><td>AC-07</td><td>断网状态下可打开任务、勾选清单、提交报修；恢复网络后自动上传且离线标记消失。</td></tr>
+    <tr><td>AC-08</td><td>从昨日备份恢复被误删车辆，数据完整还原，审计可查恢复动作。</td></tr>
+    <tr><td>AC-09</td><td>导入 v2.0 全部数据，车辆/故障/任务/记录/诊断/知识六类条数与源文件一致。</td></tr>
+    <tr><td>AC-10</td><td>并发 50 用户压测，接口 P95 达标（读 ≤300ms、写 ≤500ms），无 5xx。</td></tr>
+  </table>
+  <div class="note">流程与原型配套见《01-流程图》《02-原型图》；部署与操作见《03-操作手册》v3.0。</div>
+
+  <footer>城轨车辆AI检修平台 · v3.0 生产化改造 PRD ｜ 本方案为产品设计参考，具体实施请结合公司合规与法务要求确认</footer>
+</div>
+</body>
+</html>

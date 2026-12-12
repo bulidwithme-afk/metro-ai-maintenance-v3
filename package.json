@@ -1,0 +1,12 @@
+{
+  "name": "cg-ai-mro",
+  "version": "3.0.0",
+  "private": true,
+  "description": "城轨车辆AI检修 · 智能运维平台 v3.0 生产化版（纯前端，可静态托管）",
+  "scripts": {
+    "test": "node tests/run-tests.cjs",
+    "test:v3": "node tests/run-v3-tests.cjs",
+    "test:all": "node tests/run-tests.cjs && node tests/run-v3-tests.cjs"
+  },
+  "license": "MIT"
+}

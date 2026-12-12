@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>城轨车辆AI检修平台 · 原型图集</title>
+<style>
+  :root{
+    --bg:#eef1f6; --card:#fff; --ink:#25303c; --sub:#69768a; --line:#d5dde8;
+    --blue:#2f6fed; --blue-l:#dfeafc; --grid:#e7edf4;
+    --green:#0f9d6e; --green-l:#dff3ea; --orange:#e88a1a; --orange-l:#fbeed8;
+    --red:#d64550; --red-l:#fbe3e5; --purple:#7b5bd6; --purple-l:#ece6fa;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;padding:32px 16px 64px}
+  .wrap{max-width:1120px;margin:0 auto}
+  .page-head{text-align:center;margin-bottom:36px}
+  .page-head h1{font-size:28px;margin-bottom:8px}
+  .page-head p{color:var(--sub);font-size:14px}
+  .meta-chips{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+  .meta-chips span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 14px;font-size:12px;color:var(--sub)}
+  section.proto{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px;margin-bottom:34px;box-shadow:0 1px 4px rgba(37,48,60,.06)}
+  section.proto h2{font-size:20px;display:flex;align-items:center;gap:10px;margin-bottom:6px}
+  section.proto h2 .no{background:var(--blue);color:#fff;border-radius:8px;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;flex:none}
+  section.proto>p.desc{color:var(--sub);font-size:13px;margin-bottom:18px}
+  .frame{border:2px solid #35414f;border-radius:12px;overflow:hidden;background:#f8fafc}
+  .frame-title{background:#35414f;color:#fff;font-size:12px;padding:6px 14px;display:flex;justify-content:space-between}
+  .frame-title em{font-style:normal;opacity:.75}
+  .annos{margin-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+  .anno{border-left:3px solid var(--blue);background:#f6f9fd;border-radius:0 8px 8px 0;padding:8px 12px;font-size:12px;color:var(--sub)}
+  .anno b{color:var(--ink);font-size:12.5px;display:block;margin-bottom:2px}
+  .anno.a-g{border-color:var(--green);background:#f2fbf7}
+  .anno.a-o{border-color:var(--orange);background:#fdf8ef}
+  .anno.a-p{border-color:var(--purple);background:#f8f5fe}
+  /* 线框元素 */
+  .wf{position:relative;font-size:11px}
+  .wf-box{border:1.4px solid #b9c4d3;border-radius:6px;background:#fff;color:#5a6779;padding:5px 8px;text-align:center}
+  .wf-side{background:#35414f;color:#cfd8e4;padding:10px 8px;display:flex;flex-direction:column;gap:6px}
+  .wf-side div{background:rgba(255,255,255,.1);border-radius:5px;padding:4px 8px;font-size:11px}
+  .wf-side div.on{background:var(--blue);color:#fff}
+  .wf-side .cap{background:none;color:#8fa0b5;font-size:10px;padding:0 4px}
+  .row{display:flex;gap:8px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .tag{display:inline-block;border-radius:999px;padding:1px 10px;font-size:10.5px;background:var(--blue-l);color:var(--blue)}
+  .tag.g{background:var(--green-l);color:var(--green)}
+  .tag.o{background:var(--orange-l);color:var(--orange)}
+  .tag.r{background:var(--red-l);color:var(--red)}
+  .tag.p{background:var(--purple-l);color:var(--purple)}
+  .muted{color:#8a97a9}
+  footer{text-align:center;color:var(--sub);font-size:12px;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="page-head">
+    <h1>城轨车辆AI检修平台 · 原型图集（低保真线框）</h1>
+    <p>覆盖首页、AI 诊断、知识库、检修任务、数据统计 5 个核心页面，标注布局思路与关键交互</p>
+    <div class="meta-chips"><span>版本 v2.0</span><span>PC 端优先 · 移动端适配</span><span>Hash 路由 SPA</span><span>更新日期 2026-11-09</span></div>
+  </div>
+
+  <!-- ============ 1 首页 ============ -->
+  <section class="proto">
+    <h2><span class="no">1</span>首页（运行总览）</h2>
+    <p class="desc">页面目标：车辆状态、故障预警与检修任务一屏掌握。路由 #/home。</p>
+    <div class="frame">
+      <div class="frame-title"><span>原型 · 首页 #/home</span><em>1440×900 桌面端</em></div>
+      <div class="wf row" style="align-items:stretch">
+        <div class="wf-side" style="width:150px">
+          <div class="cap">◆ 城轨车辆AI检修</div>
+          <div class="on">首页</div><div>车辆档案</div><div>检修任务 <span class="tag r">4</span></div>
+          <div class="cap">智能诊断</div>
+          <div>AI故障诊断</div><div>故障知识库</div>
+          <div class="cap">资产与洞察</div>
+          <div>检修记录</div><div>数据统计</div><div>系统设置</div>
+        </div>
+        <div style="flex:1;padding:12px">
+          <div class="row" style="margin-bottom:8px">
+            <div class="wf-box" style="flex:1">全局搜索：车辆编号 / 任务 / 知识库</div>
+            <div class="wf-box" style="width:80px"><span class="tag o">演示数据</span></div>
+          </div>
+          <div class="grid3" style="margin-bottom:8px">
+            <div class="wf-box"><b>车辆总数 8</b><br>运营 6 · 检修中 1 · 停用 1</div>
+            <div class="wf-box"><b>故障总数 12</b><br>待处理 2 · 处理中 2 · 已闭环 8</div>
+            <div class="wf-box"><b>任务完成率</b><br>75% · 逾期任务 2</div>
+          </div>
+          <div class="grid2">
+            <div class="wf-box" style="text-align:left"><b>⚠ 高严重度待处理故障</b>
+              <div class="muted">F-2402 · CG-0607 车门 · 关门不到位 <span class="tag r">高</span></div>
+              <div class="muted">F-2405 · CG-0608 牵引 · IGBT 过温 <span class="tag r">高</span></div>
+            </div>
+            <div class="wf-box" style="text-align:left"><b>📋 近期待办任务</b>
+              <div class="muted">T-2402 · CG-0101 日检 · 李娜 · 今天到期</div>
+              <div class="muted">T-2403 · CG-0607 车门整改 · 王强 · 明天</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="annos">
+      <div class="anno"><b>布局思路</b>侧边导航分 3 组（运行总览/智能诊断/资产与洞察）；顶部为全局搜索与演示数据标识；内容区「KPI 卡 → 预警/待办双栏」。</div>
+      <div class="anno a-g"><b>关键交互</b>KPI 卡与预警列表均可点击跳转对应详情；任务角标实时计算待办数；移动端切换为底部 Tab 导航。</div>
+      <div class="anno a-o"><b>状态完整</b>无数据时显示空状态引导；演示数据常驻标识，避免误解为真实生产数据。</div>
+    </div>
+  </section>
+
+  <!-- ============ 2 AI 诊断 ============ -->
+  <section class="proto">
+    <h2><span class="no">2</span>AI 故障诊断页</h2>
+    <p class="desc">页面目标：录入故障现象，获得结构化诊断结论（原因排序 + 检查建议 + 知识库引用）。路由 #/diagnosis。</p>
+    <div class="frame">
+      <div class="frame-title"><span>原型 · AI 故障诊断 #/diagnosis</span><em>双栏布局</em></div>
+      <div class="wf" style="padding:12px">
+        <div class="row" style="margin-bottom:8px">
+          <div class="wf-box" style="flex:1">诊断录入区</div>
+          <div class="wf-box" style="width:90px"><span class="tag p">演示模式</span></div>
+        </div>
+        <div class="row">
+          <div style="flex:1" class="wf">
+            <div class="wf-box" style="text-align:left;margin-bottom:8px">
+              <b>① 选择车辆</b>　下拉：CG-0101 / CG-0203 / …（显示编号+车型+状态）
+            </div>
+            <div class="wf-box" style="text-align:left;margin-bottom:8px">
+              <b>② 选择系统</b>　7 大系统胶囊按钮：转向架 · 制动 · 牵引 · 辅助供电 · 车门 · 空调 · 列车网络控制
+            </div>
+            <div class="wf-box" style="text-align:left;margin-bottom:8px">
+              <b>③ 故障现象</b>　文本框（必填）：如「制动缸压力波动，常用制动后缓解迟缓」<br>
+              <b>④ 发生时间</b>　日期时间选择　<b>⑤ 补充描述</b>　多行文本（选填）
+            </div>
+            <div class="row"><div class="wf-box" style="flex:1;background:var(--blue-l);color:var(--blue);border-color:var(--blue)"><b>开始诊断</b></div></div>
+          </div>
+          <div style="flex:1" class="wf">
+            <div class="wf-box" style="text-align:left">
+              <b>诊断结果（诊断后展示）</b><br><br>
+              <span class="tag g">置信度：较高</span>　模型：本地知识库规则推理<br><br>
+              <b>结论摘要</b>：与制动控制单元、中继阀相关可能性较高<br><br>
+              <b>可能原因（按匹配度排序）</b>
+              <div class="muted">88% 中继阀/BCU 故障　74% 缓解电磁阀卡滞　61% 传感器漂移</div><br>
+              <b>建议检查</b>：读取 BCU 故障码 → 校验传感器 → 测试电磁阀<br><br>
+              <b>知识库引用</b>：<span class="tag">KB-BRK-01</span> <span class="tag">KB-BRK-03</span><br><br>
+              <b>操作建议</b>：隔离限速回段 / 优先更换中继阀 / 补录闭环
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="annos">
+      <div class="anno"><b>布局思路</b>左栏录入（5 步表单），右栏结果（结论→原因→检查→引用→建议，自上而下阅读动线）。</div>
+      <div class="anno a-g"><b>关键交互</b>必填校验（车辆/系统/现象）；现象过短或无命中时明确提示补充，不编造高置信度结论；结果可保存并关联故障。</div>
+      <div class="anno a-p"><b>知识库联动</b>结果中的知识条目标签可点击直达 #/kb/:id 详情，形成「诊断→知识→检查→处理」闭环。</div>
+    </div>
+  </section>
+
+  <!-- ============ 3 知识库 ============ -->
+  <section class="proto">
+    <h2><span class="no">3</span>故障知识库页（AI 检索问答底座）</h2>
+    <p class="desc">页面目标：让检修人员与 AI 都能快速检索 21 条结构化知识。路由 #/kb、详情 #/kb/:id。</p>
+    <div class="frame">
+      <div class="frame-title"><span>原型 · 故障知识库 #/kb</span><em>卡片栅格</em></div>
+      <div class="wf" style="padding:12px">
+        <div class="row" style="margin-bottom:8px">
+          <div class="wf-box" style="flex:1;text-align:left">🔍 搜索故障名称、现象、原因、处理建议</div>
+          <div class="wf-box" style="width:110px">共 <b>21</b> 条知识</div>
+          <div class="wf-box" style="width:130px">✨ 用知识库辅助诊断</div>
+        </div>
+        <div class="row" style="margin-bottom:8px;flex-wrap:wrap">
+          <span class="tag">全部 (21)</span><span class="tag">转向架 (3)</span><span class="tag">制动 (3)</span><span class="tag">牵引 (3)</span><span class="tag">辅助供电 (3)</span><span class="tag">车门 (3)</span><span class="tag">空调 (3)</span><span class="tag">列车网络控制 (3)</span>
+        </div>
+        <div class="grid3">
+          <div class="wf-box" style="text-align:left"><span class="tag">制动</span> <span class="muted">KB-BRK-01</span><br><b>制动缸压力波动 / 不缓解</b><br><span class="muted">制动后不缓解或缓解迟缓，HMI 报故障…</span><br><span class="muted">4 条可能原因 · 4 项检查</span></div>
+          <div class="wf-box" style="text-align:left"><span class="tag">车门</span> <span class="muted">KB-DOOR-01</span><br><b>客室车门开关不到位</b><br><span class="muted">门间隙超标或反复开关，联锁无法建立…</span><br><span class="muted">4 条可能原因 · 4 项检查</span></div>
+          <div class="wf-box" style="text-align:left"><span class="tag">牵引</span> <span class="muted">KB-TR-01</span><br><b>牵引变流器 IGBT 过温</b><br><span class="muted">功率受限或封锁，模块温度超 85℃…</span><br><span class="muted">4 条可能原因 · 4 项检查</span></div>
+        </div>
+        <div class="wf-box" style="margin-top:8px;text-align:left">
+          <b>详情页 #/kb/KB-BRK-01</b>：主栏 = 故障现象 → 可能原因（按排查优先级）→ 检查方法 → 处理建议（含量化阈值）+ 适用范围 + 参考资料；
+          侧栏 = 关键词标签 + 关联数据（同系统故障 N 条 / 引用本条目的诊断 N 条）+ 同系统其他条目
+        </div>
+      </div>
+    </div>
+    <div class="annos">
+      <div class="anno"><b>布局思路</b>顶部「搜索 + 计数 + 诊断入口」；系统筛选胶囊实时显示各系统条目数；三列知识卡片。</div>
+      <div class="anno a-g"><b>结构化字段</b>每条 10 字段：ID / 系统 / 名称 / 现象 / 可能原因 / 检查方法 / 处理建议 / 适用范围 / 参考资料 / 标签——AI 检索问答按同口径调用 searchKb()。</div>
+      <div class="anno a-o"><b>检索范围</b>全文匹配 ID、名称、现象、范围、处理建议、原因、检查项、标签；无命中时给空状态与换词建议。</div>
+    </div>
+  </section>
+
+  <!-- ============ 4 检修任务 ============ -->
+  <section class="proto">
+    <h2><span class="no">4</span>检修任务页与任务详情</h2>
+    <p class="desc">页面目标：任务全生命周期管理（创建→执行→完成归档），完成后自动生成检修记录并闭环关联故障。路由 #/tasks、#/tasks/:id。</p>
+    <div class="frame">
+      <div class="frame-title"><span>原型 · 检修任务 #/tasks</span><em>列表 + 详情抽屉</em></div>
+      <div class="wf" style="padding:12px">
+        <div class="row" style="margin-bottom:8px">
+          <div class="wf-box" style="flex:1;text-align:left">筛选：状态（待处理/进行中/已完成）· 类型（日检/月检/专项/临修/架修）· 优先级</div>
+          <div class="wf-box" style="width:100px;background:var(--blue-l);color:var(--blue);border-color:var(--blue)"><b>+ 新建任务</b></div>
+        </div>
+        <div class="wf-box" style="text-align:left;margin-bottom:8px">
+          <b>T-2401</b> CG-0203 制动缸压力波动专项排查　<span class="tag">专项检修</span> <span class="tag r">高</span> <span class="tag o">进行中</span>　负责人：张伟
+        </div>
+        <div class="wf-box" style="text-align:left;margin-bottom:8px">
+          <b>T-2402</b> CG-0101 一级修（日检）　<span class="tag">日检</span> <span class="tag">中</span> <span class="tag o">待处理</span>　负责人：李娜
+        </div>
+        <div class="wf-box" style="text-align:left">
+          <b>详情页核心：检查清单（按任务类型自动生成模板）</b>
+          <div class="row" style="margin-top:6px">
+            <div style="flex:1" class="muted">☑ 走行部外观检查 · 合格<br>☑ 制动系统功能试验 · 合格<br>☐ 车门开关试验 · 未检<br>☐ 客室照明与空调 · 未检</div>
+            <div style="flex:1">
+              结论摘要 [文本框]<br>检修报告 [多行文本]<br>
+              <span class="tag g">标记完成 →</span> 生成检修记录<br><span class="muted">关联故障 F-2401 → 处理中</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="annos">
+      <div class="anno"><b>布局思路</b>列表页「筛选 + 新建 + 状态卡片」；详情页左侧清单逐项勾选、右侧结论/报告与完成动作。</div>
+      <div class="anno a-g"><b>关键交互</b>创建时按类型生成检查清单模板（日检 5 项/月检 6 项/架修 6 项等）；完成时校验并归档记录（同一任务仅一条）；重复完成不重复生成。</div>
+      <div class="anno a-o"><b>异常流程</b>计划完成早于开始被拒绝；不合格项存在时故障保持「处理中」并提示整改复检；删除任务级联删除记录。</div>
+    </div>
+  </section>
+
+  <!-- ============ 5 数据统计 ============ -->
+  <section class="proto">
+    <h2><span class="no">5</span>数据统计页</h2>
+    <p class="desc">页面目标：全部指标由真实记录实时计算，不写死数字，支撑管理复盘。路由 #/stats。</p>
+    <div class="frame">
+      <div class="frame-title"><span>原型 · 数据统计 #/stats</span><em>看板布局</em></div>
+      <div class="wf" style="padding:12px">
+        <div class="grid3" style="margin-bottom:8px">
+          <div class="wf-box"><b>故障闭环率 67%</b><br><span class="muted">已闭环 8 / 总数 12</span></div>
+          <div class="wf-box"><b>任务完成率 75%</b><br><span class="muted">已完成 12 / 总数 16</span></div>
+          <div class="wf-box"><b>本月检修记录 N 条</b><br><span class="muted">本月任务 N 项 · 逾期 N</span></div>
+        </div>
+        <div class="grid2">
+          <div class="wf-box" style="text-align:left"><b>近 6 个月任务创建/完成趋势（柱状）</b><br><span class="muted">6月 ▂▅　7月 ▅▆　8月 ▆▄　9月 ▄▅　10月 ▅▇　11月 ▇▃</span></div>
+          <div class="wf-box" style="text-align:left"><b>故障系统分布（7 大系统）</b><br><span class="muted">转向架 2 · 制动 2 · 牵引 1 · 辅助供电 1 · 车门 2 · 空调 2 · 网络控制 2</span></div>
+        </div>
+        <div class="wf-box" style="margin-top:8px;text-align:left"><b>车辆故障数 Top 6</b>　<span class="muted">CG-0203 (2) · CG-0607 (2) · CG-0101 (2) · … 　+ 按严重度（高/中/低）分布</span></div>
+      </div>
+    </div>
+    <div class="annos">
+      <div class="anno"><b>布局思路</b>顶部 3 张 KPI 卡 → 中部双图（趋势 + 分布）→ 底部车辆排行与严重度分布。</div>
+      <div class="anno a-g"><b>口径约定</b>闭环率 = 已闭环故障 ÷ 故障总数；完成率 = 已完成任务 ÷ 任务总数；逾期 = 未完成且计划结束早于今日；全部实时计算。</div>
+      <div class="anno a-p"><b>数据联动</b>任何模块的增删改（含 AI 诊断保存）即时刷新统计；「清空数据」保留知识库 21 条底座。</div>
+    </div>
+  </section>
+
+  <footer>城轨车辆AI检修平台 · 原型图集（低保真线框） · 本文件为产品设计参考文档</footer>
+</div>
+</body>
+</html>

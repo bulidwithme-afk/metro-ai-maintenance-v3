@@ -1,0 +1,22 @@
+# v3.0 备份与清理定时任务（部署机执行：crontab crontab.example）
+# 变量按现场路径调整；docker compose 场景用 docker compose exec -T 调用容器内命令。
+SHELL=/bin/bash
+PATH=/usr/local/bin:/usr/bin:/bin:/usr/local/sbin:/usr/sbin
+
+# 每天 02:00 全量备份（PostgreSQL）：custom-format dump + 台账由 API 记录
+0 2 * * * cd /opt/mro && mkdir -p data/backup && docker compose exec -T db sh -c 'pg_dump -Fc -U mro -d mro' > data/backup/pg-full-$(date +\%Y\%m\%d\%H\%M).dump 2>> data/backup/backup.log
+
+# 每天 03:00 异地/异盘留存：仅保留 30 天内备份
+0 3 * * * rsync -a --delete /opt/mro/data/backup/ /mnt/backup-offsite/mro/ >> /opt/mro/data/backup/rsync.log 2>&1
+30 3 * * * find /opt/mro/data/backup -type f -mtime +30 -delete
+
+# 每 5 分钟独立巡检：探活 /healthz，异常时进程内调用 notify 发企微并降级站内消息
+# 关键：不调用 /api/notify/test（需管理员 JWT，且 API 挂掉时自身不可用）
+# 冷却默认 30 分钟，防止故障期间每 5 分钟轰炸；恢复时自动发恢复通知
+# 部署路径按现场调整；日志写入 data/backup/healthcheck.log
+*/5 * * * * cd /opt/mro && node api/scripts/healthcheck.cjs --url http://127.0.0.1:8080/healthz --cooldown-min 30 >> data/backup/healthcheck.log 2>&1
+
+# 非容器（SQLite）部署：每天 02:00 全量备份
+# 0 2 * * * cd /opt/mro && node api/scripts/backup.cjs --out data/backup/sqlite-full-$(date +\%Y\%m\%d\%H\%M).db --offsite /mnt/backup-offsite/mro
+
+# WAL 归档由 PostgreSQL archive_command 触发，不在此文件调度；见 wal-archive.sh

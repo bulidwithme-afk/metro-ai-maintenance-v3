@@ -272,6 +272,31 @@
     '</div>';
   }
 
+  function serverCard() {
+    var api = global.CGAPI || {};
+    var cfg = api.config ? api.config() : { mode: 'local', baseUrl: '' };
+    var mode = cfg.mode === 'remote' ? 'remote' : 'local';
+    var state = api.isRemote && api.isRemote() ? '已启用服务端' : '本地演示模式';
+    return '<div class="card" id="server-card">' +
+      '<div class="card-head"><h3>服务端连接</h3><span class="tag">' + state + '</span></div>' +
+      '<p class="muted small">本地模式：数据存于浏览器；服务端模式：登录、数据与同步走真实 REST 接口（不可达时自动保留本地数据）。</p>' +
+      '<div class="field"><label class="field-label">数据源</label>' +
+        '<select class="input" id="api-mode">' +
+          '<option value="local"' + (mode === 'local' ? ' selected' : '') + '>本地演示（localStorage）</option>' +
+          '<option value="remote"' + (mode === 'remote' ? ' selected' : '') + '>服务端（REST + JWT）</option>' +
+        '</select></div>' +
+      '<div class="field"><label class="field-label">接口根地址（如 http://10.0.0.8:8080）</label>' +
+        '<input class="input" id="api-base" value="' + UI.esc(cfg.baseUrl || '') + '" placeholder="留空则仅使用本地模式"></div>' +
+      '<div class="btn-row">' +
+        '<button class="btn btn-outline" id="api-save">保存配置</button>' +
+        '<button class="btn btn-outline" id="api-test">测试连接</button>' +
+        '<button class="btn btn-outline" id="api-pull">从服务端拉取</button>' +
+        '<button class="btn btn-outline" id="api-push">上传离线队列</button>' +
+      '</div>' +
+      '<div class="muted small mt-2" id="api-state">当前令牌：' + (api.token && api.token() ? '已获取' : '无') + '</div>' +
+    '</div>';
+  }
+
   var SettingsPage = {
     nav: 'settings',
     title: '系统设置',
@@ -280,7 +305,7 @@
     render: function () {
       return '<section class="stack" id="page-settings">' +
         '<div class="grid cols-main">' +
-          '<div class="stack">' + aiCard() + dataCard() + backupCard() + '</div>' +
+          '<div class="stack">' + serverCard() + aiCard() + dataCard() + backupCard() + '</div>' +
           '<div class="stack">' + accountCard() + aboutCard() + '</div>' +
         '</div>' +
       '</section>';
@@ -292,12 +317,52 @@
       var s = store();
       var sv = SV();
 
+      bindServer(page, s);
       bindAccount(page, sv);
       bindAi(page, s);
       bindData(page, s);
       bindBackup(page, s);
     }
   };
+
+  /* ---------- 服务端连接卡事件 ---------- */
+  function bindServer(page, s) {
+    var api = global.CGAPI;
+    if (!api || !page) return;
+    var mode = page.querySelector('#api-mode');
+    var base = page.querySelector('#api-base');
+    var state = page.querySelector('#api-state');
+    function note(text, kind) {
+      UI.toast(text, kind || 'info', 3200);
+      if (state) state.textContent = text;
+    }
+    var save = page.querySelector('#api-save');
+    if (save) save.addEventListener('click', function () {
+      var cfg = api.configure({ mode: mode.value, baseUrl: base.value.trim() });
+      note(cfg.mode === 'remote' ? '服务端模式已保存，刷新后重新登录生效' : '已切回本地演示模式', 'ok');
+    });
+    var test = page.querySelector('#api-test');
+    if (test) test.addEventListener('click', function () {
+      api.testConnection().then(function (d) {
+        note('连接正常 · 驱动 ' + (d.driver || '-') + ' · 账号 ' + (d.counts ? d.counts.users : '-'), 'ok');
+      }).catch(function (e) { note('连接失败：' + e.message, 'danger'); });
+    });
+    var pull = page.querySelector('#api-pull');
+    if (pull) pull.addEventListener('click', function () {
+      api.pull(s).then(function (r) {
+        note(r.skipped ? '当前为本地模式' : '拉取完成', 'ok');
+        Router.render();
+      }).catch(function (e) { note('拉取失败：' + e.message, 'danger'); });
+    });
+    var push = page.querySelector('#api-push');
+    if (push) push.addEventListener('click', function () {
+      api.pushQueue(s).then(function (r) {
+        note(r.skipped ? '当前为本地模式' :
+          ('同步完成：成功 ' + (r.ok || 0) + ' · 冲突 ' + (r.conflict || 0) + ' · 拒绝 ' + (r.rejected || 0)), 'ok');
+        Router.render();
+      }).catch(function (e) { note('同步失败：' + e.message, 'danger'); });
+    });
+  }
 
   /* ---------- 账号卡事件 ---------- */
   function bindAccount(page, sv) {

@@ -99,10 +99,16 @@
         if (!pwd) return showErr('请输入密码');
 
         var res = S.Auth.login(account, pwd);
-        if (!res.ok) return showErr(res.error);
-
-        if (res.mustChange) return Login.renderChangePwd(res.data);
-        Login.enter();
+        function applyLogin(r) {
+          if (!r || !r.ok) return showErr((r && r.error) || '登录失败');
+          if (r.mustChange) return Login.renderChangePwd(r.data);
+          Login.enter();
+        }
+        if (res && typeof res.then === 'function') {
+          res.then(applyLogin).catch(function (e) { showErr(e.message || '登录失败'); });
+          return;
+        }
+        applyLogin(res);
       });
 
       var first = form.elements[prefill ? 'password' : 'account'];
@@ -136,13 +142,20 @@
         var res = S.Auth.changePassword(
           form.elements.oldPwd.value, form.elements.newPwd.value, form.elements.confirm.value
         );
-        if (!res.ok) {
-          errBox.textContent = res.error;
-          errBox.hidden = false;
+        function applyChange(r) {
+          if (!r || !r.ok) {
+            errBox.textContent = (r && r.error) || '修改失败';
+            errBox.hidden = false;
+            return;
+          }
+          UI.toast('密码已更新，欢迎回来', 'ok');
+          Login.enter();
+        }
+        if (res && typeof res.then === 'function') {
+          res.then(applyChange).catch(function (e) { applyChange({ ok: false, error: e.message }); });
           return;
         }
-        UI.toast('密码已更新，欢迎回来', 'ok');
-        Login.enter();
+        applyChange(res);
       });
       setTimeout(function () { form.elements.newPwd.focus(); }, 60);
     },

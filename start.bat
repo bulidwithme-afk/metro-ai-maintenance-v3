@@ -8,7 +8,7 @@ echo   演示账号：admin001 / qc001 / eng001 / wk001
 echo   初始密码：Mro@2026（首次登录会强制改密）
 echo.
 echo   正在用默认浏览器打开...
-start "" "%~dp0index.html"
+start "" "%~dp0web\index.html"
 echo.
 echo   若页面行为异常（离线缓存 / localStorage 受限），请改用本地静态服务：
 echo     python -m http.server 8080   然后访问 http://127.0.0.1:8080/

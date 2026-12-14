@@ -20,8 +20,8 @@ function memStorage() {
 globalThis.localStorage = memStorage();
 
 const root = path.join(__dirname, '..');
-const CGStore = require(path.join(root, 'assets/js/core/store.js'));
-const S = require(path.join(root, 'assets/js/core/services.js'));
+const CGStore = require(path.join(root, 'web/assets/js/core/store.js'));
+const S = require(path.join(root, 'web/assets/js/core/services.js'));
 
 let passed = 0;
 const failures = [];
@@ -134,7 +134,7 @@ globalThis.fetch = function (url, opts) {
   });
 };
 
-require(path.join(root, 'assets/js/pages/diagnosis.js'));
+require(path.join(root, 'web/assets/js/pages/diagnosis.js'));
 const Engine = globalThis.DiagnosisEngine;
 const input = {
   vehicleId: (diagStore.vehicles()[0] || {}).id || 'V-TEST',

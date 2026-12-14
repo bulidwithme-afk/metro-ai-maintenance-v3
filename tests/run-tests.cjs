@@ -14,9 +14,9 @@ function memStorage() {
 }
 
 const root = path.join(__dirname, '..');
-const CGStore = require(path.join(root, 'assets/js/core/store.js'));
-const UI = require(path.join(root, 'assets/js/core/ui.js'));
-require(path.join(root, 'assets/js/pages/diagnosis.js'));
+const CGStore = require(path.join(root, 'web/assets/js/core/store.js'));
+const UI = require(path.join(root, 'web/assets/js/core/ui.js'));
+require(path.join(root, 'web/assets/js/pages/diagnosis.js'));
 const Engine = globalThis.DiagnosisEngine;
 
 let passed = 0;

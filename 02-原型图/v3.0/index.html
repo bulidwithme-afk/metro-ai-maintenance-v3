@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>城轨车辆AI检修平台 v3.0 · 低保真原型（目标态）</title>
+<link rel="stylesheet" href="lofi.css">
+</head>
+<body>
+
+<div class="stage-bar">
+  <span class="sb-title">城轨车辆AI检修平台 v3.0 · 低保真原型</span>
+  <span class="sb-note">目标态（服务端私有化架构）· Axure Wireframe · 黑白灰 + 单红</span>
+  <div class="seg">
+    <button data-w="1440">桌面 1440</button>
+    <button data-w="768">平板 768</button>
+    <button data-w="375">手机 375</button>
+    <button data-w="full" class="is-active">自适应</button>
+  </div>
+</div>
+
+<div class="stage">
+<div class="app" id="app">
+
+<!-- ==================== P0 · 页面流程总览 ==================== -->
+<section class="page is-active" id="p0" data-pid="P0" data-title="页面流程总览">
+  <div class="browser-bar"><button class="bb-btn" data-back title="返回"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 4l-4 4 4 4"/></svg></button><span class="bb-id">P0</span><span class="bb-url"></span></div>
+  <div class="content stack-lg">
+    <div><h1 class="h1">页面流程总览 · v3.0 目标态</h1><p class="xs" style="margin-top:4px">点击节点跳转；箭头标签为触发条件；<span class="tag tag-danger">红</span> 表示异常 / 越权 / 破坏性分支。</p></div>
+
+    <div class="card"><div class="card-hd"><span class="card-title">主线一：登录 → 报修 → 派工 → 诊断 → 闭环</span><div class="spacer"></div><span class="xs">P1 → P6</span></div><div class="card-bd"><div class="flow">
+      <div class="flow-col"><div class="flow-node" data-goto="p1"><span class="fn-id">P1</span><span class="fn-name">登录</span><div class="fn-desc">工号+密码 · 首登强制改密</div></div><div class="flow-arrow"><span class="fa-line"></span><span class="fa-tip">通过 / 改密完成</span></div></div>
+      <div class="flow-col"><div class="flow-node" data-goto="p2"><span class="fn-id">P2</span><span class="fn-name">工作台</span><div class="fn-desc">角色化 KPI · 高严重度预警</div></div><div class="flow-arrow"><span class="fa-line"></span><span class="fa-tip">司机扫码 / 报修入口</span></div></div>
+      <div class="flow-col"><div class="flow-node" data-goto="p3"><span class="fn-id">P3</span><span class="fn-name">司机报修</span><div class="fn-desc">车号+位置+现象+严重度</div></div><div class="flow-arrow"><span class="fa-line"></span><span class="fa-tip">生成待处理故障</span></div></div>
+      <div class="flow-col"><div class="flow-node" data-goto="p4"><span class="fn-id">P4</span><span class="fn-name">故障与派工</span><div class="fn-desc">定级 · 指派 · 通知</div></div><div class="flow-arrow"><span class="fa-line"></span><span class="fa-tip">工程师受理</span></div></div>
+      <div class="flow-col"><div class="flow-node" data-goto="p5"><span class="fn-id">P5</span><span class="fn-name">AI诊断录入</span><div class="fn-desc">车辆+系统+现象</div></div><div class="flow-arrow"><span class="fa-line"></span><span class="fa-tip">生成结论</span></div></div>
+      <div class="flow-col"><div class="flow-node" data-goto="p6"><span class="fn-id">P6</span><span class="fn-name">结果与回填</span><div class="fn-desc">必填回填 → 待复测 → 闭环</div></div></div>
+    </div></div></div>
+
+    <div class="card"><div class="card-hd"><span class="card-title">主线二：知识运营 / 离线作业 / 交接班</span><div class="spacer"></div><span class="xs">P7 → P11</span></div><div class="card-bd"><div class="flow">
+      <div class="flow-col"><div class="flow-node" data-goto="p7"><span class="fn-id">P7</span><span class="fn-name">知识库检索</span><div class="fn-desc">仅已发布可见 · 未命中回流</div></div><div class="flow-arrow"><span class="fa-line"></span><span class="fa-tip">工程师起草</span></div></div>
+      <div class="flow-col"><div class="flow-node" data-goto="p8"><span class="fn-id">P8</span><span class="fn-name">知识审核</span><div class="fn-desc">草稿→待审→发布→停用</div></div><div class="flow-arrow"><span class="fa-line"></span><span class="fa-tip">下发任务</span></div></div>
+      <div class="flow-col"><div class="flow-node" data-goto="p9"><span class="fn-id">P9</span><span class="fn-name">检修任务清单</span><div class="fn-desc">模板生成 · 逐项勾选</div></div><div class="flow-arrow"><span class="fa-line"></span><span class="fa-tip">进入库区断网</span></div></div>
+      <div class="flow-col"><div class="flow-node" data-goto="p10"><span class="fn-id">P10</span><span class="fn-name">离线与冲突</span><div class="fn-desc">本地队列 · 两版留痕裁决</div></div><div class="flow-arrow"><span class="fa-line"></span><span class="fa-tip">班次结束</span></div></div>
+      <div class="flow-col"><div class="flow-node" data-goto="p11"><span class="fn-id">P11</span><span class="fn-name">交接班</span><div class="fn-desc">移交单 · 接收确认 · 责任转移</div></div></div>
+    </div></div></div>
+
+    <div class="card"><div class="card-hd"><span class="card-title">主线三：管理后台与审计</span><div class="spacer"></div><span class="xs">P12 → P16</span></div><div class="card-bd"><div class="flow">
+      <div class="flow-col"><div class="flow-node" data-goto="p12"><span class="fn-id">P12</span><span class="fn-name">考核报表</span><div class="fn-desc">闭环率/按时率/采纳率</div></div><div class="flow-arrow"><span class="fa-line"></span><span class="fa-tip">口径来自 PRD 2.3</span></div></div>
+      <div class="flow-col"><div class="flow-node" data-goto="p13"><span class="fn-id">P13</span><span class="fn-name">账号与权限</span><div class="fn-desc">四角色 RBAC · 数据范围</div></div><div class="flow-arrow"><span class="fa-line"></span><span class="fa-tip">管理员</span></div></div>
+      <div class="flow-col"><div class="flow-node" data-goto="p14"><span class="fn-id">P14</span><span class="fn-name">备份与恢复</span><div class="fn-desc">确认码 · 恢复前快照</div></div><div class="flow-arrow"><span class="fa-line"></span><span class="fa-tip">全程留痕</span></div></div>
+      <div class="flow-col"><div class="flow-node" data-goto="p15"><span class="fn-id">P15</span><span class="fn-name">审计查询</span><div class="fn-desc">操作人/时间/前值/后值</div></div><div class="flow-arrow"><span class="fa-line"></span><span class="fa-tip">系统配置</span></div></div>
+      <div class="flow-col"><div class="flow-node" data-goto="p16"><span class="fn-id">P16</span><span class="fn-name">系统设置</span><div class="fn-desc">AI 密钥脱敏 · 通知渠道</div></div></div>
+    </div></div></div>
+
+    <div class="card"><div class="card-hd"><span class="card-title">异常与越权分支</span></div><div class="card-bd"><div class="flow">
+      <div class="flow-col"><div class="flow-node" data-goto="p1"><span class="fn-id">P1-E</span><span class="fn-name">账号锁定</span><div class="fn-desc" style="color:var(--danger)">5 次错误 → 锁定 15 分钟</div></div></div>
+      <div class="flow-col"><div class="flow-node" data-goto="p4"><span class="fn-id">P4-E</span><span class="fn-name">越权 403</span><div class="fn-desc" style="color:var(--danger)">工人访问发布接口被拒+审计</div></div></div>
+      <div class="flow-col"><div class="flow-node" data-goto="p6"><span class="fn-id">P6-E</span><span class="fn-name">未回填拦截</span><div class="fn-desc" style="color:var(--danger)">实际原因必填，否则不能闭环</div></div></div>
+      <div class="flow-col"><div class="flow-node" data-goto="p8"><span class="fn-id">P8-E</span><span class="fn-name">自审被拒</span><div class="fn-desc" style="color:var(--danger)">起草人 ≠ 审核人</div></div></div>
+      <div class="flow-col"><div class="flow-node" data-goto="p14"><span class="fn-id">P14-E</span><span class="fn-name">确认码错误</span><div class="fn-desc" style="color:var(--danger)">拒绝恢复，数据不变更</div></div></div>
+    </div></div></div>
+
+    <div class="card"><div class="card-hd"><span class="card-title">全局浮层</span></div><div class="card-bd row wrap" style="gap:12px">
+      <button class="btn btn-secondary" data-modal-open="#ov-dispatch">派工弹窗（校验）</button>
+      <button class="btn btn-secondary" data-modal-open="#ov-feedback">闭环回填弹窗（必填校验）</button>
+      <button class="btn btn-secondary" data-modal-open="#ov-restore">恢复确认（危险）</button>
+      <button class="btn btn-secondary" data-drawer-open="#ov-kbdetail">知识详情抽屉</button>
+    </div></div>
+
+    <div class="anno anno-red"><b>待确认（红 = 未决事项）：</b>① 企微 CorpID/Secret 由哪方提供，是否需要 IP 白名单；② 服务端 PostgreSQL 实例由 IT 自建还是容器内置（试点期）；③ 知识库上线前 ≥150 条由技术科还是实施方录入；④ 报修码有效期与轮换规则。</div>
+  </div>
+</section>
+
+<!-- ==================== P1 · 登录与首登改密 ==================== -->
+<section class="page" id="p1" data-pid="P1" data-title="登录与首登改密">
+  <div class="browser-bar"><button class="bb-btn" data-back title="返回"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 4l-4 4 4 4"/></svg></button><span class="bb-id">P1</span><span class="bb-url"></span></div>
+  <div class="content" style="display:grid;place-items:center;min-height:calc(100vh - 36px)">
+    <div style="width:100%;max-width:380px" class="stack">
+      <div class="center stack-sm" style="margin-bottom:8px"><div class="ph-img" style="width:56px;height:56px;border-radius:var(--r-md);margin:0 auto"><span>LOGO</span></div><div class="h2">城轨车辆AI检修平台</div><div class="xs">内网私有化部署 · v3.0</div></div>
+      <form class="card" data-validate data-success="登录成功，正在跳转…" data-success-goto="p2"><div class="card-bd stack">
+        <div class="field"><label class="field-label">工号 <span class="req">*</span></label><div class="input-affix"><span class="affix" data-icon="user"></span><input class="input" type="text" placeholder="请输入工号" data-required value="A00123"></div></div>
+        <div class="field"><label class="field-label">密码 <span class="req">*</span></label><div class="input-affix"><span class="affix" data-icon="setting"></span><input class="input" type="password" placeholder="请输入密码" data-required data-rule="min:8" data-rule-msg="密码至少 8 位"><button type="button" class="affix affix-right btn btn-ghost btn-sm btn-icon" data-toggle-pw aria-label="显示密码"><span data-icon="eye"></span></button></div></div>
+        <div class="row" style="justify-content:space-between"><label class="check"><input type="checkbox" checked><span class="box"></span><span class="sm">记住工号</span></label><a class="sm" data-toast="请联系管理员重置密码">忘记密码？</a></div>
+        <div class="alert alert-error"><span class="a-ico" data-icon="warn"></span><div><span class="strong">账号已被锁定</span><br>连续 5 次密码错误，锁定 15 分钟；或由管理员解锁并重置。</div></div>
+        <button class="btn btn-primary btn-lg btn-block" type="submit" data-loading="900">登 录</button>
+        <button class="btn btn-block" type="button" data-modal-open="#ov-changepw">首登改密演示</button>
+      </div></form>
+      <div class="anno"><b>交互说明：</b>首登 mustChange=true 时登录后强制进入改密弹窗，改密成功清除标记；密码 ≥8 位且含字母数字；锁定期间即使密码正确也拒绝，并写审计。错误 Alert 仅在异常态出现。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== P2 · 工作台总览 ==================== -->
+<section class="page" id="p2" data-pid="P2" data-title="工作台总览">
+  <div class="browser-bar"><button class="bb-btn" data-back title="返回"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 4l-4 4 4 4"/></svg></button><span class="bb-id">P2</span><span class="bb-url"></span></div>
+  <div class="shell">
+    <aside class="sidebar" id="nav-p2"><div class="sb-brand"><span data-icon="grid"></span> 城轨AI检修 · v3.0</div><div class="sb-body"><div class="nav">
+      <div class="nav-label">运行总览</div><a class="nav-item is-active" data-goto="p2"><span data-icon="home"></span> 工作台</a><a class="nav-item" data-goto="p4"><span data-icon="list"></span> 故障与派工 <span class="badge-dot">3</span></a><a class="nav-item" data-goto="p9"><span data-icon="inbox"></span> 检修任务</a>
+      <div class="nav-label">智能诊断</div><a class="nav-item" data-goto="p5"><span data-icon="info"></span> AI 诊断</a><a class="nav-item" data-goto="p7"><span data-icon="search"></span> 故障知识库</a><a class="nav-item" data-goto="p8"><span data-icon="edit"></span> 知识审核 <span class="badge-dot">2</span></a>
+      <div class="nav-label">协同作业</div><a class="nav-item" data-goto="p3"><span data-icon="plus"></span> 司机报修</a><a class="nav-item" data-goto="p10"><span data-icon="refresh"></span> 离线同步</a><a class="nav-item" data-goto="p11"><span data-icon="clock"></span> 交接班</a>
+      <div class="nav-label">管理与洞察</div><a class="nav-item" data-goto="p12"><span data-icon="grid"></span> 考核报表</a><a class="nav-item" data-goto="p13"><span data-icon="user"></span> 账号与权限</a><a class="nav-item" data-goto="p14"><span data-icon="download"></span> 备份与恢复</a><a class="nav-item" data-goto="p15"><span data-icon="eye"></span> 审计查询</a><a class="nav-item" data-goto="p16"><span data-icon="setting"></span> 系统设置</a><a class="nav-item" data-goto="p0"><span data-icon="arrowRight"></span> 流程总览</a>
+    </div></div><div class="sb-foot"><div class="row-md"><span class="avatar">张</span><div class="grow" style="min-width:0"><div class="sm strong ellipsis">张伟</div><div class="xs-sm ellipsis">检修工程师 · 1号线</div></div><button class="btn btn-ghost btn-icon btn-sm" data-icon="logout" data-toast="退出登录" aria-label="退出"></button></div></div></aside>
+    <div class="scrim" data-close></div>
+    <div class="main">
+      <header class="topbar"><button class="btn btn-ghost btn-icon hamburger" data-sidebar-open="#nav-p2" aria-label="菜单"><span data-icon="menu"></span></button><span class="tb-title">工作台总览</span><div class="tb-right"><button class="btn btn-secondary btn-icon" data-icon="refresh" data-skeleton="#kpiWrap" data-skeleton-ms="1200" aria-label="刷新"></button><button class="btn btn-icon btn-ghost" data-icon="bell" data-toast="3 条未读通知" aria-label="通知"></button><button class="btn btn-primary" data-goto="p5"><span data-icon="plus" data-icon-size="14"></span> 发起诊断</button></div></header>
+      <div class="content stack">
+        <div class="alert"><span class="a-ico" data-icon="info"></span><div>当前为<b>生产环境</b>（服务端集中存储）。数据范围：本班组 / 本线路；越权操作将返回 403 并记审计。</div></div>
+        <div id="kpiWrap" style="position:relative"><div class="auto-4">
+          <div class="stat"><div class="stat-label">车辆总数</div><div class="stat-value">8</div><div class="stat-delta">运营 6 · 检修中 1 · 停用 1</div></div>
+          <div class="stat"><div class="stat-label">待处理故障</div><div class="stat-value">2</div><div class="stat-delta">高严重度 2</div></div>
+          <div class="stat"><div class="stat-label">我的待办任务</div><div class="stat-value">4</div><div class="stat-delta">今日到期 1</div></div>
+          <div class="stat"><div class="stat-label">任务按时完成率</div><div class="stat-value">95%</div><div class="progress" style="margin-top:8px"><div class="bar" style="width:95%"></div></div></div>
+        </div></div>
+        <div class="auto-2">
+          <div class="card"><div class="card-hd"><span class="card-title">高严重度待处理故障</span><div class="spacer"></div><button class="btn btn-sm btn-ghost" data-goto="p4">全部故障</button></div><div class="card-bd"><div class="list">
+            <div class="list-item" data-goto="p4"><div class="grow"><div class="sm strong">F-2402 · CG-0607 车门关门不到位</div><div class="xs">司机报修 · 来源标记已置顶 · 06:12</div></div><span class="tag tag-danger">高</span><span class="caret" data-icon="chevronRight"></span></div>
+            <div class="list-item" data-goto="p4"><div class="grow"><div class="sm strong">F-2405 · CG-0608 牵引 IGBT 过温</div><div class="xs">车载监测 · 限速回段建议 · 07:40</div></div><span class="tag tag-danger">高</span><span class="caret" data-icon="chevronRight"></span></div>
+          </div></div></div>
+          <div class="card"><div class="card-hd"><span class="card-title">近期待办任务</span><div class="spacer"></div><button class="btn btn-sm btn-ghost" data-goto="p9">我的任务</button></div><div class="card-bd"><div class="list">
+            <div class="list-item" data-goto="p9"><div class="grow"><div class="sm strong">T-2402 · CG-0101 一级修（日检）</div><div class="xs">李娜 · 今天到期</div></div><span class="tag">待处理</span></div>
+            <div class="list-item" data-goto="p9"><div class="grow"><div class="sm strong">T-2403 · CG-0607 车门整改</div><div class="xs">王强 · 明天</div></div><span class="tag tag-strong">进行中</span></div>
+          </div></div></div>
+        </div>
+        <div class="card"><div class="card-hd"><span class="card-title">同步与通知状态</span></div><div class="card-bd row wrap" style="gap:12px"><span class="tag">在线 · 服务端可达</span><span class="tag">企微通知已连通</span><button class="btn btn-sm" data-drawer-open="#ov-conflict">查看 1 条同步冲突</button><button class="btn btn-sm" data-toast="当前无待上传离线记录">离线队列：0</button></div></div>
+        <div class="anno"><b>口径说明：</b>KPI 由服务端真实记录实时计算；闭环率 = 已闭环故障 ÷ 故障总数（自然月）；逾期 = 未完成且计划结束早于当日。管理员业务数据只读，不可改内容。</div>
+      </div>
+      <nav class="tabbar"><a class="tb is-active" data-goto="p2"><span data-icon="home"></span>工作台</a><a class="tb" data-goto="p4"><span data-icon="list"></span>故障</a><a class="tb" data-goto="p5"><span data-icon="info"></span>诊断</a><a class="tb" data-goto="p16"><span data-icon="user"></span>我的</a></nav>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== P3 · 司机报修 ==================== -->
+<section class="page" id="p3" data-pid="P3" data-title="司机报修">
+  <div class="browser-bar"><button class="bb-btn" data-back title="返回"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 4l-4 4 4 4"/></svg></button><span class="bb-id">P3</span><span class="bb-url"></span></div>
+  <div class="shell">
+    <aside class="sidebar" id="nav-p3"><div class="sb-brand"><span data-icon="grid"></span> 城轨AI检修 · v3.0</div><div class="sb-body"><div class="nav"><a class="nav-item" data-goto="p2"><span data-icon="home"></span> 工作台</a><a class="nav-item is-active" data-goto="p3"><span data-icon="plus"></span> 司机报修</a><a class="nav-item" data-goto="p4"><span data-icon="list"></span> 故障与派工</a><a class="nav-item" data-goto="p0"><span data-icon="arrowRight"></span> 流程总览</a></div></div></aside>
+    <div class="scrim" data-close></div>
+    <div class="main">
+      <header class="topbar"><button class="btn btn-ghost btn-icon hamburger" data-sidebar-open="#nav-p3" aria-label="菜单"><span data-icon="menu"></span></button><span class="tb-title">司机报修</span><div class="tb-right"><button class="btn btn-secondary btn-icon" data-icon="search" aria-label="查询报修单"></button></div></header>
+      <div class="content stack">
+        <div class="alert"><span class="a-ico" data-icon="info"></span><div>无账号场景用「报修码 + 车号」校验身份；高严重度故障将立即触发高优先级通知，虚报记入审计。</div></div>
+        <form class="card" data-validate data-success="报修已提交，故障单已生成" data-success-goto="p4"><div class="card-hd"><span class="card-title">报修信息（移动端极简表单）</span></div><div class="card-bd stack">
+          <div class="auto-2"><div class="field"><label class="field-label">报修码 <span class="req">*</span></label><input class="input" placeholder="司机端出示的报修码" data-required></div><div class="field"><label class="field-label">车号 <span class="req">*</span></label><input class="input" placeholder="如 CG-0607" data-required value="CG-0607"></div></div>
+          <div class="field"><label class="field-label">位置 <span class="req">*</span></label><div class="row wrap" style="gap:8px"><label class="check radio"><input type="radio" name="loc" data-required checked><span class="box"></span><span class="sm">站台</span></label><label class="check radio"><input type="radio" name="loc"><span class="box"></span><span class="sm">区间</span></label><label class="check radio"><input type="radio" name="loc"><span class="box"></span><span class="sm">库内</span></label></div></div>
+          <div class="field"><label class="field-label">故障现象 <span class="req">*</span></label><textarea class="textarea" placeholder="如：关门不到位，HMI 报门故障" data-required data-rule="min:10" data-rule-msg="现象描述至少 10 字">客室车门关门不到位，HMI 报门故障，反复开关三次未恢复</textarea></div>
+          <div class="field"><label class="field-label">严重度 <span class="req">*</span></label><div class="row wrap" style="gap:8px"><label class="check radio"><input type="radio" name="sev" checked><span class="box"></span><span class="sm">高</span></label><label class="check radio"><input type="radio" name="sev"><span class="box"></span><span class="sm">中</span></label><label class="check radio"><input type="radio" name="sev"><span class="box"></span><span class="sm">低</span></label></div></div>
+          <div class="field"><label class="field-label">现场照片（选填）</label><div class="upload"><span data-icon="image"></span> 点击或拖拽上传，jpg/png ≤5MB</div><div class="field-hint">格式或大小不合规将被拒绝并提示。</div></div>
+          <div class="alert alert-error"><span class="a-ico" data-icon="warn"></span><div><b>离线暂存中（1 条）</b>：无网时提交进入待上传队列，顶部显示「离线模式」，回网后自动提交。</div></div>
+          <button class="btn btn-primary btn-lg btn-block" type="submit" data-loading="900">提交报修</button>
+        </div></form>
+        <div class="anno"><b>交互说明：</b>提交后生成状态「待处理」故障，来源标记「司机报修」并置顶；高严重度触发高优先级企微通知；离线提交进入队列，恢复网络后按序上传。</div>
+      </div>
+      <nav class="tabbar"><a class="tb is-active" data-goto="p3"><span data-icon="plus"></span>报修</a><a class="tb" data-goto="p4"><span data-icon="list"></span>故障</a><a class="tb" data-goto="p10"><span data-icon="refresh"></span>同步</a><a class="tb" data-goto="p2"><span data-icon="home"></span>首页</a></nav>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== P4 · 故障列表与派工 ==================== -->
+<section class="page" id="p4" data-pid="P4" data-title="故障列表与派工">
+  <div class="browser-bar"><button class="bb-btn" data-back title="返回"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 4l-4 4 4 4"/></svg></button><span class="bb-id">P4</span><span class="bb-url"></span></div>
+  <div class="shell">
+    <aside class="sidebar" id="nav-p4"><div class="sb-brand"><span data-icon="grid"></span> 城轨AI检修 · v3.0</div><div class="sb-body"><div class="nav"><a class="nav-item" data-goto="p2"><span data-icon="home"></span> 工作台</a><a class="nav-item is-active" data-goto="p4"><span data-icon="list"></span> 故障与派工</a><a class="nav-item" data-goto="p5"><span data-icon="info"></span> AI 诊断</a><a class="nav-item" data-goto="p9"><span data-icon="inbox"></span> 检修任务</a><a class="nav-item" data-goto="p0"><span data-icon="arrowRight"></span> 流程总览</a></div></div><div class="sb-foot"><div class="row-md"><span class="avatar">张</span><div class="grow"><div class="sm strong">张伟</div><div class="xs-sm">检修工程师</div></div></div></div></aside>
+    <div class="scrim" data-close></div>
+    <div class="main">
+      <header class="topbar"><button class="btn btn-ghost btn-icon hamburger" data-sidebar-open="#nav-p4" aria-label="菜单"><span data-icon="menu"></span></button><span class="tb-title">故障列表与派工</span><div class="tb-right"><button class="btn btn-secondary btn-icon" data-icon="refresh" data-skeleton="#faultWrap" data-skeleton-ms="1200" aria-label="刷新"></button><button class="btn btn-primary" data-modal-open="#ov-dispatch">派工</button></div></header>
+      <div class="content stack">
+        <div class="card"><div class="card-hd"><div class="tabs tabs-pill" data-tab-group style="border-bottom:0"><button class="tab is-active" data-tab="all">全部</button><button class="tab" data-tab="todo">待处理</button><button class="tab" data-tab="doing">处理中</button><button class="tab" data-tab="closed">已闭环</button></div><div class="spacer"></div><div class="row toolbar-responsive" style="gap:8px;flex:0 1 380px"><div class="input-affix grow"><span class="affix" data-icon="search" data-icon-size="14"></span><input class="input" placeholder="搜索故障编号 / 车号"></div><button class="btn btn-secondary" data-icon="filter" data-toast="筛选面板">筛选</button></div></div>
+          <div id="faultWrap" style="position:relative">
+            <div data-tab-pane="all" class="tab-pane is-active"><div class="table-wrap" style="border:0;border-radius:0;border-top:1px solid var(--line-soft)"><table class="table table-mobile"><thead><tr><th data-label="故障编号">编号</th><th data-label="车辆/系统">车辆 / 系统</th><th data-label="现象">现象</th><th data-label="严重度">严重度</th><th data-label="来源">来源</th><th data-label="状态">状态</th><th class="col-action" data-label="操作">操作</th></tr></thead><tbody>
+              <tr data-selectable data-goto="p6"><td data-label="编号" class="num strong">F-2402</td><td data-label="车辆/系统">CG-0607 · 车门</td><td data-label="现象">关门不到位</td><td data-label="严重度"><span class="tag tag-danger">高</span></td><td data-label="来源"><span class="tag tag-strong">司机报修</span></td><td data-label="状态"><span class="tag">待处理</span></td><td class="col-action"><button class="btn btn-sm btn-ghost" data-modal-open="#ov-dispatch">派工</button><button class="btn btn-sm btn-ghost" data-goto="p5">诊断</button></td></tr>
+              <tr data-selectable data-goto="p6"><td data-label="编号" class="num strong">F-2405</td><td data-label="车辆/系统">CG-0608 · 牵引</td><td data-label="现象">IGBT 过温</td><td data-label="严重度"><span class="tag tag-danger">高</span></td><td data-label="来源"><span class="tag">车载监测</span></td><td data-label="状态"><span class="tag tag-strong">处理中</span></td><td class="col-action"><button class="btn btn-sm btn-ghost" data-goto="p6">回填</button></td></tr>
+              <tr class="is-disabled"><td data-label="编号" class="num">F-2399</td><td data-label="车辆/系统">CG-0101 · 制动</td><td data-label="现象">压力波动</td><td data-label="严重度"><span class="tag">中</span></td><td data-label="来源">巡检</td><td data-label="状态"><span class="tag">已闭环</span></td><td class="col-action"><button class="btn btn-sm btn-ghost" disabled>已归档</button></td></tr>
+            </tbody></table></div><div class="table-foot"><span>共 12 条，当前 1-3</span><div class="spacer"></div><div class="pagination"><button class="pg pg-ghost" disabled>上一页</button><button class="pg is-active">1</button><button class="pg">2</button><button class="pg pg-ghost">下一页</button></div></div></div>
+            <div data-tab-pane="todo" class="tab-pane"><div class="empty"><span class="e-ico" data-icon="inbox" data-icon-size="40"></span><div class="e-title">当前筛选下无待处理故障</div><div class="e-desc">司机报修提交后会自动出现在这里，并置顶标记来源。</div><button class="btn btn-primary" style="margin-top:8px" data-goto="p3">去报修</button></div></div>
+            <div data-tab-pane="doing" class="tab-pane"><div class="stack" style="padding:16px"><div class="row-md"><div class="skeleton sk-avatar"></div><div class="grow stack-sm"><div class="skeleton sk-line" style="width:40%"></div><div class="skeleton sk-line" style="width:70%"></div></div></div><p class="xs center" style="margin-top:8px">加载态（Skeleton）：数据返回前占位</p></div></div>
+            <div data-tab-pane="closed" class="tab-pane"><div class="alert alert-error"><span class="a-ico" data-icon="warn"></span><div><b>403 无权访问</b>：检修工人角色调用发布 / 管理类接口被拒，操作已写入审计。需开通请联系主管。</div></div></div>
+          </div>
+        </div>
+        <div class="anno"><b>交互说明：</b>故障状态单向流转；派工弹窗指定执行人 / 计划完成时间 / 关联知识条目；指派成功后企微推送 + 站内红点；不接单超 30 分钟提醒工程师与主管。</div>
+      </div>
+      <nav class="tabbar"><a class="tb" data-goto="p2"><span data-icon="home"></span>工作台</a><a class="tb is-active" data-goto="p4"><span data-icon="list"></span>故障</a><a class="tb" data-goto="p5"><span data-icon="info"></span>诊断</a><a class="tb" data-goto="p16"><span data-icon="user"></span>我的</a></nav>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== P5 · AI 诊断录入 ==================== -->
+<section class="page" id="p5" data-pid="P5" data-title="AI诊断录入">
+  <div class="browser-bar"><button class="bb-btn" data-back title="返回"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 4l-4 4 4 4"/></svg></button><span class="bb-id">P5</span><span class="bb-url"></span></div>
+  <div class="shell">
+    <aside class="sidebar" id="nav-p5"><div class="sb-brand"><span data-icon="grid"></span> 城轨AI检修 · v3.0</div><div class="sb-body"><div class="nav"><a class="nav-item" data-goto="p2"><span data-icon="home"></span> 工作台</a><a class="nav-item is-active" data-goto="p5"><span data-icon="info"></span> AI 诊断</a><a class="nav-item" data-goto="p6"><span data-icon="check"></span> 结果与回填</a><a class="nav-item" data-goto="p7"><span data-icon="search"></span> 知识库</a><a class="nav-item" data-goto="p0"><span data-icon="arrowRight"></span> 流程总览</a></div></div></aside>
+    <div class="scrim" data-close></div>
+    <div class="main">
+      <header class="topbar"><button class="btn btn-ghost btn-icon hamburger" data-sidebar-open="#nav-p5" aria-label="菜单"><span data-icon="menu"></span></button><span class="tb-title">AI 故障诊断 · 录入</span><div class="tb-right"><button class="btn btn-secondary" data-drawer-open="#ov-kbdetail">引用知识条目</button></div></header>
+      <div class="content stack">
+        <div class="alert"><span class="a-ico" data-icon="info"></span><div>诊断结论仅为辅助参考，现场处置必须以官方检修规程与工艺卡为准；AI 不外传运营数据，结论须可溯源到知识条目。</div></div>
+        <form class="card" data-validate data-success="诊断完成，正在展示结果…" data-success-goto="p6" data-loading="1200"><div class="card-hd"><span class="card-title">诊断录入（5 步）</span></div><div class="card-bd stack">
+          <div class="auto-2"><div class="field"><label class="field-label">车辆 <span class="req">*</span></label><div class="select"><button type="button" class="select-trigger"><span class="sel-val">CG-0607 · 地铁车辆 · 检修中</span><span class="caret" data-icon="chevronDown" data-icon-size="12"></span></button><div class="select-menu"><div class="opt is-selected" data-value="1">CG-0607 · 地铁车辆 · 检修中</div><div class="opt" data-value="2">CG-0608 · 地铁车辆 · 运营</div><div class="opt" data-value="3">CG-0101 · 地铁车辆 · 运营</div></div></div></div><div class="field"><label class="field-label">系统 <span class="req">*</span></label><div class="select"><button type="button" class="select-trigger"><span class="sel-val">制动</span><span class="caret" data-icon="chevronDown" data-icon-size="12"></span></button><div class="select-menu"><div class="opt is-selected" data-value="brk">制动</div><div class="opt" data-value="door">车门</div><div class="opt" data-value="tr">牵引</div><div class="opt" data-value="hvac">空调</div></div></div></div></div>
+          <div class="field"><label class="field-label">故障现象 <span class="req">*</span></label><textarea class="textarea" placeholder="如：制动缸压力波动，常用制动后缓解迟缓" data-required data-rule="min:10" data-rule-msg="现象描述过短，无法给出可靠判断">制动缸压力波动，常用制动后缓解迟缓，HMI 报制动不缓解</textarea><div class="field-hint">现象过短或无命中时明确提示补充，不编造高置信度结论。</div></div>
+          <div class="auto-2"><div class="field"><label class="field-label">发生时间</label><input class="input" type="datetime-local" value="2026-11-09T07:40"></div><div class="field"><label class="field-label">诊断模式</label><div class="row wrap" style="gap:8px"><label class="check radio"><input type="radio" name="mode" checked><span class="box"></span><span class="sm">内网模型</span></label><label class="check radio"><input type="radio" name="mode"><span class="box"></span><span class="sm">本地规则</span></label></div></div></div>
+          <div class="alert alert-error"><span class="a-ico" data-icon="warn"></span><div><b>描述过短或缺少关键信息</b>：无法给出可靠判断，请补充部位、数值、报警码后重试。</div></div>
+          <div class="row wrap"><button class="btn btn-primary" type="submit">开始诊断</button><button class="btn" type="button" data-toast="草稿已保存（本地暂存，过期失效）">保存草稿</button><button class="btn btn-ghost" type="button" data-toast="已取消诊断">取消</button></div>
+        </div></form>
+        <div class="anno"><b>交互说明：</b>必填校验（车辆 / 系统 / 现象）；内网模型不可用时降级为本地规则并标注原因、写审计、计入真实健康指标；用户取消抛出 AbortError 且不产生诊断结果；草稿本地持久化，过期自动失效。</div>
+      </div>
+      <nav class="tabbar"><a class="tb" data-goto="p2"><span data-icon="home"></span>工作台</a><a class="tb is-active" data-goto="p5"><span data-icon="info"></span>诊断</a><a class="tb" data-goto="p7"><span data-icon="search"></span>知识</a><a class="tb" data-goto="p16"><span data-icon="user"></span>我的</a></nav>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== P6 · 诊断结果与回填闭环 ==================== -->
+<section class="page" id="p6" data-pid="P6" data-title="诊断结果与回填闭环">
+  <div class="browser-bar"><button class="bb-btn" data-back title="返回"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 4l-4 4 4 4"/></svg></button><span class="bb-id">P6</span><span class="bb-url"></span></div>
+  <div class="shell">
+    <aside class="sidebar" id="nav-p6"><div class="sb-brand"><span data-icon="grid"></span> 城轨AI检修 · v3.0</div><div class="sb-body"><div class="nav"><a class="nav-item" data-goto="p5"><span data-icon="info"></span> AI 诊断</a><a class="nav-item is-active" data-goto="p6"><span data-icon="check"></span> 结果与回填</a><a class="nav-item" data-goto="p4"><span data-icon="list"></span> 故障与派工</a><a class="nav-item" data-goto="p0"><span data-icon="arrowRight"></span> 流程总览</a></div></div></aside>
+    <div class="scrim" data-close></div>
+    <div class="main">
+      <header class="topbar"><button class="btn btn-ghost btn-icon hamburger" data-sidebar-open="#nav-p6" aria-label="菜单"><span data-icon="menu"></span></button><span class="tb-title">诊断结果 · DG-2405</span><div class="tb-right"><button class="btn btn-secondary btn-icon" data-icon="download" data-toast="诊断报告已导出（带水印）" aria-label="导出"></button><button class="btn btn-primary" data-modal-open="#ov-feedback">闭环回填</button></div></header>
+      <div class="content stack">
+        <div class="alert"><span class="a-ico" data-icon="warn"></span><div><b>辅助参考声明</b>：诊断结论不替代官方规程；高风险故障必须人工复核。未回填实际原因不得闭环。</div></div>
+        <div class="card"><div class="card-hd"><span class="card-title">结论摘要</span><div class="spacer"></div><span class="tag">置信度：较高</span><span class="tag">模式：内网模型</span></div><div class="card-bd stack">
+          <p class="body">与制动控制单元（BCU）、中继阀相关可能性较高；建议优先读取 BCU 故障码并校验传感器。</p>
+          <div class="stack-sm"><div class="row" style="justify-content:space-between"><span class="sm">中继阀 / BCU 故障</span><span class="sm strong num">88%</span></div><div class="progress"><div class="bar" style="width:88%"></div></div><div class="row" style="justify-content:space-between"><span class="sm">缓解电磁阀卡滞</span><span class="sm strong num">74%</span></div><div class="progress"><div class="bar" style="width:74%"></div></div><div class="row" style="justify-content:space-between"><span class="sm">压力传感器漂移</span><span class="sm strong num">61%</span></div><div class="progress"><div class="bar" style="width:61%"></div></div></div>
+          <div class="divider"></div><div class="stack-sm"><div class="h3">建议检查</div><ol class="body" style="margin-left:20px"><li>读取 BCU 故障码</li><li>校验压力传感器零位</li><li>测试缓解电磁阀动作</li></ol></div>
+          <div class="row wrap" style="gap:8px"><span class="xs">知识引用：</span><button class="btn btn-sm btn-ghost" data-drawer-open="#ov-kbdetail">KB-BRK-01</button><button class="btn btn-sm btn-ghost" data-drawer-open="#ov-kbdetail">KB-BRK-03</button></div>
+        </div></div>
+        <div class="card"><div class="card-hd"><span class="card-title">闭环状态机</span></div><div class="card-bd"><div class="steps"><div class="step is-done">诊断</div><div class="step is-done">处置</div><div class="step is-active">回填</div><div class="step">待复测</div><div class="step">已闭环</div></div><div class="alert alert-error" style="margin-top:12px"><span class="a-ico" data-icon="warn"></span><div><b>闭环被拦截</b>：实际原因 / 采用的知识条目未填。补全后提交，故障状态 → 待复测 → 复测合格 → 已闭环；复测不合格退回处理中并填原因。</div></div></div></div>
+        <div class="anno"><b>交互说明：</b>回填数据进入采纳率统计；未采纳且无对应条目的进入知识扩充清单；发起人为起草人时不可自审（见 P8）；诊断草稿过期自动失效。</div>
+      </div>
+      <nav class="tabbar"><a class="tb" data-goto="p2"><span data-icon="home"></span>工作台</a><a class="tb is-active" data-goto="p6"><span data-icon="check"></span>回填</a><a class="tb" data-goto="p5"><span data-icon="info"></span>诊断</a><a class="tb" data-goto="p16"><span data-icon="user"></span>我的</a></nav>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== P7 · 知识库检索 ==================== -->
+<section class="page" id="p7" data-pid="P7" data-title="知识库检索">
+  <div class="browser-bar"><button class="bb-btn" data-back title="返回"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 4l-4 4 4 4"/></svg></button><span class="bb-id">P7</span><span class="bb-url"></span></div>
+  <div class="shell">
+    <aside class="sidebar" id="nav-p7"><div class="sb-brand"><span data-icon="grid"></span> 城轨AI检修 · v3.0</div><div class="sb-body"><div class="nav"><a class="nav-item" data-goto="p2"><span data-icon="home"></span> 工作台</a><a class="nav-item" data-goto="p5"><span data-icon="info"></span> AI 诊断</a><a class="nav-item is-active" data-goto="p7"><span data-icon="search"></span> 故障知识库</a><a class="nav-item" data-goto="p8"><span data-icon="edit"></span> 知识审核</a><a class="nav-item" data-goto="p0"><span data-icon="arrowRight"></span> 流程总览</a></div></div></aside>
+    <div class="scrim" data-close></div>
+    <div class="main">
+      <header class="topbar"><button class="btn btn-ghost btn-icon hamburger" data-sidebar-open="#nav-p7" aria-label="菜单"><span data-icon="menu"></span></button><span class="tb-title">故障知识库</span><div class="tb-right"><button class="btn btn-primary" data-goto="p5">用知识库辅助诊断</button></div></header>
+      <div class="content stack">
+        <div class="card"><div class="card-hd"><div class="input-affix grow"><span class="affix" data-icon="search" data-icon-size="14"></span><input class="input" placeholder="搜索故障名称 / 现象 / 原因 / 处理建议"></div><div class="spacer"></div><span class="tag">已发布 21 条</span></div><div class="card-bd stack">
+          <div class="row wrap" style="gap:8px"><span class="tag tag-strong">全部</span><span class="tag">转向架</span><span class="tag">制动</span><span class="tag">牵引</span><span class="tag">辅助供电</span><span class="tag">车门</span><span class="tag">空调</span><span class="tag">列车网络控制</span></div>
+          <div class="auto-3">
+            <div class="card" data-drawer-open="#ov-kbdetail" style="cursor:pointer"><div class="card-bd stack-sm"><div class="row" style="justify-content:space-between"><span class="tag">制动</span><span class="xs num">KB-BRK-01</span></div><div class="h3">制动缸压力波动 / 不缓解</div><p class="xs">制动后不缓解或缓解迟缓，HMI 报故障…</p><span class="xs">4 条可能原因 · 4 项检查</span></div></div>
+            <div class="card" data-drawer-open="#ov-kbdetail" style="cursor:pointer"><div class="card-bd stack-sm"><div class="row" style="justify-content:space-between"><span class="tag">车门</span><span class="xs num">KB-DOOR-01</span></div><div class="h3">客室车门开关不到位</div><p class="xs">门间隙超标或反复开关，联锁无法建立…</p><span class="xs">4 条可能原因 · 4 项检查</span></div></div>
+            <div class="card" data-drawer-open="#ov-kbdetail" style="cursor:pointer"><div class="card-bd stack-sm"><div class="row" style="justify-content:space-between"><span class="tag">牵引</span><span class="xs num">KB-TR-01</span></div><div class="h3">牵引变流器 IGBT 过温</div><p class="xs">功率受限或封锁，模块温度超 85℃…</p><span class="xs">4 条可能原因 · 4 项检查</span></div></div>
+          </div>
+          <div class="empty"><span class="e-ico" data-icon="inbox" data-icon-size="40"></span><div class="e-title">未找到相关条目（空状态演示）</div><div class="e-desc">检索未命中已写入未命中清单，主管可按词频聚合后安排扩充。建议补充部位 / 数值描述。</div></div>
+        </div></div>
+        <div class="anno"><b>口径说明：</b>仅「已发布」条目可被检索与诊断引用；草稿 / 待审核 / 已停用立即退出检索。全文匹配编号、名称、现象、范围、处理建议、原因、检查项、标签，三个入口共用 searchKb() 接口。</div>
+      </div>
+      <nav class="tabbar"><a class="tb" data-goto="p2"><span data-icon="home"></span>工作台</a><a class="tb" data-goto="p5"><span data-icon="info"></span>诊断</a><a class="tb is-active" data-goto="p7"><span data-icon="search"></span>知识</a><a class="tb" data-goto="p16"><span data-icon="user"></span>我的</a></nav>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== P8 · 知识条目审核 ==================== -->
+<section class="page" id="p8" data-pid="P8" data-title="知识条目审核">
+  <div class="browser-bar"><button class="bb-btn" data-back title="返回"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 4l-4 4 4 4"/></svg></button><span class="bb-id">P8</span><span class="bb-url"></span></div>
+  <div class="shell">
+    <aside class="sidebar" id="nav-p8"><div class="sb-brand"><span data-icon="grid"></span> 城轨AI检修 · v3.0</div><div class="sb-body"><div class="nav"><a class="nav-item" data-goto="p7"><span data-icon="search"></span> 知识库</a><a class="nav-item is-active" data-goto="p8"><span data-icon="edit"></span> 知识审核</a><a class="nav-item" data-goto="p12"><span data-icon="grid"></span> 考核报表</a><a class="nav-item" data-goto="p0"><span data-icon="arrowRight"></span> 流程总览</a></div></div><div class="sb-foot"><div class="row-md"><span class="avatar">李</span><div class="grow"><div class="sm strong">李主管</div><div class="xs-sm">技术/质量主管</div></div></div></div></aside>
+    <div class="scrim" data-close></div>
+    <div class="main">
+      <header class="topbar"><button class="btn btn-ghost btn-icon hamburger" data-sidebar-open="#nav-p8" aria-label="菜单"><span data-icon="menu"></span></button><span class="tb-title">知识条目审核</span><div class="tb-right"><button class="btn btn-primary" data-modal-open="#ov-kbcreate">起草条目</button></div></header>
+      <div class="content stack">
+        <div class="card"><div class="card-bd"><div class="steps"><div class="step is-done">草稿</div><div class="step is-active">待审核</div><div class="step">已发布</div><div class="step">已停用</div></div><p class="xs" style="margin-top:10px">待审核可退回草稿（须填理由）；通过后状态「已发布」；已发布条目禁止修改编号，替换请新建并停用旧条目。</p></div></div>
+        <div class="card"><div class="card-hd"><span class="card-title">待审核列表</span><div class="spacer"></div><span class="tag tag-danger">2 条待处理</span></div><div class="card-bd"><div class="table-wrap" style="border:0;border-radius:0"><table class="table table-mobile"><thead><tr><th data-label="编号">编号</th><th data-label="名称">名称</th><th data-label="起草人">起草人</th><th data-label="状态">状态</th><th class="col-action" data-label="操作">操作</th></tr></thead><tbody>
+          <tr><td data-label="编号" class="num">DRAFT-012</td><td data-label="名称">制动缸压力波动补充条目</td><td data-label="起草人">张伟</td><td data-label="状态"><span class="tag tag-strong">待审核</span></td><td class="col-action"><button class="btn btn-sm btn-ghost" data-drawer-open="#ov-kbdetail">查看</button><button class="btn btn-sm btn-ghost" data-modal-open="#ov-review">审核</button></td></tr>
+          <tr class="is-disabled"><td data-label="编号" class="num">DRAFT-013</td><td data-label="名称">车门联锁失效（本人起草）</td><td data-label="起草人">李主管</td><td data-label="状态"><span class="tag">待审核</span></td><td class="col-action"><button class="btn btn-sm btn-ghost" disabled title="起草人不能审核自己的条目">审核（无权限）</button></td></tr>
+        </tbody></table></div><div class="alert alert-error" style="margin-top:12px"><span class="a-ico" data-icon="warn"></span><div><b>自审被拒</b>：起草人 ≠ 审核人是硬规则。退回必须填理由；停用必须填原因。已停用条目立即退出检索与诊断。</div></div></div></div>
+        <div class="anno"><b>交互说明：</b>条目 10 字段全填且 refs 必填（规程 / 工艺卡编号）；审核核对字段与处置阈值后通过或退回；发布需双人复核。字段结构见 PRD 3 章。</div>
+      </div>
+      <nav class="tabbar"><a class="tb" data-goto="p2"><span data-icon="home"></span>工作台</a><a class="tb is-active" data-goto="p8"><span data-icon="edit"></span>审核</a><a class="tb" data-goto="p7"><span data-icon="search"></span>知识</a><a class="tb" data-goto="p16"><span data-icon="user"></span>我的</a></nav>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== P9 · 检修任务与检查清单 ==================== -->
+<section class="page" id="p9" data-pid="P9" data-title="检修任务与检查清单">
+  <div class="browser-bar"><button class="bb-btn" data-back title="返回"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 4l-4 4 4 4"/></svg></button><span class="bb-id">P9</span><span class="bb-url"></span></div>
+  <div class="shell">
+    <aside class="sidebar" id="nav-p9"><div class="sb-brand"><span data-icon="grid"></span> 城轨AI检修 · v3.0</div><div class="sb-body"><div class="nav"><a class="nav-item" data-goto="p2"><span data-icon="home"></span> 工作台</a><a class="nav-item" data-goto="p4"><span data-icon="list"></span> 故障与派工</a><a class="nav-item is-active" data-goto="p9"><span data-icon="inbox"></span> 检修任务</a><a class="nav-item" data-goto="p10"><span data-icon="refresh"></span> 离线同步</a><a class="nav-item" data-goto="p0"><span data-icon="arrowRight"></span> 流程总览</a></div></div></aside>
+    <div class="scrim" data-close></div>
+    <div class="main">
+      <header class="topbar"><button class="btn btn-ghost btn-icon hamburger" data-sidebar-open="#nav-p9" aria-label="菜单"><span data-icon="menu"></span></button><span class="tb-title">检修任务 · T-2401</span><div class="tb-right"><button class="btn btn-secondary" data-toast="已保存草稿">保存</button><button class="btn btn-primary" data-modal-open="#ov-complete">标记完成</button></div></header>
+      <div class="content stack">
+        <div class="card"><div class="card-hd"><span class="card-title">任务信息</span><div class="spacer"></div><span class="tag tag-strong">进行中</span><span class="tag tag-danger">高优先级</span></div><div class="card-bd"><div class="auto-2"><div class="well stack-sm"><div class="xs">车辆</div><div class="sm strong">CG-0203</div></div><div class="well stack-sm"><div class="xs">类型</div><div class="sm strong">专项检修</div></div><div class="well stack-sm"><div class="xs">负责人</div><div class="sm strong">张伟</div></div><div class="well stack-sm"><div class="xs">计划完成</div><div class="sm strong">2026-11-10 18:00</div></div></div></div></div>
+        <div class="card"><div class="card-hd"><span class="card-title">检查清单（按任务类型自动生成模板）</span><div class="spacer"></div><span class="xs num">2 / 6 已完成</span></div><div class="card-bd"><div class="list">
+          <div class="list-item"><label class="check"><input type="checkbox" checked><span class="box"></span><span class="sm">走行部外观检查</span></label><span class="tag">合格</span></div>
+          <div class="list-item"><label class="check"><input type="checkbox" checked><span class="box"></span><span class="sm">制动系统功能试验</span></label><span class="tag">合格</span></div>
+          <div class="list-item"><label class="check radio"><input type="radio" name="c3"><span class="box"></span><span class="sm">车门开关试验</span></label><div class="row" style="gap:8px"><span class="tag">合格</span><span class="tag">不合格</span><span class="tag">不适用</span></div></div>
+          <div class="list-item"><label class="check radio"><input type="radio" name="c4"><span class="box"></span><span class="sm">客室照明与空调</span></label><div class="row" style="gap:8px"><span class="tag">合格</span><span class="tag">不合格</span><span class="tag">不适用</span></div></div>
+          <div class="list-item is-disabled"><label class="check"><input type="checkbox" disabled><span class="box"></span><span class="sm">列车网络控制自检（待前序完成）</span></label><span class="tag">未检</span></div>
+          <div class="list-item"><label class="check"><input type="checkbox"><span class="box"></span><span class="sm">平衡试验</span></label><span class="tag">未检</span></div>
+        </div><div class="alert alert-error" style="margin-top:12px"><span class="a-ico" data-icon="warn"></span><div><b>校验失败</b>：计划完成时间早于开始时间，已被拒绝；请修改后重试。</div></div></div></div>
+        <div class="anno"><b>交互说明：</b>创建任务自动生成检查清单；完成任务生成唯一检修记录并闭环关联故障，重复完成不重复生成；存在不合格项时故障保持「处理中」并提示整改复检；删除任务级联删除记录（二次确认）。</div>
+      </div>
+      <nav class="tabbar"><a class="tb" data-goto="p2"><span data-icon="home"></span>工作台</a><a class="tb is-active" data-goto="p9"><span data-icon="inbox"></span>任务</a><a class="tb" data-goto="p10"><span data-icon="refresh"></span>同步</a><a class="tb" data-goto="p16"><span data-icon="user"></span>我的</a></nav>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== P10 · 离线执行与同步冲突 ==================== -->
+<section class="page" id="p10" data-pid="P10" data-title="离线执行与同步冲突">
+  <div class="browser-bar"><button class="bb-btn" data-back title="返回"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 4l-4 4 4 4"/></svg></button><span class="bb-id">P10</span><span class="bb-url"></span></div>
+  <div class="shell">
+    <aside class="sidebar" id="nav-p10"><div class="sb-brand"><span data-icon="grid"></span> 城轨AI检修 · v3.0</div><div class="sb-body"><div class="nav"><a class="nav-item" data-goto="p9"><span data-icon="inbox"></span> 检修任务</a><a class="nav-item is-active" data-goto="p10"><span data-icon="refresh"></span> 离线同步</a><a class="nav-item" data-goto="p11"><span data-icon="clock"></span> 交接班</a><a class="nav-item" data-goto="p0"><span data-icon="arrowRight"></span> 流程总览</a></div></div></aside>
+    <div class="scrim" data-close></div>
+    <div class="main">
+      <header class="topbar"><button class="btn btn-ghost btn-icon hamburger" data-sidebar-open="#nav-p10" aria-label="菜单"><span data-icon="menu"></span></button><span class="tb-title">离线执行与同步冲突</span><div class="tb-right"><button class="btn btn-primary" data-toast="已按序上传 3 条，离线标记消失" data-loading="1200">重试同步</button></div></header>
+      <div class="content stack">
+        <div class="alert alert-error"><span class="a-ico" data-icon="warn"></span><div><b>当前为离线模式</b>：数据将在恢复网络后上传；请勿在离线状态切换账号，清理浏览器数据会导致草稿丢失。</div></div>
+        <div class="card"><div class="card-hd"><span class="card-title">待上传队列（3）</span><div class="spacer"></div><span class="tag">本地队列 · 按序同步</span></div><div class="card-bd"><div class="table-wrap" style="border:0;border-radius:0"><table class="table table-mobile"><thead><tr><th data-label="对象">对象</th><th data-label="类型">类型</th><th data-label="本地时间">本地时间</th><th data-label="状态">状态</th></tr></thead><tbody><tr><td data-label="对象">T-2401 / 检查项 3</td><td data-label="类型">清单勾选</td><td data-label="本地时间" class="num">11-09 08:12</td><td data-label="状态"><span class="tag tag-strong">待上传</span></td></tr><tr><td data-label="对象">F-2409 / 现场照片</td><td data-label="类型">报修附件</td><td data-label="本地时间" class="num">11-09 08:20</td><td data-label="状态"><span class="tag tag-strong">待上传</span></td></tr><tr><td data-label="对象">T-2403 / 备注</td><td data-label="类型">清单备注</td><td data-label="本地时间" class="num">11-09 08:31</td><td data-label="状态"><span class="tag tag-strong">待上传</span></td></tr></tbody></table></div></div></div>
+        <div class="card"><div class="card-hd"><span class="card-title">冲突留痕（1）</span><div class="spacer"></div><span class="tag tag-danger">待裁决</span></div><div class="card-bd stack"><div class="alert"><span class="a-ico" data-icon="info"></span><div>同一清单项被两人先后修改。系统<b>不静默覆盖</b>：服务端值保留，客户端改动另存冲突版本，由工程师裁决。</div></div><div class="auto-2"><div class="well stack-sm"><div class="xs strong">服务端版本（保留）</div><div class="sm">制动系统功能试验 · 合格</div><div class="xs">修改人：李娜 · 09:02</div></div><div class="well stack-sm"><div class="xs strong">本地版本（冲突）</div><div class="sm">制动系统功能试验 · 不合格</div><div class="xs">修改人：张伟 · 08:48（离线）</div></div></div><div class="row wrap"><button class="btn btn-secondary" data-toast="已保留服务端值，冲突记录归档">保留服务端</button><button class="btn btn-primary" data-drawer-open="#ov-conflict">打开裁决抽屉</button></div></div></div>
+        <div class="anno"><b>交互说明：</b>回网后自动按序上传，成功项离线标记消失；冲突两版并存，工程师裁决保留哪版并记审计；试点期限定「一人一任务」减少并发。</div>
+      </div>
+      <nav class="tabbar"><a class="tb" data-goto="p2"><span data-icon="home"></span>工作台</a><a class="tb" data-goto="p9"><span data-icon="inbox"></span>任务</a><a class="tb is-active" data-goto="p10"><span data-icon="refresh"></span>同步</a><a class="tb" data-goto="p16"><span data-icon="user"></span>我的</a></nav>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== P11 · 交接班 ==================== -->
+<section class="page" id="p11" data-pid="P11" data-title="交接班">
+  <div class="browser-bar"><button class="bb-btn" data-back title="返回"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 4l-4 4 4 4"/></svg></button><span class="bb-id">P11</span><span class="bb-url"></span></div>
+  <div class="shell">
+    <aside class="sidebar" id="nav-p11"><div class="sb-brand"><span data-icon="grid"></span> 城轨AI检修 · v3.0</div><div class="sb-body"><div class="nav"><a class="nav-item" data-goto="p2"><span data-icon="home"></span> 工作台</a><a class="nav-item" data-goto="p10"><span data-icon="refresh"></span> 离线同步</a><a class="nav-item is-active" data-goto="p11"><span data-icon="clock"></span> 交接班</a><a class="nav-item" data-goto="p12"><span data-icon="grid"></span> 考核报表</a><a class="nav-item" data-goto="p0"><span data-icon="arrowRight"></span> 流程总览</a></div></div></aside>
+    <div class="scrim" data-close></div>
+    <div class="main">
+      <header class="topbar"><button class="btn btn-ghost btn-icon hamburger" data-sidebar-open="#nav-p11" aria-label="菜单"><span data-icon="menu"></span></button><span class="tb-title">交接班</span><div class="tb-right"><button class="btn btn-primary" data-modal-open="#ov-handover">新建移交单</button></div></header>
+      <div class="content stack">
+        <div class="card"><div class="card-hd"><span class="card-title">本班移交单</span><div class="spacer"></div><span class="tag">待接收 1</span></div><div class="card-bd"><div class="table-wrap" style="border:0;border-radius:0"><table class="table table-mobile"><thead><tr><th data-label="移交单">编号</th><th data-label="班次">班次</th><th data-label="移交人">移交人</th><th data-label="未完成项">未完成</th><th data-label="状态">状态</th><th class="col-action" data-label="操作">操作</th></tr></thead><tbody><tr><td data-label="编号" class="num">H-2411</td><td data-label="班次">白班 → 夜班</td><td data-label="移交人">张伟</td><td data-label="未完成" class="num">故障 2 · 任务 3</td><td data-label="状态"><span class="tag tag-strong">待接收</span></td><td class="col-action"><button class="btn btn-sm btn-ghost" data-modal-open="#ov-receive">确认接收</button></td></tr><tr class="is-disabled"><td data-label="编号" class="num">H-2410</td><td data-label="班次">夜班 → 白班</td><td data-label="移交人">王强</td><td data-label="未完成" class="num">0</td><td data-label="状态"><span class="tag">已接收</span></td><td class="col-action"><button class="btn btn-sm btn-ghost" disabled>已关闭</button></td></tr></tbody></table></div><div class="alert alert-error" style="margin-top:12px"><span class="a-ico" data-icon="warn"></span><div><b>超时未接收</b>：移交单挂起，原责任人仍可查看，系统自动提醒主管介入。</div></div></div></div>
+        <div class="anno"><b>交互说明：</b>班次结束前系统生成本班未完成故障与任务移交单；填写移交说明（进展 / 待办 / 风险点）后提交；接班人确认接收，责任转移并记审计。</div>
+      </div>
+      <nav class="tabbar"><a class="tb" data-goto="p2"><span data-icon="home"></span>工作台</a><a class="tb" data-goto="p10"><span data-icon="refresh"></span>同步</a><a class="tb is-active" data-goto="p11"><span data-icon="clock"></span>交接</a><a class="tb" data-goto="p16"><span data-icon="user"></span>我的</a></nav>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== P12 · 考核报表看板 ==================== -->
+<section class="page" id="p12" data-pid="P12" data-title="考核报表看板">
+  <div class="browser-bar"><button class="bb-btn" data-back title="返回"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 4l-4 4 4 4"/></svg></button><span class="bb-id">P12</span><span class="bb-url"></span></div>
+  <div class="shell">
+    <aside class="sidebar" id="nav-p12"><div class="sb-brand"><span data-icon="grid"></span> 城轨AI检修 · v3.0</div><div class="sb-body"><div class="nav"><a class="nav-item" data-goto="p2"><span data-icon="home"></span> 工作台</a><a class="nav-item is-active" data-goto="p12"><span data-icon="grid"></span> 考核报表</a><a class="nav-item" data-goto="p8"><span data-icon="edit"></span> 知识审核</a><a class="nav-item" data-goto="p15"><span data-icon="eye"></span> 审计查询</a><a class="nav-item" data-goto="p0"><span data-icon="arrowRight"></span> 流程总览</a></div></div><div class="sb-foot"><div class="row-md"><span class="avatar">李</span><div class="grow"><div class="sm strong">李主管</div><div class="xs-sm">技术/质量主管</div></div></div></div></aside>
+    <div class="scrim" data-close></div>
+    <div class="main">
+      <header class="topbar"><button class="btn btn-ghost btn-icon hamburger" data-sidebar-open="#nav-p12" aria-label="菜单"><span data-icon="menu"></span></button><span class="tb-title">考核报表与看板</span><div class="tb-right"><button class="btn btn-secondary" data-icon="download" data-toast="导出中：Excel 带水印（单位+导出人+时间），记审计">导出 Excel</button></div></header>
+      <div class="content stack">
+        <div class="card"><div class="card-bd row wrap" style="gap:12px"><div class="select"><button type="button" class="select-trigger"><span class="sel-val">2026-11</span><span class="caret" data-icon="chevronDown" data-icon-size="12"></span></button><div class="select-menu"><div class="opt is-selected" data-value="11">2026-11</div><div class="opt" data-value="10">2026-10</div></div></div><div class="select"><button type="button" class="select-trigger"><span class="sel-val">1号线</span><span class="caret" data-icon="chevronDown" data-icon-size="12"></span></button><div class="select-menu"><div class="opt is-selected" data-value="1">1号线</div><div class="opt" data-value="2">2号线</div></div></div><div class="select"><button type="button" class="select-trigger"><span class="sel-val">全部班组</span><span class="caret" data-icon="chevronDown" data-icon-size="12"></span></button><div class="select-menu"><div class="opt is-selected" data-value="all">全部班组</div><div class="opt" data-value="a">检修一班</div></div></div><button class="btn btn-secondary" data-skeleton="#reportWrap" data-skeleton-ms="1200">查询</button></div></div>
+        <div id="reportWrap" style="position:relative"><div class="auto-4"><div class="stat"><div class="stat-label">故障闭环率</div><div class="stat-value">92%</div><div class="stat-delta">目标 ≥90%</div></div><div class="stat"><div class="stat-label">任务按时完成率</div><div class="stat-value">96%</div><div class="stat-delta">目标 ≥95%</div></div><div class="stat"><div class="stat-label">平均处置时长</div><div class="stat-value">3.2h</div><div class="stat-delta">较上月 -0.4h</div></div><div class="stat"><div class="stat-label">诊断采纳率</div><div class="stat-value">71%</div><div class="stat-delta">目标 ≥70%</div></div></div>
+          <div class="auto-2" style="margin-top:16px"><div class="card"><div class="card-hd"><span class="card-title">近 6 个月趋势</span></div><div class="card-bd"><div class="ph-img" style="height:180px"><span>柱状图占位：任务创建 / 完成趋势</span></div></div></div><div class="card"><div class="card-hd"><span class="card-title">逾期清单</span></div><div class="card-bd"><div class="list"><div class="list-item" data-drawer-open="#ov-auditdetail"><div class="grow"><div class="sm strong">T-2388 · CG-0101 月检</div><div class="xs">逾期 2 天 · 检修一班</div></div><span class="tag tag-danger">逾期</span></div><div class="list-item" data-drawer-open="#ov-auditdetail"><div class="grow"><div class="sm strong">T-2390 · CG-0203 临修</div><div class="xs">逾期 1 天 · 检修二班</div></div><span class="tag tag-danger">逾期</span></div></div></div></div></div>
+        </div>
+        <div class="empty"><span class="e-ico" data-icon="inbox" data-icon-size="40"></span><div class="e-title">空月份不编造数据（空状态演示）</div><div class="e-desc">所选月份无业务记录时显示空态，不以 0 或估算值填充。</div></div>
+        <div class="anno"><b>口径说明：</b>闭环率 = 已闭环故障 ÷ 故障总数（自然月）；采纳率 = AI 推荐与实际一致 ÷ 已回填诊断；命中率、采纳率试运行前 2 周仅采集不考核，第 3 周按实测基线校准。任一指标可下钻明细。</div>
+      </div>
+      <nav class="tabbar"><a class="tb" data-goto="p2"><span data-icon="home"></span>工作台</a><a class="tb is-active" data-goto="p12"><span data-icon="grid"></span>报表</a><a class="tb" data-goto="p8"><span data-icon="edit"></span>审核</a><a class="tb" data-goto="p16"><span data-icon="user"></span>我的</a></nav>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== P13 · 账号与权限 ==================== -->
+<section class="page" id="p13" data-pid="P13" data-title="账号与权限">
+  <div class="browser-bar"><button class="bb-btn" data-back title="返回"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 4l-4 4 4 4"/></svg></button><span class="bb-id">P13</span><span class="bb-url"></span></div>
+  <div class="shell">
+    <aside class="sidebar" id="nav-p13"><div class="sb-brand"><span data-icon="grid"></span> 城轨AI检修 · v3.0</div><div class="sb-body"><div class="nav"><a class="nav-item" data-goto="p2"><span data-icon="home"></span> 工作台</a><a class="nav-item is-active" data-goto="p13"><span data-icon="user"></span> 账号与权限</a><a class="nav-item" data-goto="p14"><span data-icon="download"></span> 备份与恢复</a><a class="nav-item" data-goto="p15"><span data-icon="eye"></span> 审计查询</a><a class="nav-item" data-goto="p16"><span data-icon="setting"></span> 系统设置</a><a class="nav-item" data-goto="p0"><span data-icon="arrowRight"></span> 流程总览</a></div></div><div class="sb-foot"><div class="row-md"><span class="avatar">管</span><div class="grow"><div class="sm strong">管理员</div><div class="xs-sm">系统管理员</div></div></div></div></aside>
+    <div class="scrim" data-close></div>
+    <div class="main">
+      <header class="topbar"><button class="btn btn-ghost btn-icon hamburger" data-sidebar-open="#nav-p13" aria-label="菜单"><span data-icon="menu"></span></button><span class="tb-title">账号与权限（RBAC）</span><div class="tb-right"><button class="btn btn-primary" data-modal-open="#ov-account">新增账号</button></div></header>
+      <div class="content stack">
+        <div class="card"><div class="card-hd"><span class="card-title">四角色能力矩阵</span></div><div class="card-bd"><div class="table-wrap" style="border:0;border-radius:0"><table class="table table-mobile"><thead><tr><th data-label="角色">角色</th><th data-label="能做">能做</th><th data-label="不能做">不能做</th><th data-label="数据范围">数据范围</th></tr></thead><tbody><tr><td data-label="角色"><span class="tag">检修工人</span></td><td data-label="能做">执行清单 / 报修 / 查已发布知识</td><td data-label="不能做">发布知识、删记录、改他人任务</td><td data-label="数据范围">本人任务与记录</td></tr><tr><td data-label="角色"><span class="tag">检修工程师</span></td><td data-label="能做">派工 / 闭环 / 诊断回填 / 起草条目</td><td data-label="不能做">审核自己起草的条目</td><td data-label="数据范围">本班组 / 本线路</td></tr><tr><td data-label="角色"><span class="tag">技术/质量主管</span></td><td data-label="能做">审核发布 / 报表 / 交接班监督</td><td data-label="不能做">跳过审核直接发布</td><td data-label="数据范围">本段全部</td></tr><tr><td data-label="角色"><span class="tag">系统管理员</span></td><td data-label="能做">账号 / 备份 / AI 配置 / 审计</td><td data-label="不能做">修改业务记录内容</td><td data-label="数据范围">全部（业务只读）</td></tr></tbody></table></div></div></div>
+        <div class="card"><div class="card-hd"><span class="card-title">账号列表</span><div class="spacer"></div><button class="btn btn-sm" data-toast="已导入 Excel：8 人，0 失败行">批量导入</button></div><div class="card-bd"><div class="table-wrap" style="border:0;border-radius:0"><table class="table table-mobile"><thead><tr><th data-label="工号">工号</th><th data-label="姓名">姓名</th><th data-label="角色">角色</th><th data-label="状态">状态</th><th class="col-action" data-label="操作">操作</th></tr></thead><tbody><tr><td data-label="工号" class="num">A00123</td><td data-label="姓名">张伟</td><td data-label="角色">检修工程师</td><td data-label="状态"><span class="tag">启用</span></td><td class="col-action"><button class="btn btn-sm btn-ghost" data-toast="已重置密码，再次强制改密并解锁">重置密码</button><button class="btn btn-sm btn-ghost" data-modal-open="#ov-disable">停用</button></td></tr><tr class="is-disabled"><td data-label="工号" class="num">A00999</td><td data-label="姓名">离岗人员</td><td data-label="角色">检修工人</td><td data-label="状态"><span class="tag tag-danger">已停用</span></td><td class="col-action"><button class="btn btn-sm btn-ghost" disabled>登录（已拒绝）</button></td></tr></tbody></table></div><div class="alert alert-error" style="margin-top:12px"><span class="a-ico" data-icon="warn"></span><div><b>停用即时生效</b>：Token 黑名单 1 分钟内失效；重复工号无法新增；新增账号默认启用且首登强制改密。</div></div></div></div>
+        <div class="anno"><b>交互说明：</b>权限判定只在服务端做，前端隐藏按钮不算权限；越权返回 403 并写审计；数据隔离按「段 → 班组 / 线路 → 本人」三级。</div>
+      </div>
+      <nav class="tabbar"><a class="tb" data-goto="p2"><span data-icon="home"></span>工作台</a><a class="tb is-active" data-goto="p13"><span data-icon="user"></span>账号</a><a class="tb" data-goto="p14"><span data-icon="download"></span>备份</a><a class="tb" data-goto="p15"><span data-icon="eye"></span>审计</a></nav>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== P14 · 备份与恢复 ==================== -->
+<section class="page" id="p14" data-pid="P14" data-title="备份与恢复">
+  <div class="browser-bar"><button class="bb-btn" data-back title="返回"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 4l-4 4 4 4"/></svg></button><span class="bb-id">P14</span><span class="bb-url"></span></div>
+  <div class="shell">
+    <aside class="sidebar" id="nav-p14"><div class="sb-brand"><span data-icon="grid"></span> 城轨AI检修 · v3.0</div><div class="sb-body"><div class="nav"><a class="nav-item" data-goto="p13"><span data-icon="user"></span> 账号与权限</a><a class="nav-item is-active" data-goto="p14"><span data-icon="download"></span> 备份与恢复</a><a class="nav-item" data-goto="p15"><span data-icon="eye"></span> 审计查询</a><a class="nav-item" data-goto="p16"><span data-icon="setting"></span> 系统设置</a><a class="nav-item" data-goto="p0"><span data-icon="arrowRight"></span> 流程总览</a></div></div></aside>
+    <div class="scrim" data-close></div>
+    <div class="main">
+      <header class="topbar"><button class="btn btn-ghost btn-icon hamburger" data-sidebar-open="#nav-p14" aria-label="菜单"><span data-icon="menu"></span></button><span class="tb-title">备份与恢复</span><div class="tb-right"><button class="btn btn-primary" data-toast="已触发全量备份，落盘 /opt/mro/data/backup" data-loading="1200">手工备份</button></div></header>
+      <div class="content stack">
+        <div class="card"><div class="card-bd stack-sm"><div class="h3">自动备份策略</div><div class="row wrap" style="gap:8px"><span class="tag">每日 02:00 全量</span><span class="tag">每小时增量</span><span class="tag">保留 30 天</span><span class="tag">异地/异盘留存</span></div><p class="xs">crontab 已配置；pg_dump 全量 + WAL 归档增量。</p></div></div>
+        <div class="card"><div class="card-hd"><span class="card-title">备份列表（上限 30 份）</span></div><div class="card-bd"><div class="table-wrap" style="border:0;border-radius:0"><table class="table table-mobile"><thead><tr><th data-label="备份">文件</th><th data-label="类型">类型</th><th data-label="时间">时间</th><th data-label="大小">大小</th><th class="col-action" data-label="操作">操作</th></tr></thead><tbody><tr><td data-label="备份" class="num">full-2026-11-09-0200.sql.gz</td><td data-label="类型"><span class="tag">全量</span></td><td data-label="时间" class="num">11-09 02:00</td><td data-label="大小" class="num">186 MB</td><td class="col-action"><button class="btn btn-sm btn-ghost" data-modal-open="#ov-restore">恢复</button></td></tr><tr><td data-label="备份" class="num">incr-2026-11-09-0700.sql.gz</td><td data-label="类型"><span class="tag">增量</span></td><td data-label="时间" class="num">11-09 07:00</td><td data-label="大小" class="num">12 MB</td><td class="col-action"><button class="btn btn-sm btn-ghost" data-modal-open="#ov-restore">恢复</button></td></tr><tr class="is-disabled"><td data-label="备份" class="num">full-2026-10-01-0200.sql.gz</td><td data-label="类型"><span class="tag">全量</span></td><td data-label="时间" class="num">10-01 02:00</td><td data-label="大小" class="num">178 MB</td><td class="col-action"><button class="btn btn-sm btn-ghost" disabled>已过期（>30天）</button></td></tr></tbody></table></div></div></div>
+        <div class="anno anno-red"><b>危险操作提示：</b>恢复会覆盖当前全部业务数据，不可撤销。执行前须确认可用备份、通知全员停止录入、在测试库先验证一次；需输入确认码，系统先自动生成「恢复前快照」，完成后显示六类数据条数对账。</div>
+        <div class="anno"><b>交互说明：</b>确认码错误时拒绝恢复且数据不变更；恢复失败事务回滚；全程记审计。备份上限 30 份，超出后最旧自动清理。</div>
+      </div>
+      <nav class="tabbar"><a class="tb" data-goto="p2"><span data-icon="home"></span>工作台</a><a class="tb" data-goto="p13"><span data-icon="user"></span>账号</a><a class="tb is-active" data-goto="p14"><span data-icon="download"></span>备份</a><a class="tb" data-goto="p15"><span data-icon="eye"></span>审计</a></nav>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== P15 · 审计查询 ==================== -->
+<section class="page" id="p15" data-pid="P15" data-title="审计查询">
+  <div class="browser-bar"><button class="bb-btn" data-back title="返回"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 4l-4 4 4 4"/></svg></button><span class="bb-id">P15</span><span class="bb-url"></span></div>
+  <div class="shell">
+    <aside class="sidebar" id="nav-p15"><div class="sb-brand"><span data-icon="grid"></span> 城轨AI检修 · v3.0</div><div class="sb-body"><div class="nav"><a class="nav-item" data-goto="p13"><span data-icon="user"></span> 账号与权限</a><a class="nav-item" data-goto="p14"><span data-icon="download"></span> 备份与恢复</a><a class="nav-item is-active" data-goto="p15"><span data-icon="eye"></span> 审计查询</a><a class="nav-item" data-goto="p16"><span data-icon="setting"></span> 系统设置</a><a class="nav-item" data-goto="p0"><span data-icon="arrowRight"></span> 流程总览</a></div></div></aside>
+    <div class="scrim" data-close></div>
+    <div class="main">
+      <header class="topbar"><button class="btn btn-ghost btn-icon hamburger" data-sidebar-open="#nav-p15" aria-label="菜单"><span data-icon="menu"></span></button><span class="tb-title">审计查询（只追加）</span><div class="tb-right"><button class="btn btn-secondary" data-icon="download" data-toast="审计导出已记审计">导出</button></div></header>
+      <div class="content stack">
+        <div class="alert"><span class="a-ico" data-icon="info"></span><div>审计表只增不改，数据库层已收回 UPDATE / DELETE 权限；保留 ≥3 年。v2.0 历史数据无审计属预期。</div></div>
+        <div class="card"><div class="card-bd row wrap" style="gap:12px"><div class="input-affix grow"><span class="affix" data-icon="search" data-icon-size="14"></span><input class="input" placeholder="按操作人 / 对象 ID / 操作类型检索"></div><div class="select"><button type="button" class="select-trigger"><span class="sel-val">全部类型</span><span class="caret" data-icon="chevronDown" data-icon-size="12"></span></button><div class="select-menu"><div class="opt is-selected" data-value="all">全部类型</div><div class="opt" data-value="status">状态流转</div><div class="opt" data-value="delete">删除</div></div></div><button class="btn btn-secondary" data-skeleton="#auditWrap" data-skeleton-ms="1200">查询</button></div></div>
+        <div class="card" id="auditWrap" style="position:relative"><div class="card-hd"><span class="card-title">变更链 · 对象 T-2401</span><div class="spacer"></div><span class="tag">共 4 条</span></div><div class="card-bd"><div class="table-wrap" style="border:0;border-radius:0"><table class="table table-mobile"><thead><tr><th data-label="时间">时间</th><th data-label="操作人">操作人</th><th data-label="动作">动作</th><th data-label="前后值">前值 → 后值</th><th data-label="终端">终端</th></tr></thead><tbody><tr><td data-label="时间" class="num">11-09 09:12</td><td data-label="操作人">张伟</td><td data-label="动作">状态流转</td><td data-label="前后值">待处理 → 进行中</td><td data-label="终端">192.168.10.32</td></tr><tr><td data-label="时间" class="num">11-09 08:40</td><td data-label="操作人">李娜</td><td data-label="动作">清单修改</td><td data-label="前后值">合格 → 不合格</td><td data-label="终端">192.168.10.51</td></tr><tr><td data-label="时间" class="num">11-09 07:30</td><td data-label="操作人">王强</td><td data-label="动作">派工</td><td data-label="前后值">未指派 → 张伟</td><td data-label="终端">192.168.10.18</td></tr><tr class="is-disabled"><td data-label="时间" class="num">11-08 16:05</td><td data-label="操作人">管理员</td><td data-label="动作">恢复备份</td><td data-label="前后值">六类对账一致</td><td data-label="终端">192.168.10.2</td></tr></tbody></table></div></div></div>
+        <div class="empty"><span class="e-ico" data-icon="inbox" data-icon-size="40"></span><div class="e-title">无匹配审计记录（空状态演示）</div><div class="e-desc">v2.0 历史操作无审计，属预期；迁入后新操作全部有记录。</div></div>
+        <div class="anno"><b>交互说明：</b>审计查询支持按人 / 对象 / 时间 / 类型筛选；导出带水印并记审计；只追加，无修改 / 删除入口。</div>
+      </div>
+      <nav class="tabbar"><a class="tb" data-goto="p2"><span data-icon="home"></span>工作台</a><a class="tb" data-goto="p13"><span data-icon="user"></span>账号</a><a class="tb is-active" data-goto="p15"><span data-icon="eye"></span>审计</a><a class="tb" data-goto="p16"><span data-icon="setting"></span>设置</a></nav>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== P16 · 系统设置与AI配置 ==================== -->
+<section class="page" id="p16" data-pid="P16" data-title="系统设置与AI配置">
+  <div class="browser-bar"><button class="bb-btn" data-back title="返回"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 4l-4 4 4 4"/></svg></button><span class="bb-id">P16</span><span class="bb-url"></span></div>
+  <div class="shell">
+    <aside class="sidebar" id="nav-p16"><div class="sb-brand"><span data-icon="grid"></span> 城轨AI检修 · v3.0</div><div class="sb-body"><div class="nav"><a class="nav-item" data-goto="p2"><span data-icon="home"></span> 工作台</a><a class="nav-item" data-goto="p13"><span data-icon="user"></span> 账号与权限</a><a class="nav-item" data-goto="p14"><span data-icon="download"></span> 备份与恢复</a><a class="nav-item" data-goto="p15"><span data-icon="eye"></span> 审计查询</a><a class="nav-item is-active" data-goto="p16"><span data-icon="setting"></span> 系统设置</a><a class="nav-item" data-goto="p0"><span data-icon="arrowRight"></span> 流程总览</a></div></div><div class="sb-foot"><div class="row-md"><span class="avatar">管</span><div class="grow"><div class="sm strong">管理员</div><div class="xs-sm">系统管理员</div></div></div></div></aside>
+    <div class="scrim" data-close></div>
+    <div class="main">
+      <header class="topbar"><button class="btn btn-ghost btn-icon hamburger" data-sidebar-open="#nav-p16" aria-label="菜单"><span data-icon="menu"></span></button><span class="tb-title">系统设置与 AI 配置</span><div class="tb-right"><button class="btn btn-primary" data-toast="配置已保存并记审计" data-loading="900">保存配置</button></div></header>
+      <div class="content stack">
+        <div class="card"><div class="card-bd">
+          <div class="tabs" data-tab-group><button class="tab is-active" data-tab="ai">AI 配置</button><button class="tab" data-tab="notice">通知渠道</button><button class="tab" data-tab="kbio">知识导入</button><button class="tab" data-tab="org">组织与账号</button></div>
+          <div data-tab-pane="ai" class="tab-pane is-active" style="padding-top:16px"><div class="stack">
+            <div class="field"><label class="field-label">接口地址（服务端环境变量，前端不可见）</label><input class="input is-readonly" readonly value="内网地址 · 服务端环境变量配置（前端不可见）"></div>
+            <div class="field"><label class="field-label">API Key</label><div class="input-affix"><input class="input is-readonly" readonly value="sk-internal-••••••••••••3f9a"><span class="affix affix-right btn btn-ghost btn-sm" data-toast="密钥仅在服务端展示，前端已脱敏">查看</span></div><div class="field-hint">密钥存服务端环境变量，配置变更记审计。</div></div>
+            <div class="field"><label class="field-label">生成上限（输出 token）</label><input class="input" value="2400"></div>
+            <div class="field"><label class="field-label">超时（秒）</label><input class="input" value="30"></div>
+            <div class="row wrap" style="gap:8px"><button class="btn btn-secondary" data-toast="连通正常 · 模型名：internal-llm-7b">测试连接</button><button class="btn" data-toast="已切为本地规则模式（降级）">降级为本地规则</button></div>
+            <div class="alert alert-error"><span class="a-ico" data-icon="warn"></span><div><b>调用失败降级</b>：失败自动切 demo / 本地规则并标注原因、写审计、计入真实健康指标；超时必须降级出结果，不抛出空结果。</div></div>
+          </div></div>
+          <div data-tab-pane="notice" class="tab-pane" style="padding-top:16px"><div class="stack"><div class="field"><label class="field-label">企业微信 CorpID</label><input class="input" value="ww_xxxxxxxx"></div><div class="field"><label class="field-label">AgentID / Secret</label><input class="input" value="1000002 / ••••••••"></div><div class="field"><label class="field-label">机器人 Webhook</label><input class="input" value="企业微信机器人 Webhook 地址（已配置）"></div><button class="btn btn-secondary" data-toast="测试消息已发送，群内收到即成功">发送测试消息</button><div class="alert alert-error"><span class="a-ico" data-icon="warn"></span><div>收不到通知：核对 Secret 是否过期、IP 白名单与应用可见范围；失败降级站内消息。</div></div></div></div>
+          <div data-tab-pane="kbio" class="tab-pane" style="padding-top:16px"><div class="stack"><div class="upload"><span data-icon="upload"></span> 上传扩充知识条目文件（10 字段，refs 必填）</div><p class="xs">上线前扩充至 ≥150 条（每系统 ≥15 条）；重复编号跳过并报告；导入后需审核发布。</p><div class="empty"><span class="e-ico" data-icon="inbox" data-icon-size="40"></span><div class="e-title">暂无待导入文件</div><div class="e-desc">上传后将显示字段校验结果与条数对账。</div></div></div></div>
+          <div data-tab-pane="org" class="tab-pane" style="padding-top:16px"><div class="stack"><p class="body">批量导入 Excel（工号 / 姓名 / 班组 / 线路 / 角色），导入后校验结果页确认无失败行。</p><button class="btn btn-secondary" data-goto="p13">前往账号与权限</button><div class="alert"><span class="a-ico" data-icon="info"></span><div>时间统一时区 Asia/Shanghai；处置时长、计划完成时间依赖 NTP 时间同步。</div></div></div></div>
+        </div></div>
+        <div class="anno"><b>交互说明：</b>密钥脱敏（前端不可见真值）；通知测试消息验证连通性；配置变更写审计；知识导入字段结构不变，refs 必填指向真实规程 / 工艺卡编号。</div>
+      </div>
+      <nav class="tabbar"><a class="tb" data-goto="p2"><span data-icon="home"></span>工作台</a><a class="tb" data-goto="p13"><span data-icon="user"></span>账号</a><a class="tb" data-goto="p15"><span data-icon="eye"></span>审计</a><a class="tb is-active" data-goto="p16"><span data-icon="setting"></span>设置</a></nav>
+    </div>
+  </div>
+</section>
+
+</div><!-- /app -->
+</div><!-- /stage -->
+
+<!-- ==================== 浮层：派工 ==================== -->
+<div class="mask" id="ov-dispatch"><div class="modal" role="dialog" aria-modal="true"><div class="modal-hd"><span class="modal-title">派工</span><button class="modal-close" data-close aria-label="关闭"><span data-icon="close" data-icon-size="14"></span></button></div>
+<form data-validate data-success="派工成功，已推送企微 + 站内红点" data-success-close="#ov-dispatch"><div class="modal-bd stack">
+  <div class="field"><label class="field-label">执行人 <span class="req">*</span></label><div class="select"><button type="button" class="select-trigger"><span class="sel-val">张伟 · 检修工程师</span><span class="caret" data-icon="chevronDown" data-icon-size="12"></span></button><div class="select-menu"><div class="opt is-selected" data-value="1">张伟 · 检修工程师</div><div class="opt" data-value="2">李娜 · 检修工人</div></div></div></div>
+  <div class="field"><label class="field-label">计划完成时间 <span class="req">*</span></label><input class="input" type="datetime-local" data-required value="2026-11-10T18:00"></div>
+  <div class="field"><label class="field-label">关联知识条目（选填）</label><input class="input" placeholder="如 KB-BRK-01"></div>
+  <div class="anno"><b>校验：</b>计划完成早于开始时间将被拒绝；派工成功后企微推送 + 站内红点，不接单超 30 分钟提醒工程师与主管。</div>
+</div><div class="modal-ft"><button class="btn" type="button" data-close>取消</button><button class="btn btn-primary" type="submit">确认派工</button></div></form></div></div>
+
+<!-- ==================== 浮层：闭环回填 ==================== -->
+<div class="mask" id="ov-feedback"><div class="modal modal-lg" role="dialog" aria-modal="true"><div class="modal-hd"><span class="modal-title">闭环回填（必填项高亮）</span><button class="modal-close" data-close aria-label="关闭"><span data-icon="close" data-icon-size="14"></span></button></div>
+<form data-validate data-success="回填成功，故障状态 → 待复测" data-success-close="#ov-feedback"><div class="modal-bd stack">
+  <div class="field"><label class="field-label">实际原因 <span class="req">*</span></label><textarea class="textarea" placeholder="现场定位的实际原因" data-required data-rule="min:5" data-rule-msg="实际原因必填且不少于 5 字"></textarea></div>
+  <div class="field"><label class="field-label">采用的知识条目 <span class="req">*</span></label><div class="select"><button type="button" class="select-trigger"><span class="sel-val is-placeholder">请选择已发布条目</span><span class="caret" data-icon="chevronDown" data-icon-size="12"></span></button><div class="select-menu"><div class="opt" data-value="1">KB-BRK-01</div><div class="opt" data-value="2">KB-BRK-03</div><div class="opt" data-value="3">无对应条目</div></div></div></div>
+  <div class="field"><label class="field-label">是否采纳 AI 建议 <span class="req">*</span></label><div class="row wrap" style="gap:8px"><label class="check radio"><input type="radio" name="accept" data-required checked><span class="box"></span><span class="sm">采纳</span></label><label class="check radio"><input type="radio" name="accept"><span class="box"></span><span class="sm">未采纳</span></label></div></div>
+  <div class="field"><label class="field-label">未采纳原因（枚举，未采纳时必填）</label><div class="select"><button type="button" class="select-trigger"><span class="sel-val is-placeholder">请选择</span><span class="caret" data-icon="chevronDown" data-icon-size="12"></span></button><div class="select-menu"><div class="opt" data-value="1">与实际不符</div><div class="opt" data-value="2">建议不可执行</div><div class="opt" data-value="3">缺少工具/备件</div></div></div></div>
+  <div class="alert"><span class="a-ico" data-icon="info"></span><div>回填数据进入采纳率统计；未采纳且无对应条目自动进入知识扩充清单。</div></div>
+</div><div class="modal-ft"><button class="btn" type="button" data-close>取消</button><button class="btn btn-primary" type="submit">提交回填</button></div></form></div></div>
+
+<!-- ==================== 浮层：恢复确认（危险） ==================== -->
+<div class="mask" id="ov-restore"><div class="modal modal-sm" role="dialog" aria-modal="true"><div class="modal-hd"><span class="modal-title" style="color:var(--danger)">恢复备份（不可逆）</span><button class="modal-close" data-close aria-label="关闭"><span data-icon="close" data-icon-size="14"></span></button></div>
+<div class="modal-bd stack"><div class="alert alert-error"><span class="a-ico" data-icon="warn"></span><div>恢复会<b>覆盖当前全部业务数据，不可撤销</b>。系统先自动生成「恢复前快照」，完成后显示六类数据条数对账。</div></div><div class="field"><label class="field-label">确认码 <span class="req">*</span></label><input class="input" placeholder="输入确认码"></div><p class="xs">确认码错误时拒绝恢复，数据不发生变更；全过程记审计。</p></div>
+<div class="modal-ft"><button class="btn" data-close>取消</button><button class="btn btn-danger-solid" data-close data-toast="确认码错误，已拒绝恢复" data-toast-type="error">确认恢复</button></div></div></div>
+
+<!-- ==================== 浮层：首登改密 ==================== -->
+<div class="mask" id="ov-changepw"><div class="modal modal-sm" role="dialog" aria-modal="true"><div class="modal-hd"><span class="modal-title">首次登录强制改密</span><button class="modal-close" data-close aria-label="关闭"><span data-icon="close" data-icon-size="14"></span></button></div>
+<form data-validate data-success="改密成功，mustChange 已清除" data-success-close="#ov-changepw"><div class="modal-bd stack"><div class="field"><label class="field-label">新密码 <span class="req">*</span></label><input class="input" type="password" data-required data-rule="min:8" data-rule-msg="密码至少 8 位"></div><div class="field"><label class="field-label">确认密码 <span class="req">*</span></label><input class="input" type="password" data-required></div><p class="xs">规则：≥8 位，含字母与数字；改回原密码不影响后续用例。</p></div><div class="modal-ft"><button class="btn" type="button" data-close>取消</button><button class="btn btn-primary" type="submit">确认改密</button></div></form></div></div>
+
+<!-- ==================== 浮层：新建账号 ==================== -->
+<div class="mask" id="ov-account"><div class="modal modal-sm" role="dialog" aria-modal="true"><div class="modal-hd"><span class="modal-title">新增账号</span><button class="modal-close" data-close aria-label="关闭"><span data-icon="close" data-icon-size="14"></span></button></div>
+<form data-validate data-success="账号已创建，首登强制改密" data-success-close="#ov-account"><div class="modal-bd stack"><div class="field"><label class="field-label">工号 <span class="req">*</span></label><input class="input" data-required placeholder="不可与已有工号重复"></div><div class="field"><label class="field-label">姓名 <span class="req">*</span></label><input class="input" data-required></div><div class="field"><label class="field-label">角色 <span class="req">*</span></label><div class="select"><button type="button" class="select-trigger"><span class="sel-val is-placeholder">请选择</span><span class="caret" data-icon="chevronDown" data-icon-size="12"></span></button><div class="select-menu"><div class="opt" data-value="1">检修工人</div><div class="opt" data-value="2">检修工程师</div><div class="opt" data-value="3">技术/质量主管</div><div class="opt" data-value="4">系统管理员</div></div></div></div><p class="xs">新增账号默认启用，首登强制改密；重复工号无法新增。</p></div><div class="modal-ft"><button class="btn" type="button" data-close>取消</button><button class="btn btn-primary" type="submit">创建</button></div></form></div></div>
+
+<!-- ==================== 浮层：停用账号（危险） ==================== -->
+<div class="mask" id="ov-disable"><div class="modal modal-sm" role="dialog" aria-modal="true"><div class="modal-hd"><span class="modal-title" style="color:var(--danger)">停用账号</span><button class="modal-close" data-close aria-label="关闭"><span data-icon="close" data-icon-size="14"></span></button></div><div class="modal-bd"><div class="alert alert-error"><span class="a-ico" data-icon="warn"></span><div>停用后该账号<b>立即无法登录</b>（Token 1 分钟内失效）；重新启用后需重设密码。此操作记审计。</div></div></div><div class="modal-ft"><button class="btn" data-close>取消</button><button class="btn btn-danger-solid" data-close data-toast="账号已停用" data-toast-type="error">确认停用</button></div></div></div>
+
+<!-- ==================== 浮层：新建移交单 ==================== -->
+<div class="mask" id="ov-handover"><div class="modal" role="dialog" aria-modal="true"><div class="modal-hd"><span class="modal-title">新建移交单</span><button class="modal-close" data-close aria-label="关闭"><span data-icon="close" data-icon-size="14"></span></button></div>
+<form data-validate data-success="移交单已生成，等待接班人确认" data-success-close="#ov-handover"><div class="modal-bd stack"><div class="field"><label class="field-label">接班人 <span class="req">*</span></label><div class="select"><button type="button" class="select-trigger"><span class="sel-val is-placeholder">请选择</span><span class="caret" data-icon="chevronDown" data-icon-size="12"></span></button><div class="select-menu"><div class="opt" data-value="1">王强 · 检修工程师</div><div class="opt" data-value="2">李娜 · 检修工人</div></div></div></div><div class="field"><label class="field-label">移交说明 <span class="req">*</span></label><textarea class="textarea" placeholder="进展 / 待办 / 风险点" data-required></textarea></div><div class="alert"><span class="a-ico" data-icon="info"></span><div>系统自动带入本班未完成故障 2 条、任务 3 项；接收确认后责任转移并记审计。</div></div></div><div class="modal-ft"><button class="btn" type="button" data-close>取消</button><button class="btn btn-primary" type="submit">提交移交</button></div></form></div></div>
+
+<!-- ==================== 浮层：确认接收 ==================== -->
+<div class="mask" id="ov-receive"><div class="modal modal-sm" role="dialog" aria-modal="true"><div class="modal-hd"><span class="modal-title">确认接收移交单</span><button class="modal-close" data-close aria-label="关闭"><span data-icon="close" data-icon-size="14"></span></button></div><div class="modal-bd"><div class="alert"><span class="a-ico" data-icon="info"></span><div>确认后责任转移至你，操作记入审计；超时未接收将提醒主管介入。</div></div><p class="xs">H-2411 · 白班 → 夜班 · 未完成：故障 2 / 任务 3</p></div><div class="modal-ft"><button class="btn" data-close>取消</button><button class="btn btn-primary" data-close data-toast="已接收，责任已转移">确认接收</button></div></div></div>
+
+<!-- ==================== 浮层：知识条目起草 ==================== -->
+<div class="mask" id="ov-kbcreate"><div class="modal modal-lg" role="dialog" aria-modal="true"><div class="modal-hd"><span class="modal-title">起草知识条目（10 字段）</span><button class="modal-close" data-close aria-label="关闭"><span data-icon="close" data-icon-size="14"></span></button></div>
+<form data-validate data-success="草稿已保存，自动编号 DRAFT-014" data-success-close="#ov-kbcreate"><div class="modal-bd stack"><div class="auto-2"><div class="field"><label class="field-label">系统 <span class="req">*</span></label><input class="input" data-required placeholder="如 制动"></div><div class="field"><label class="field-label">故障名称 <span class="req">*</span></label><input class="input" data-required placeholder="如 制动缸压力波动"></div></div><div class="field"><label class="field-label">故障现象 <span class="req">*</span></label><textarea class="textarea" data-required placeholder="现象描述"></textarea></div><div class="field"><label class="field-label">可能原因 / 检查方法 / 处理建议 <span class="req">*</span></label><textarea class="textarea" data-required placeholder="causes 按排查优先级排列；checks 可执行；handling 含量化阈值"></textarea></div><div class="field"><label class="field-label">参考资料 refs <span class="req">*</span></label><input class="input" data-required placeholder="规程 / 工艺卡编号"></div><div class="alert alert-error"><span class="a-ico" data-icon="warn"></span><div>编号发布后禁止修改（诊断引用依赖 ID）；条目状态 草稿 → 待审核 → 已发布。</div></div></div><div class="modal-ft"><button class="btn" type="button" data-close>取消</button><button class="btn btn-primary" type="submit">保存草稿</button></div></form></div></div>
+
+<!-- ==================== 浮层：审核 ==================== -->
+<div class="mask" id="ov-review"><div class="modal" role="dialog" aria-modal="true"><div class="modal-hd"><span class="modal-title">审核条目 DRAFT-012</span><button class="modal-close" data-close aria-label="关闭"><span data-icon="close" data-icon-size="14"></span></button></div><div class="modal-bd stack"><div class="well stack-sm"><div class="xs">制动缸压力波动补充条目</div><div class="xs">10 字段齐全 · refs = GZ-BRK-2019-03 · 处置阈值已量化</div></div><div class="field"><label class="field-label">退回理由（退回时必填）</label><textarea class="textarea" placeholder="填写退回理由"></textarea></div><div class="alert"><span class="a-ico" data-icon="info"></span><div>通过后状态「已发布」，一线可见且可被诊断引用；起草人 ≠ 审核人。</div></div></div><div class="modal-ft"><button class="btn btn-secondary" data-close data-toast="已退回草稿，理由已记录">退回修改</button><button class="btn btn-primary" data-close data-toast="审核通过，条目已发布">通过发布</button></div></div></div>
+
+<!-- ==================== 浮层：任务完成确认 ==================== -->
+<div class="mask" id="ov-complete"><div class="modal modal-sm" role="dialog" aria-modal="true"><div class="modal-hd"><span class="modal-title">完成任务 T-2401</span><button class="modal-close" data-close aria-label="关闭"><span data-icon="close" data-icon-size="14"></span></button></div><div class="modal-bd stack"><div class="alert"><span class="a-ico" data-icon="info"></span><div>完成后生成唯一检修记录并闭环关联故障；重复完成不重复生成。存在不合格项时故障保持「处理中」。</div></div><div class="field"><label class="field-label">结论摘要 <span class="req">*</span></label><textarea class="textarea" data-required placeholder="填写结论"></textarea></div></div><div class="modal-ft"><button class="btn" data-close>取消</button><button class="btn btn-primary" data-close data-toast="任务已完成，记录已生成">确认完成</button></div></div></div>
+
+<!-- ==================== 抽屉：知识条目详情 ==================== -->
+<aside class="drawer" id="ov-kbdetail"><div class="modal-hd"><span class="modal-title">KB-BRK-01 · 详情</span><button class="modal-close" data-close aria-label="关闭"><span data-icon="close" data-icon-size="14"></span></button></div>
+<div class="modal-bd stack"><div><div class="h3">制动缸压力波动 / 不缓解</div><div class="xs" style="margin-top:4px"><span class="tag">制动</span> <span class="tag">已发布</span></div></div><div class="divider"></div><div class="stack-sm"><div class="h3">故障现象</div><p class="sm">制动后不缓解或缓解迟缓，HMI 报制动故障…</p></div><div class="stack-sm"><div class="h3">可能原因（按排查优先级）</div><ol class="sm" style="margin-left:20px"><li>中继阀 / BCU 故障</li><li>缓解电磁阀卡滞</li><li>压力传感器漂移</li></ol></div><div class="stack-sm"><div class="h3">检查方法</div><p class="sm">读取 BCU 故障码 → 校验传感器 → 测试电磁阀</p></div><div class="stack-sm"><div class="h3">处理建议（含量化阈值）</div><p class="sm">压力波动超 ±20kPa 时更换中继阀；隔离限速回段。</p></div><div class="well stack-sm"><div class="row" style="justify-content:space-between"><span class="xs">适用范围</span><span class="sm">地铁车辆 · 制动系统</span></div><div class="row" style="justify-content:space-between"><span class="xs">参考资料</span><span class="sm">GZ-BRK-2019-03</span></div><div class="row" style="justify-content:space-between"><span class="xs">同系统故障</span><span class="sm num">4 条</span></div><div class="row" style="justify-content:space-between"><span class="xs">引用本条目的诊断</span><span class="sm num">7 条</span></div></div></div>
+<div class="modal-ft"><button class="btn" data-close>关闭</button><button class="btn btn-primary" data-close data-goto="p5">用此条目诊断</button></div></aside>
+
+<!-- ==================== 抽屉：冲突裁决 ==================== -->
+<aside class="drawer" id="ov-conflict"><div class="modal-hd"><span class="modal-title">同步冲突裁决</span><button class="modal-close" data-close aria-label="关闭"><span data-icon="close" data-icon-size="14"></span></button></div><div class="modal-bd stack"><div class="alert"><span class="a-ico" data-icon="warn"></span><div>同一清单项两版并存，请选择保留版本；系统不静默覆盖，裁决记审计。</div></div><div class="well stack-sm"><div class="xs strong">服务端版本（保留）</div><div class="sm">制动系统功能试验 · 合格 · 李娜 09:02</div></div><div class="well stack-sm"><div class="xs strong">本地版本（冲突）</div><div class="sm">制动系统功能试验 · 不合格 · 张伟 08:48（离线）</div></div><div class="row wrap"><button class="btn btn-secondary" data-close data-toast="已保留服务端版本">保留服务端</button><button class="btn btn-primary" data-close data-toast="已采用本地版本">采用本地版</button></div></div><div class="modal-ft"><button class="btn" data-close>关闭</button></div></aside>
+
+<!-- ==================== 抽屉：报表下钻 ==================== -->
+<aside class="drawer" id="ov-auditdetail"><div class="modal-hd"><span class="modal-title">逾期明细 · T-2388</span><button class="modal-close" data-close aria-label="关闭"><span data-icon="close" data-icon-size="14"></span></button></div><div class="modal-bd stack"><div class="well stack-sm"><div class="row" style="justify-content:space-between"><span class="xs">车辆</span><span class="sm">CG-0101</span></div><div class="row" style="justify-content:space-between"><span class="xs">班组</span><span class="sm">检修一班</span></div><div class="row" style="justify-content:space-between"><span class="xs">计划完成</span><span class="sm">11-07 18:00</span></div><div class="row" style="justify-content:space-between"><span class="xs">逾期</span><span class="sm" style="color:var(--danger)">2 天</span></div></div><p class="xs">口径：逾期 = 未完成且计划结束日期早于当日。</p></div><div class="modal-ft"><button class="btn" data-close>关闭</button><button class="btn btn-primary" data-close data-goto="p9">查看任务</button></div></aside>
+
+<script src="lofi.js"></script>
+<script>
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-toggle-pw]');
+    if (!b) return;
+    var input = b.parentElement.querySelector('input');
+    if (input) input.type = input.type === 'password' ? 'text' : 'password';
+  });
+</script>
+</body>
+</html>

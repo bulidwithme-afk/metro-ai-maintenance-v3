@@ -20,8 +20,8 @@ function memStorage() {
 globalThis.localStorage = memStorage();
 
 const root = path.join(__dirname, '..');
-const CGStore = require(path.join(root, 'assets/js/core/store.js'));
-const S = require(path.join(root, 'assets/js/core/services.js'));
+const CGStore = require(path.join(root, 'web/assets/js/core/store.js'));
+const S = require(path.join(root, 'web/assets/js/core/services.js'));
 
 const store = CGStore.create(globalThis.localStorage);
 S.init(store);

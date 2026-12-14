@@ -4,11 +4,36 @@ node_modules/
 # 发布产物（由源码构建，不入库）
 dist/
 
-# 构建草稿与截图
+# 构建草稿（一次性脚本，不入库）
 tools/
-screenshots/
+# 注意：screenshots/ 是作品集展示资产，必须上传，不忽略
 
 # 系统文件
 .DS_Store
 Thumbs.db
 *.log
+
+# 后端运行时数据与本地配置（不入库）
+api/data/
+api/.env
+api/node_modules/
+
+# 密钥与凭据（任意目录；保留 .env.example 模板）
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# 数据库与备份文件（任意目录，含 WAL/SHM 日志）
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.dump
+
+# 巡检运行时状态
+healthcheck-state.json

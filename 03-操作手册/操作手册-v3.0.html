@@ -44,7 +44,7 @@
 <div class="doc">
   <div class="doc-head">
     <h1>城轨车辆AI检修平台 · v3.0 部署与操作手册</h1>
-    <div class="ver">版本 v3.0（生产化）｜ 日期 2026-11-09 ｜ 适用：系统管理员 / 检修工人 / 检修工程师 / 技术质量主管<br>v2.0 单机版说明见同目录 <code>index.html</code></div>
+    <div class="ver">版本 v3.0（生产化）｜ 日期 2026-11-09 ｜ 适用：系统管理员 / 检修工人 / 检修工程师 / 技术质量主管<br>v2.0 单机版说明见同目录 <code>操作手册-v2.0.html</code></div>
   </div>
 
   <div class="note"><b>阅读前须知</b>：本手册按 v3.0 目标架构（内网私有化 + 服务端存储）编写，用于实施部署与培训。文中服务器规格、容器编排与目录命名属建议配置，实际以本单位 IT 环境与实施版本为准；与现状不符处以现场实施记录为准。</div>
@@ -128,45 +128,49 @@
 │   └── backup/           # 每日备份落盘
 └── logs/</code></pre>
   <h3>3.2 编排文件（建议）</h3>
+  <p class="muted">下列为精简示意；现场直接以仓库根目录的 <code>docker-compose.yml</code> 为准（含 healthcheck、环境变量与卷挂载）。</p>
   <pre><code>services:
   db:
     image: postgres:14
-    restart: always
     environment:
       POSTGRES_DB: mro
       POSTGRES_USER: mro
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
-    volumes: ["./data/pg:/var/lib/postgresql/data"]
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes: ["pgdata:/var/lib/postgresql/data"]
   api:
-    image: mro/api:3.0
-    restart: always
-    depends_on: [db]
-    env_file: .env
-    volumes: ["./data/uploads:/app/uploads", "./data/backup:/app/backup"]
+    build: ./api
+    environment:
+      DATABASE_URL: postgres://mro:${POSTGRES_PASSWORD}@db:5432/mro
+      JWT_SECRET: ${JWT_SECRET}
+      UPLOAD_DIR: /app/data/uploads
+      BACKUP_DIR: /app/data/backup
+    volumes: ["./data:/app/data"]
+    depends_on:
+      db: { condition: service_healthy }
   web:
-    image: nginx:1.24
-    restart: always
-    ports: ["443:443", "80:80"]
+    image: nginx:1.27-alpine
+    ports: ["${WEB_PORT:-8080}:80"]
     volumes:
       - ./nginx/mro.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./web:/usr/share/nginx/html:ro
       - ./data/uploads:/usr/share/nginx/uploads:ro</code></pre>
   <h3>3.3 部署步骤</h3>
   <p><span class="step">1</span><b>准备环境</b>：安装 Docker 与 compose，配置 NTP，开放 443；</p>
   <p><span class="step">2</span><b>放置文件</b>：将发布包解压至 <code>/opt/mro</code>，按 3.2 填写 <code>.env</code>（数据库密码 ≥16 位、JWT 密钥随机 32 位）；</p>
   <p><span class="step">3</span><b>启动服务</b>：</p>
   <pre><code>cd /opt/mro
-docker compose up -d
+docker compose up -d --build
 docker compose ps            # 三个容器均 healthy
 docker compose logs -f api   # 观察启动日志，确认迁移执行完成</code></pre>
-  <p><span class="step">4</span><b>初始化数据库</b>：首次启动自动执行建表与种子（21 条知识 + 演示数据）。生产环境<b>必须关闭演示数据</b>：</p>
+  <p><span class="step">4</span><b>初始化数据库</b>：首次启动自动执行建表与种子（27 条知识 + 演示数据）。生产环境<b>必须关闭演示数据</b>：</p>
   <pre><code>docker compose exec api node scripts/init.js --no-demo</code></pre>
   <p><span class="step">5</span><b>创建管理员</b>：</p>
   <pre><code>docker compose exec api node scripts/create-admin.js --account admin001</code></pre>
   <p>系统输出一次性初始密码，首次登录强制修改。</p>
   <p><span class="step">6</span><b>配置 HTTPS</b>：将证书放入 <code>/opt/mro/nginx/certs/</code>，<code>nginx -s reload</code>；浏览器访问 <code>https://mro.cheduan.local</code> 确认无证书告警。</p>
-  <p><span class="step">7</span><b>导入人员</b>：管理员登录 → 组织与账号 → 批量导入 Excel（工号/姓名/班组/线路/角色）→ 校验结果页确认无失败行。</p>
-  <p><span class="step">8</span><b>配置通知</b>：系统设置 → 通知渠道，填企微 CorpID/AgentID/Secret → 点「发送测试消息」→ 群内收到即成功。</p>
-  <p><span class="step">9</span><b>迁入知识库</b>：系统设置 → 知识库导入，上传扩充后的条目文件（结构不变，refs 必填）→ 审核发布。</p>
+  <p><span class="step">7</span><b>导入人员</b>：管理员调用 <code>POST /api/rbac/users/import</code>，提交 <code>{rows:[{account,name,role,team,line,phone}]}</code>；返回逐行成功/失败原因，失败行修正后重传。</p>
+  <p><span class="step">8</span><b>配置通知</b>：在 <code>.env</code>（或 compose 环境变量）填 <code>WECOM_CORPID</code> / <code>WECOM_SECRET</code> / <code>WECOM_AGENTID</code> / <code>WECOM_WEBHOOK</code> → 调用 <code>POST /api/notify/test</code> 验证；任一渠道失败会自动降级站内消息，可在「站内消息」中查到失败记录。</p>
+  <p><span class="step">9</span><b>迁入知识库</b>：工程师调用 <code>POST /api/kb/import</code> 提交 <code>{rows:[...]}</code>，导入后全部为「草稿」，由主管通过 <code>POST /api/kb/:id/review</code> 审核发布；停用一律走 <code>/api/kb/:id/disable</code> 并填原因，条目 ID 不可变更。</p>
   <p><span class="step">10</span><b>启用备份</b>：确认 <code>docker compose exec db pg_dump</code> 可执行，crontab 已含每日 02:00 全量与每小时增量任务。</p>
   <h3>3.4 上线验收清单</h3>
   <table>
@@ -237,38 +241,32 @@ docker compose logs -f api   # 观察启动日志，确认迁移执行完成</co
   <h3>5.1 技术栈</h3>
   <table>
     <tr><th style="width:22%">层</th><th>选型</th></tr>
-    <tr><td>前端</td><td>原生 JS SPA（沿用 v2.0 架构）+ Service Worker（离线缓存）+ IndexedDB（离线队列）</td></tr>
-    <tr><td>接口</td><td>Node.js 18 + REST（JSON），JWT 鉴权，RBAC 中间件，审计中间件</td></tr>
-    <tr><td>数据库</td><td>PostgreSQL 14（业务表 + 审计表 + 知识条目表；全文检索用 pg_trgm）</td></tr>
+    <tr><td>前端</td><td>原生 JS SPA（<code>web/</code>）+ Service Worker（离线缓存）+ localStorage 离线队列 + <code>api-client.js</code> 服务端桥接（JWT / 拉取 / 批量同步）</td></tr>
+    <tr><td>接口</td><td>Node.js ≥22.5（Dockerfile 用 node:22-alpine）+ REST（JSON），JWT 鉴权，RBAC 中间件，只追加审计中间件</td></tr>
+    <tr><td>数据库</td><td>容器默认 PostgreSQL 14（业务表 + 审计表 + 知识条目表；pg_trgm 全文检索）；本机零依赖模式用 Node 内置 SQLite；由 <code>DATABASE_URL</code> 切换</td></tr>
     <tr><td>文件</td><td>本地卷 <code>data/uploads</code>（报修照片），单文件 ≤5MB</td></tr>
     <tr><td>部署</td><td>Docker Compose（db / api / web 三容器），Nginx 反代 + HTTPS</td></tr>
     <tr><td>通知</td><td>企业微信应用消息 + 机器人 Webhook，失败降级站内消息</td></tr>
-    <tr><td>监控</td><td>容器健康检查 + 定时探针（/healthz、5xx 率、磁盘、同步失败数）→ 企微告警</td></tr>
-    <tr><td>备份</td><td>pg_dump 全量 + WAL 归档增量，crontab 调度，异地/异盘留存</td></tr>
+    <tr><td>监控</td><td>容器 HEALTHCHECK + <code>/healthz</code> 探针（真实表条数）+ 前端 Monitor 记录 5xx/同步失败，crontab 探针失败走通知链路</td></tr>
+    <tr><td>备份</td><td>PostgreSQL：<code>pg_dump -Fc</code> 全量 + WAL 归档；SQLite：<code>VACUUM INTO</code>；crontab 调度、异地留存、恢复前快照</td></tr>
   </table>
   <h3>5.2 目录结构（服务端）</h3>
   <pre><code>mro/
 ├── api/
 │   ├── src/
-│   │   ├── app.js                 # 入口，中间件装配
-│   │   ├── modules/
-│   │   │   ├── auth/              # 登录、Token、密码策略
-│   │   │   ├── rbac/              # 角色与数据范围
-│   │   │   ├── vehicle/           # 车辆档案
-│   │   │   ├── fault/             # 故障单（含报修入口）
-│   │   │   ├── task/              # 任务与清单
-│   │   │   ├── record/            # 检修记录
-│   │   │   ├── diagnosis/         # 诊断 + 回填 + 采纳率
-│   │   │   ├── kb/                # 知识条目 + 状态机 + 未命中清单
-│   │   │   ├── audit/             # 审计写入与查询
-│   │   │   ├── notify/            # 企微 / 站内消息
-│   │   │   └── report/            # 考核报表
-│   │   └── lib/                   # 校验、分页、事务、错误码
-│   ├── migrations/                # 建表与种子（含 21 条知识）
-│   └── scripts/                   # init / create-admin / import / backup
-├── web/                           # 前端静态资源（沿用 v2.0 页面 + 登录 + 离线 SW）
-├── nginx/mro.conf
-└── docker-compose.yml</code></pre>
+│   │   ├── app.js                 # 装配器：DB/鉴权/审计/分发，加载 15 个模块
+│   │   ├── modules/               # auth / rbac / vehicle / fault / task / record
+│   │   │                          # diagnosis / kb / audit / notify / report
+│   │   │                          # handover / upload / backup / sync / system
+│   │   └── lib/                   # jwt / password / caps / http / validate / paging / errors / tx
+│   ├── migrations/                # 001_init.sql（6 表）+ 002_features.sql（7 表）+ seed.json
+│   └── scripts/                   # init / create-admin / backup / restore / wal-archive / crontab.example
+├── web/                           # 前端静态资源（SPA + SW + api-client.js 服务端桥接）
+├── nginx/mro.conf                 # /api/ 反代、/healthz、/uploads/ 静态、hash 回落
+├── docker-compose.yml             # db / api / web 三容器与卷挂载
+├── data/uploads/                  # 报修照片（本地卷）
+├── data/backup/                   # 全量备份 + WAL 归档
+└── tests/                         # 五套测试，共 162 项</code></pre>
   <h3>5.3 关键约束</h3>
   <ul>
     <li>权限判定只在服务端做，前端隐藏按钮不算权限；</li>

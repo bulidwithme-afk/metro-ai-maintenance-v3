@@ -20,6 +20,40 @@
   }
   S.init(store);
 
+  /* ---------------- 服务端模式桥接（默认本地演示，不受影响） ---------------- */
+  var API = global.CGAPI;
+  var remote = !!(API && API.isRemote());
+
+  if (remote) {
+    var localLogin = S.Auth.login;
+    S.Auth.login = function (account, password) {
+      return API.login(account, password).then(function (sess) {
+        return API.me().then(function () { return API.pull(store); })
+          .then(function () { return API.pushQueue(store); })
+          .then(function () {
+            return { ok: true, mustChange: sess.mustChange, data: sess.user, remote: true };
+          });
+      }).catch(function (e) {
+        return { ok: false, error: '服务端登录失败：' + e.message, remote: true };
+      });
+    };
+
+    var localChange = S.Auth.changePassword;
+    S.Auth.changePassword = function (oldPwd, newPwd, confirm) {
+      if (newPwd !== confirm) return { ok: false, error: '两次输入的新密码不一致' };
+      return API.request('POST', '/api/auth/change-password', {
+        oldPassword: oldPwd, newPassword: newPwd
+      }).then(function () {
+        var me = S.Auth.me();
+        if (me) { me.mustChange = false; S.Auth._write(S.Auth.session); }
+        return { ok: true, remote: true };
+      }).catch(function (e) { return { ok: false, error: e.message, remote: true }; });
+    };
+
+    var localLogout = S.Auth.logout;
+    S.Auth.logout = function () { API.logout(); return localLogout.apply(this, arguments); };
+  }
+
   var booted = false;
 
   global.App = {
@@ -517,7 +551,14 @@
   /* ---------------- 启动 ---------------- */
   S.Sync.setOnline(navigator.onLine !== false);
   paintOffline();
-  boot();
+  if (remote && API.token()) {
+    API.me().then(function () { return API.pull(store); })
+      .then(function () { return API.pushQueue(store); })
+      .catch(function (e) { console.warn('[api] 启动同步失败，已保留本地数据：', e.message); })
+      .then(boot);
+  } else {
+    boot();
+  }
 
   /* 首次访问提示（仅演示数据时，且只提示一次） */
   try {

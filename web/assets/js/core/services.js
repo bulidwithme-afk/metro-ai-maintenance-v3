@@ -224,6 +224,18 @@
       return out;
     },
 
+    /* 服务端模式下以 JWT 返回的能力矩阵为准，覆盖本地演示矩阵 */
+    setCaps: function (list) {
+      if (!Array.isArray(list)) return false;
+      var role = Auth.role();
+      if (!role) return false;
+      Object.keys(CAPS).forEach(function (k) {
+        CAPS[k] = CAPS[k].filter(function (r) { return r !== role; });
+        if (list.indexOf(k) > -1) CAPS[k].push(role);
+      });
+      return true;
+    },
+
     CAPS: CAPS,
     CAP_LABEL: CAP_LABEL
   };

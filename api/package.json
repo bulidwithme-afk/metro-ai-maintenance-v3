@@ -1,0 +1,21 @@
+{
+  "name": "cg-ai-mro-api",
+  "version": "3.0.0",
+  "private": true,
+  "description": "城轨车辆AI检修 · v3.0 生产化后端（Node.js REST + JWT + RBAC + 只追加审计，零第三方依赖）",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "init": "node scripts/init.js",
+    "create-admin": "node scripts/create-admin.js",
+    "seed:generate": "node scripts/generate-seed.cjs",
+    "test": "node ../tests/run-api-tests.cjs"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "optionalDependencies": {
+    "pg": "^8.11.0"
+  },
+  "license": "MIT"
+}

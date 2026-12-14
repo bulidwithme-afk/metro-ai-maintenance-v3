@@ -6,7 +6,14 @@
   "scripts": {
     "test": "node tests/run-tests.cjs",
     "test:v3": "node tests/run-v3-tests.cjs",
-    "test:all": "node tests/run-tests.cjs && node tests/run-v3-tests.cjs"
+    "test:api": "node tests/run-api-tests.cjs",
+    "test:features": "node tests/run-features-tests.cjs",
+    "test:healthcheck": "node tests/run-healthcheck-tests.cjs",
+    "test:dom": "node tests/smoke-dom.cjs",
+    "test:all": "node tests/run-tests.cjs && node tests/run-v3-tests.cjs && node tests/run-api-tests.cjs && node tests/run-features-tests.cjs && node tests/run-healthcheck-tests.cjs && node tests/smoke-dom.cjs",
+    "api": "node api/src/server.js",
+    "api:init": "node api/scripts/init.js",
+    "api:admin": "node api/scripts/create-admin.js"
   },
   "license": "MIT"
 }

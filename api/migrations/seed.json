@@ -1,0 +1,2518 @@
+{
+  "generatedAt": "2026-12-14T13:50:44.807Z",
+  "users": [
+    {
+      "id": "U-001",
+      "account": "admin001",
+      "name": "张启明",
+      "role": "系统管理员",
+      "team": "信息中心",
+      "line": "全段",
+      "phone": "138****0021",
+      "status": "启用",
+      "mustChange": true
+    },
+    {
+      "id": "U-002",
+      "account": "qc001",
+      "name": "王敏",
+      "role": "技术/质量主管",
+      "team": "技术科",
+      "line": "全段",
+      "phone": "138****0032",
+      "status": "启用",
+      "mustChange": true
+    },
+    {
+      "id": "U-003",
+      "account": "eng001",
+      "name": "李振国",
+      "role": "检修工程师",
+      "team": "检修一班",
+      "line": "1号线",
+      "phone": "138****0043",
+      "status": "启用",
+      "mustChange": true
+    },
+    {
+      "id": "U-004",
+      "account": "eng002",
+      "name": "陈曦",
+      "role": "检修工程师",
+      "team": "检修二班",
+      "line": "2号线",
+      "phone": "138****0054",
+      "status": "启用",
+      "mustChange": true
+    },
+    {
+      "id": "U-005",
+      "account": "wk001",
+      "name": "赵大勇",
+      "role": "检修工人",
+      "team": "检修一班",
+      "line": "1号线",
+      "phone": "138****0065",
+      "status": "启用",
+      "mustChange": true
+    },
+    {
+      "id": "U-006",
+      "account": "wk002",
+      "name": "刘洋",
+      "role": "检修工人",
+      "team": "检修一班",
+      "line": "1号线",
+      "phone": "138****0076",
+      "status": "启用",
+      "mustChange": true
+    },
+    {
+      "id": "U-007",
+      "account": "wk003",
+      "name": "孙倩",
+      "role": "检修工人",
+      "team": "检修二班",
+      "line": "2号线",
+      "phone": "138****0087",
+      "status": "启用",
+      "mustChange": true
+    },
+    {
+      "id": "U-008",
+      "account": "wk009",
+      "name": "吴晓东",
+      "role": "检修工人",
+      "team": "检修一班",
+      "line": "1号线",
+      "phone": "138****0098",
+      "status": "停用",
+      "mustChange": true
+    }
+  ],
+  "vehicles": [
+    {
+      "id": "V01",
+      "code": "CG-0101",
+      "type": "A型车",
+      "line": "1号线",
+      "depot": "西直门车辆段",
+      "mileage": 482350,
+      "status": "运营",
+      "commissionedAt": "2021-06-18",
+      "coachCount": 6,
+      "remark": "主运用车，日均走行 420km",
+      "lastServiceAt": "2026-12-06",
+      "nextServiceDue": null,
+      "createdAt": "2026-05-28 09:00",
+      "updatedAt": "2026-12-06 17:00"
+    },
+    {
+      "id": "V02",
+      "code": "CG-0102",
+      "type": "A型车",
+      "line": "1号线",
+      "depot": "西直门车辆段",
+      "mileage": 461200,
+      "status": "运营",
+      "commissionedAt": "2021-06-18",
+      "coachCount": 6,
+      "remark": "",
+      "lastServiceAt": "2026-12-02",
+      "nextServiceDue": null,
+      "createdAt": "2026-05-27 09:00",
+      "updatedAt": "2026-12-02 17:00"
+    },
+    {
+      "id": "V03",
+      "code": "CG-0203",
+      "type": "B型车",
+      "line": "2号线",
+      "depot": "太平庄车辆段",
+      "mileage": 388900,
+      "status": "检修中",
+      "commissionedAt": "2020-11-02",
+      "coachCount": 6,
+      "remark": "制动系统专项检修中",
+      "lastServiceAt": "2026-11-28",
+      "nextServiceDue": null,
+      "createdAt": "2026-05-26 09:00",
+      "updatedAt": "2026-11-28 17:00"
+    },
+    {
+      "id": "V04",
+      "code": "CG-0204",
+      "type": "B型车",
+      "line": "2号线",
+      "depot": "太平庄车辆段",
+      "mileage": 402150,
+      "status": "运营",
+      "commissionedAt": "2020-11-02",
+      "coachCount": 6,
+      "remark": "",
+      "lastServiceAt": "2026-11-24",
+      "nextServiceDue": null,
+      "createdAt": "2026-05-25 09:00",
+      "updatedAt": "2026-11-24 17:00"
+    },
+    {
+      "id": "V05",
+      "code": "CG-0305",
+      "type": "B型车",
+      "line": "3号线",
+      "depot": "车辆段东",
+      "mileage": 275400,
+      "status": "运营",
+      "commissionedAt": "2022-03-25",
+      "coachCount": 4,
+      "remark": "",
+      "lastServiceAt": "2026-11-20",
+      "nextServiceDue": null,
+      "createdAt": "2026-05-24 09:00",
+      "updatedAt": "2026-11-20 17:00"
+    },
+    {
+      "id": "V06",
+      "code": "CG-0306",
+      "type": "B型车",
+      "line": "3号线",
+      "depot": "车辆段东",
+      "mileage": 268700,
+      "status": "运营",
+      "commissionedAt": "2022-03-25",
+      "coachCount": 4,
+      "remark": "",
+      "lastServiceAt": "2026-11-16",
+      "nextServiceDue": null,
+      "createdAt": "2026-05-23 09:00",
+      "updatedAt": "2026-11-16 17:00"
+    },
+    {
+      "id": "V07",
+      "code": "CG-0607",
+      "type": "L型车",
+      "line": "6号线",
+      "depot": "五路居车辆段",
+      "mileage": 521900,
+      "status": "运营",
+      "commissionedAt": "2019-09-10",
+      "coachCount": 4,
+      "remark": "高里程车，重点关注车门与走行部",
+      "lastServiceAt": "2026-11-12",
+      "nextServiceDue": null,
+      "createdAt": "2026-05-22 09:00",
+      "updatedAt": "2026-11-12 17:00"
+    },
+    {
+      "id": "V08",
+      "code": "CG-0608",
+      "type": "L型车",
+      "line": "6号线",
+      "depot": "五路居车辆段",
+      "mileage": 198300,
+      "status": "停用",
+      "commissionedAt": "2019-09-10",
+      "coachCount": 4,
+      "remark": "待牵引变流器备件，暂扣车",
+      "lastServiceAt": "2026-11-08",
+      "nextServiceDue": null,
+      "createdAt": "2026-05-21 09:00",
+      "updatedAt": "2026-11-08 17:00"
+    }
+  ],
+  "faults": [
+    {
+      "id": "F01",
+      "code": "F-2401",
+      "vehicleId": "V03",
+      "system": "制动",
+      "symptom": "制动缸压力波动，常用制动后缓解迟缓",
+      "description": "司机反馈 3 车制动缓解慢约 4s，BCU 记录压力波动 ±40kPa。",
+      "occurredAt": "2026-12-11 07:15",
+      "severity": "高",
+      "status": "处理中",
+      "source": "司机报修",
+      "diagnosisId": "D1",
+      "handling": "",
+      "createdAt": "2026-12-11 08:00",
+      "updatedAt": "2026-12-12 16:30"
+    },
+    {
+      "id": "F02",
+      "code": "F-2402",
+      "vehicleId": "V07",
+      "system": "车门",
+      "symptom": "5 号车门关门不到位，反复开关 3 次才建立联锁",
+      "description": "晚高峰 5 号门反复开关，门控器报障碍物 2 次。",
+      "occurredAt": "2026-12-09 08:15",
+      "severity": "高",
+      "status": "待处理",
+      "source": "司机报修",
+      "diagnosisId": "D2",
+      "handling": "",
+      "createdAt": "2026-12-09 08:00",
+      "updatedAt": "2026-12-10 16:30"
+    },
+    {
+      "id": "F03",
+      "code": "F-2403",
+      "vehicleId": "V01",
+      "system": "空调",
+      "symptom": "2 车客室制冷不足，出风温度 22℃",
+      "description": "客室温度 28℃，设定 24℃，出风温度偏高。",
+      "occurredAt": "2026-12-08 09:15",
+      "severity": "中",
+      "status": "待处理",
+      "source": "巡检",
+      "diagnosisId": null,
+      "handling": "",
+      "createdAt": "2026-12-08 08:00",
+      "updatedAt": "2026-12-09 16:30"
+    },
+    {
+      "id": "F04",
+      "code": "F-2404",
+      "vehicleId": "V06",
+      "system": "转向架",
+      "symptom": "2 位轴箱温度 78℃，高于同侧 15K",
+      "description": "轴温监测报警，红外复测 78℃。",
+      "occurredAt": "2026-12-05 10:15",
+      "severity": "高",
+      "status": "已闭环",
+      "source": "车载监测",
+      "diagnosisId": null,
+      "handling": "按知识库流程处理并复测合格",
+      "createdAt": "2026-12-05 08:00",
+      "updatedAt": "2026-12-06 16:30"
+    },
+    {
+      "id": "F05",
+      "code": "F-2405",
+      "vehicleId": "V08",
+      "system": "牵引",
+      "symptom": "牵引变流器 IGBT 过温，功率受限",
+      "description": "HMI 报 IGBT 过温，模块温度 88℃。",
+      "occurredAt": "2026-12-03 11:15",
+      "severity": "高",
+      "status": "处理中",
+      "source": "车载监测",
+      "diagnosisId": null,
+      "handling": "",
+      "createdAt": "2026-12-03 08:00",
+      "updatedAt": "2026-12-04 16:30"
+    },
+    {
+      "id": "F06",
+      "code": "F-2406",
+      "vehicleId": "V04",
+      "system": "列车网络控制",
+      "symptom": "HMI 偶发 2 车空调离线，MVB 错误计数上升",
+      "description": "运行中短时离线，复位后恢复。",
+      "occurredAt": "2026-11-30 12:15",
+      "severity": "中",
+      "status": "已闭环",
+      "source": "车载监测",
+      "diagnosisId": null,
+      "handling": "按知识库流程处理并复测合格",
+      "createdAt": "2026-11-30 08:00",
+      "updatedAt": "2026-12-01 16:30"
+    },
+    {
+      "id": "F07",
+      "code": "F-2407",
+      "vehicleId": "V05",
+      "system": "辅助供电",
+      "symptom": "辅助逆变器输出电压不平衡，照明闪烁",
+      "description": "三相电压偏差 7%，客室照明闪烁。",
+      "occurredAt": "2026-11-26 13:15",
+      "severity": "中",
+      "status": "已闭环",
+      "source": "巡检",
+      "diagnosisId": null,
+      "handling": "按知识库流程处理并复测合格",
+      "createdAt": "2026-11-26 08:00",
+      "updatedAt": "2026-11-27 16:30"
+    },
+    {
+      "id": "F08",
+      "code": "F-2408",
+      "vehicleId": "V02",
+      "system": "制动",
+      "symptom": "闸片磨耗到限，制动距离偏长",
+      "description": "月检发现 2 轴闸片剩余 4.2mm。",
+      "occurredAt": "2026-11-22 14:15",
+      "severity": "中",
+      "status": "已闭环",
+      "source": "计划检修",
+      "diagnosisId": null,
+      "handling": "按知识库流程处理并复测合格",
+      "createdAt": "2026-11-22 08:00",
+      "updatedAt": "2026-11-23 16:30"
+    },
+    {
+      "id": "F09",
+      "code": "F-2409",
+      "vehicleId": "V07",
+      "system": "转向架",
+      "symptom": "轮对踏面擦伤，运行有周期性振动",
+      "description": "踏面擦伤长 25mm、深 0.6mm。",
+      "occurredAt": "2026-11-13 15:15",
+      "severity": "中",
+      "status": "已闭环",
+      "source": "巡检",
+      "diagnosisId": null,
+      "handling": "按知识库流程处理并复测合格",
+      "createdAt": "2026-11-13 08:00",
+      "updatedAt": "2026-11-14 16:30"
+    },
+    {
+      "id": "F10",
+      "code": "F-2410",
+      "vehicleId": "V01",
+      "system": "车门",
+      "symptom": "3 号门开关异响",
+      "description": "开关门有金属摩擦声。",
+      "occurredAt": "2026-11-07 16:15",
+      "severity": "低",
+      "status": "已闭环",
+      "source": "司机报修",
+      "diagnosisId": null,
+      "handling": "按知识库流程处理并复测合格",
+      "createdAt": "2026-11-07 08:00",
+      "updatedAt": "2026-11-08 16:30"
+    },
+    {
+      "id": "F11",
+      "code": "F-2411",
+      "vehicleId": "V06",
+      "system": "空调",
+      "symptom": "空调机组振动偏大",
+      "description": "机组运行噪声 72dB，振动 3.8mm/s。",
+      "occurredAt": "2026-10-23 07:15",
+      "severity": "低",
+      "status": "已闭环",
+      "source": "巡检",
+      "diagnosisId": null,
+      "handling": "按知识库流程处理并复测合格",
+      "createdAt": "2026-10-23 08:00",
+      "updatedAt": "2026-10-24 16:30"
+    },
+    {
+      "id": "F12",
+      "code": "F-2412",
+      "vehicleId": "V03",
+      "system": "列车网络控制",
+      "symptom": "CCU 异常重启 1 次",
+      "description": "事件记录显示看门狗触发。",
+      "occurredAt": "2026-10-09 08:15",
+      "severity": "中",
+      "status": "已闭环",
+      "source": "车载监测",
+      "diagnosisId": null,
+      "handling": "按知识库流程处理并复测合格",
+      "createdAt": "2026-10-09 08:00",
+      "updatedAt": "2026-10-10 16:30"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "T01",
+      "code": "T-2401",
+      "vehicleId": "V03",
+      "title": "制动缸压力波动专项排查",
+      "type": "专项检修",
+      "priority": "高",
+      "status": "进行中",
+      "assignee": "张伟",
+      "plannedStart": "2026-12-11",
+      "plannedEnd": "2026-12-15",
+      "completedAt": null,
+      "checklist": [
+        {
+          "id": "C1",
+          "item": "专项方案确认与技术交底",
+          "standard": "方案已审批，作业人员已交底",
+          "result": "合格",
+          "note": ""
+        },
+        {
+          "id": "C2",
+          "item": "部件拆检与状态评估",
+          "standard": "按专项方案完成拆检并记录",
+          "result": "未检",
+          "note": ""
+        },
+        {
+          "id": "C3",
+          "item": "关键尺寸/参数测量",
+          "standard": "测量数据在标准范围内",
+          "result": "未检",
+          "note": ""
+        },
+        {
+          "id": "C4",
+          "item": "部件更换与复装",
+          "standard": "更换件型号正确，力矩达标",
+          "result": "合格",
+          "note": ""
+        },
+        {
+          "id": "C5",
+          "item": "功能验证与试验",
+          "standard": "专项功能试验全部通过",
+          "result": "未检",
+          "note": ""
+        }
+      ],
+      "conclusion": "",
+      "report": "",
+      "relatedFaultCode": "F-2401",
+      "createdAt": "2026-12-13 10:00",
+      "updatedAt": "2026-12-11 16:00"
+    },
+    {
+      "id": "T02",
+      "code": "T-2402",
+      "vehicleId": "V01",
+      "title": "一级修（日检）",
+      "type": "日检",
+      "priority": "中",
+      "status": "待处理",
+      "assignee": "李娜",
+      "plannedStart": "2026-12-14",
+      "plannedEnd": "2026-12-16",
+      "completedAt": null,
+      "checklist": [
+        {
+          "id": "C1",
+          "item": "走行部外观检查",
+          "standard": "轮对、轴箱、悬挂无异常，无漏油漏气",
+          "result": "未检",
+          "note": ""
+        },
+        {
+          "id": "C2",
+          "item": "制动系统功能试验",
+          "standard": "制动施加/缓解正常，压力符合标准",
+          "result": "未检",
+          "note": ""
+        },
+        {
+          "id": "C3",
+          "item": "车门开关试验",
+          "standard": "各门开关顺畅，联锁正常",
+          "result": "未检",
+          "note": ""
+        },
+        {
+          "id": "C4",
+          "item": "客室照明与空调",
+          "standard": "照明正常，空调制冷/制热可用",
+          "result": "未检",
+          "note": ""
+        },
+        {
+          "id": "C5",
+          "item": "车载信号与通信设备",
+          "standard": "信号显示正常，通信无中断",
+          "result": "未检",
+          "note": ""
+        }
+      ],
+      "conclusion": "",
+      "report": "",
+      "relatedFaultCode": null,
+      "createdAt": "2026-12-14 10:00",
+      "updatedAt": "2026-12-14 16:00"
+    },
+    {
+      "id": "T03",
+      "code": "T-2403",
+      "vehicleId": "V07",
+      "title": "5 号车门开关不到位整改",
+      "type": "临修",
+      "priority": "高",
+      "status": "待处理",
+      "assignee": "王强",
+      "plannedStart": "2026-12-14",
+      "plannedEnd": "2026-12-15",
+      "completedAt": null,
+      "checklist": [
+        {
+          "id": "C1",
+          "item": "故障复现与现象确认",
+          "standard": "故障现象与报修一致",
+          "result": "未检",
+          "note": ""
+        },
+        {
+          "id": "C2",
+          "item": "故障定位与原因分析",
+          "standard": "定位到具体部件或回路",
+          "result": "未检",
+          "note": ""
+        },
+        {
+          "id": "C3",
+          "item": "部件更换/参数调整",
+          "standard": "按处理方案完成",
+          "result": "未检",
+          "note": ""
+        },
+        {
+          "id": "C4",
+          "item": "修复后功能验证",
+          "standard": "功能恢复正常，无告警",
+          "result": "未检",
+          "note": ""
+        },
+        {
+          "id": "C5",
+          "item": "故障记录与知识库归档",
+          "standard": "记录完整，可复用",
+          "result": "未检",
+          "note": ""
+        }
+      ],
+      "conclusion": "",
+      "report": "",
+      "relatedFaultCode": "F-2402",
+      "createdAt": "2026-12-14 10:00",
+      "updatedAt": "2026-12-14 16:00"
+    },
+    {
+      "id": "T04",
+      "code": "T-2404",
+      "vehicleId": "V01",
+      "title": "2 车空调制冷不足处理",
+      "type": "临修",
+      "priority": "中",
+      "status": "待处理",
+      "assignee": "赵敏",
+      "plannedStart": "2026-12-14",
+      "plannedEnd": "2026-12-15",
+      "completedAt": null,
+      "checklist": [
+        {
+          "id": "C1",
+          "item": "故障复现与现象确认",
+          "standard": "故障现象与报修一致",
+          "result": "未检",
+          "note": ""
+        },
+        {
+          "id": "C2",
+          "item": "故障定位与原因分析",
+          "standard": "定位到具体部件或回路",
+          "result": "未检",
+          "note": ""
+        },
+        {
+          "id": "C3",
+          "item": "部件更换/参数调整",
+          "standard": "按处理方案完成",
+          "result": "未检",
+          "note": ""
+        },
+        {
+          "id": "C4",
+          "item": "修复后功能验证",
+          "standard": "功能恢复正常，无告警",
+          "result": "未检",
+          "note": ""
+        },
+        {
+          "id": "C5",
+          "item": "故障记录与知识库归档",
+          "standard": "记录完整，可复用",
+          "result": "未检",
+          "note": ""
+        }
+      ],
+      "conclusion": "",
+      "report": "",
+      "relatedFaultCode": "F-2403",
+      "createdAt": "2026-12-14 10:00",
+      "updatedAt": "2026-12-14 16:00"
+    },
+    {
+      "id": "T05",
+      "code": "T-2405",
+      "vehicleId": "V04",
+      "title": "二级修（月检）",
+      "type": "月检",
+      "priority": "中",
+      "status": "进行中",
+      "assignee": "陈晨",
+      "plannedStart": "2026-12-12",
+      "plannedEnd": "2026-12-16",
+      "completedAt": null,
+      "checklist": [
+        {
+          "id": "C1",
+          "item": "转向架紧固件力矩复紧",
+          "standard": "按力矩表执行，标记防松线",
+          "result": "合格",
+          "note": ""
+        },
+        {
+          "id": "C2",
+          "item": "轮对踏面与轮缘测量",
+          "standard": "踏面无擦伤，轮缘厚度在限值内",
+          "result": "未检",
+          "note": ""
+        },
+        {
+          "id": "C3",
+          "item": "闸片/闸瓦厚度测量",
+          "standard": "剩余厚度不低于限值",
+          "result": "未检",
+          "note": ""
+        },
+        {
+          "id": "C4",
+          "item": "牵引电机绝缘测试",
+          "standard": "绝缘电阻不低于 5MΩ",
+          "result": "合格",
+          "note": ""
+        },
+        {
+          "id": "C5",
+          "item": "蓄电池电压与内阻",
+          "standard": "单体电压偏差不超过 0.5V",
+          "result": "未检",
+          "note": ""
+        },
+        {
+          "id": "C6",
+          "item": "车门导轨润滑与间隙",
+          "standard": "间隙符合工艺卡要求",
+          "result": "未检",
+          "note": ""
+        }
+      ],
+      "conclusion": "",
+      "report": "",
+      "relatedFaultCode": null,
+      "createdAt": "2026-12-14 10:00",
+      "updatedAt": "2026-12-12 16:00"
+    },
+    {
+      "id": "T06",
+      "code": "T-2406",
+      "vehicleId": "V06",
+      "title": "2 位轴箱温度异常处理",
+      "type": "临修",
+      "priority": "高",
+      "status": "已完成",
+      "assignee": "刘洋",
+      "plannedStart": "2026-12-05",
+      "plannedEnd": "2026-12-07",
+      "completedAt": "2026-12-07 16:20",
+      "checklist": [
+        {
+          "id": "C1",
+          "item": "故障复现与现象确认",
+          "standard": "故障现象与报修一致",
+          "result": "合格",
+          "note": ""
+        },
+        {
+          "id": "C2",
+          "item": "故障定位与原因分析",
+          "standard": "定位到具体部件或回路",
+          "result": "合格",
+          "note": ""
+        },
+        {
+          "id": "C3",
+          "item": "部件更换/参数调整",
+          "standard": "按处理方案完成",
+          "result": "合格",
+          "note": ""
+        },
+        {
+          "id": "C4",
+          "item": "修复后功能验证",
+          "standard": "功能恢复正常，无告警",
+          "result": "不适用",
+          "note": ""
+        },
+        {
+          "id": "C5",
+          "item": "故障记录与知识库归档",
+          "standard": "记录完整，可复用",
+          "result": "合格",
+          "note": ""
+        }
+      ],
+      "conclusion": "按检修方案完成，检查项合格，功能试验通过。",
+      "report": "检修过程中未发现遗留问题，关键力矩与尺寸已记录，车辆具备投入运用条件。",
+      "relatedFaultCode": "F-2404",
+      "createdAt": "2026-12-07 10:00",
+      "updatedAt": "2026-12-07 16:00"
+    },
+    {
+      "id": "T07",
+      "code": "T-2407",
+      "vehicleId": "V05",
+      "title": "辅助逆变器输出电压不平衡处理",
+      "type": "临修",
+      "priority": "中",
+      "status": "已完成",
+      "assignee": "孙鹏",
+      "plannedStart": "2026-11-26",
+      "plannedEnd": "2026-11-29",
+      "completedAt": "2026-11-29 16:20",
+      "checklist": [
+        {
+          "id": "C1",
+          "item": "故障复现与现象确认",
+          "standard": "故障现象与报修一致",
+          "result": "合格",
+          "note": ""
+        },
+        {
+          "id": "C2",
+          "item": "故障定位与原因分析",
+          "standard": "定位到具体部件或回路",
+          "result": "合格",
+          "note": ""
+        },
+        {
+          "id": "C3",
+          "item": "部件更换/参数调整",
+          "standard": "按处理方案完成",
+          "result": "合格",
+          "note": ""
+        },
+        {
+          "id": "C4",
+          "item": "修复后功能验证",
+          "standard": "功能恢复正常，无告警",
+          "result": "不适用",
+          "note": ""
+        },
+        {
+          "id": "C5",
+          "item": "故障记录与知识库归档",
+          "standard": "记录完整，可复用",
+          "result": "合格",
+          "note": ""
+        }
+      ],
+      "conclusion": "按检修方案完成，检查项合格，功能试验通过。",
+      "report": "检修过程中未发现遗留问题，关键力矩与尺寸已记录，车辆具备投入运用条件。",
+      "relatedFaultCode": "F-2407",
+      "createdAt": "2026-11-28 10:00",
+      "updatedAt": "2026-11-29 16:00"
+    },
+    {
+      "id": "T08",
+      "code": "T-2408",
+      "vehicleId": "V02",
+      "title": "闸片更换（2 轴）",
+      "type": "临修",
+      "priority": "中",
+      "status": "已完成",
+      "assignee": "张伟",
+      "plannedStart": "2026-11-22",
+      "plannedEnd": "2026-11-25",
+      "completedAt": "2026-11-25 16:20",
+      "checklist": [
+        {
+          "id": "C1",
+          "item": "故障复现与现象确认",
+          "standard": "故障现象与报修一致",
+          "result": "合格",
+          "note": ""
+        },
+        {
+          "id": "C2",
+          "item": "故障定位与原因分析",
+          "standard": "定位到具体部件或回路",
+          "result": "合格",
+          "note": ""
+        },
+        {
+          "id": "C3",
+          "item": "部件更换/参数调整",
+          "standard": "按处理方案完成",
+          "result": "合格",
+          "note": ""
+        },
+        {
+          "id": "C4",
+          "item": "修复后功能验证",
+          "standard": "功能恢复正常，无告警",
+          "result": "不适用",
+          "note": ""
+        },
+        {
+          "id": "C5",
+          "item": "故障记录与知识库归档",
+          "standard": "记录完整，可复用",
+          "result": "合格",
+          "note": ""
+        }
+      ],
+      "conclusion": "按检修方案完成，检查项合格，功能试验通过。",
+      "report": "检修过程中未发现遗留问题，关键力矩与尺寸已记录，车辆具备投入运用条件。",
+      "relatedFaultCode": "F-2408",
+      "createdAt": "2026-11-24 10:00",
+      "updatedAt": "2026-11-25 16:00"
+    },
+    {
+      "id": "T09",
+      "code": "T-2409",
+      "vehicleId": "V07",
+      "title": "轮对镟修配合",
+      "type": "专项检修",
+      "priority": "中",
+      "status": "已完成",
+      "assignee": "王强",
+      "plannedStart": "2026-11-13",
+      "plannedEnd": "2026-11-17",
+      "completedAt": "2026-11-18 16:20",
+      "checklist": [
+        {
+          "id": "C1",
+          "item": "专项方案确认与技术交底",
+          "standard": "方案已审批，作业人员已交底",
+          "result": "合格",
+          "note": ""
+        },
+        {
+          "id": "C2",
+          "item": "部件拆检与状态评估",
+          "standard": "按专项方案完成拆检并记录",
+          "result": "合格",
+          "note": ""
+        },
+        {
+          "id": "C3",
+          "item": "关键尺寸/参数测量",
+          "standard": "测量数据在标准范围内",
+          "result": "合格",
+          "note": ""
+        },
+        {
+          "id": "C4",
+          "item": "部件更换与复装",
+          "standard": "更换件型号正确，力矩达标",
+          "result": "不适用",
+          "note": ""
+        },
+        {
+          "id": "C5",
+          "item": "功能验证与试验",
+          "standard": "专项功能试验全部通过",
+          "result": "合格",
+          "note": ""
+        }
+      ],
+      "conclusion": "按检修方案完成，检查项合格，功能试验通过。",
+      "report": "检修过程中未发现遗留问题，关键力矩与尺寸已记录，车辆具备投入运用条件。",
+      "relatedFaultCode": "F-2409",
+      "createdAt": "2026-11-15 10:00",
+      "updatedAt": "2026-11-18 16:00"
+    },
+    {
+      "id": "T10",
+      "code": "T-2410",
+      "vehicleId": "V06",
+      "title": "空调机组振动整治",
+      "type": "专项检修",
+      "priority": "低",
+      "status": "已完成",
+      "assignee": "赵敏",
+      "plannedStart": "2026-10-23",
+      "plannedEnd": "2026-10-27",
+      "completedAt": "2026-10-28 16:20",
+      "checklist": [
+        {
+          "id": "C1",
+          "item": "专项方案确认与技术交底",
+          "standard": "方案已审批，作业人员已交底",
+          "result": "合格",
+          "note": ""
+        },
+        {
+          "id": "C2",
+          "item": "部件拆检与状态评估",
+          "standard": "按专项方案完成拆检并记录",
+          "result": "合格",
+          "note": ""
+        },
+        {
+          "id": "C3",
+          "item": "关键尺寸/参数测量",
+          "standard": "测量数据在标准范围内",
+          "result": "合格",
+          "note": ""
+        },
+        {
+          "id": "C4",
+          "item": "部件更换与复装",
+          "standard": "更换件型号正确，力矩达标",
+          "result": "不适用",
+          "note": ""
+        },
+        {
+          "id": "C5",
+          "item": "功能验证与试验",
+          "standard": "专项功能试验全部通过",
+          "result": "合格",
+          "note": ""
+        }
+      ],
+      "conclusion": "按检修方案完成，检查项合格，功能试验通过。",
+      "report": "检修过程中未发现遗留问题，关键力矩与尺寸已记录，车辆具备投入运用条件。",
+      "relatedFaultCode": "F-2411",
+      "createdAt": "2026-10-25 10:00",
+      "updatedAt": "2026-10-28 16:00"
+    },
+    {
+      "id": "T11",
+      "code": "T-2411",
+      "vehicleId": "V03",
+      "title": "CCU 异常重启原因排查",
+      "type": "临修",
+      "priority": "中",
+      "status": "已完成",
+      "assignee": "陈晨",
+      "plannedStart": "2026-10-09",
+      "plannedEnd": "2026-10-13",
+      "completedAt": "2026-10-14 16:20",
+      "checklist": [
+        {
+          "id": "C1",
+          "item": "故障复现与现象确认",
+          "standard": "故障现象与报修一致",
+          "result": "合格",
+          "note": ""
+        },
+        {
+          "id": "C2",
+          "item": "故障定位与原因分析",
+          "standard": "定位到具体部件或回路",
+          "result": "合格",
+          "note": ""
+        },
+        {
+          "id": "C3",
+          "item": "部件更换/参数调整",
+          "standard": "按处理方案完成",
+          "result": "合格",
+          "note": ""
+        },
+        {
+          "id": "C4",
+          "item": "修复后功能验证",
+          "standard": "功能恢复正常，无告警",
+          "result": "不适用",
+          "note": ""
+        },
+        {
+          "id": "C5",
+          "item": "故障记录与知识库归档",
+          "standard": "记录完整，可复用",
+          "result": "合格",
+          "note": ""
+        }
+      ],
+      "conclusion": "按检修方案完成，检查项合格，功能试验通过。",
+      "report": "检修过程中未发现遗留问题，关键力矩与尺寸已记录，车辆具备投入运用条件。",
+      "relatedFaultCode": "F-2412",
+      "createdAt": "2026-10-11 10:00",
+      "updatedAt": "2026-10-14 16:00"
+    },
+    {
+      "id": "T12",
+      "code": "T-2412",
+      "vehicleId": "V01",
+      "title": "三级修（月检）",
+      "type": "月检",
+      "priority": "中",
+      "status": "已完成",
+      "assignee": "李娜",
+      "plannedStart": "2026-10-03",
+      "plannedEnd": "2026-10-06",
+      "completedAt": "2026-10-06 16:20",
+      "checklist": [
+        {
+          "id": "C1",
+          "item": "转向架紧固件力矩复紧",
+          "standard": "按力矩表执行，标记防松线",
+          "result": "合格",
+          "note": ""
+        },
+        {
+          "id": "C2",
+          "item": "轮对踏面与轮缘测量",
+          "standard": "踏面无擦伤，轮缘厚度在限值内",
+          "result": "合格",
+          "note": ""
+        },
+        {
+          "id": "C3",
+          "item": "闸片/闸瓦厚度测量",
+          "standard": "剩余厚度不低于限值",
+          "result": "合格",
+          "note": ""
+        },
+        {
+          "id": "C4",
+          "item": "牵引电机绝缘测试",
+          "standard": "绝缘电阻不低于 5MΩ",
+          "result": "不适用",
+          "note": ""
+        },
+        {
+          "id": "C5",
+          "item": "蓄电池电压与内阻",
+          "standard": "单体电压偏差不超过 0.5V",
+          "result": "合格",
+          "note": ""
+        },
+        {
+          "id": "C6",
+          "item": "车门导轨润滑与间隙",
+          "standard": "间隙符合工艺卡要求",
+          "result": "合格",
+          "note": ""
+        }
+      ],
+      "conclusion": "按检修方案完成，检查项合格，功能试验通过。",
+      "report": "检修过程中未发现遗留问题，关键力矩与尺寸已记录，车辆具备投入运用条件。",
+      "relatedFaultCode": null,
+      "createdAt": "2026-10-05 10:00",
+      "updatedAt": "2026-10-06 16:00"
+    },
+    {
+      "id": "T13",
+      "code": "T-2413",
+      "vehicleId": "V05",
+      "title": "车门导轨润滑与间隙调整",
+      "type": "月检",
+      "priority": "低",
+      "status": "已完成",
+      "assignee": "孙鹏",
+      "plannedStart": "2026-09-09",
+      "plannedEnd": "2026-09-12",
+      "completedAt": "2026-09-12 16:20",
+      "checklist": [
+        {
+          "id": "C1",
+          "item": "转向架紧固件力矩复紧",
+          "standard": "按力矩表执行，标记防松线",
+          "result": "合格",
+          "note": ""
+        },
+        {
+          "id": "C2",
+          "item": "轮对踏面与轮缘测量",
+          "standard": "踏面无擦伤，轮缘厚度在限值内",
+          "result": "合格",
+          "note": ""
+        },
+        {
+          "id": "C3",
+          "item": "闸片/闸瓦厚度测量",
+          "standard": "剩余厚度不低于限值",
+          "result": "合格",
+          "note": ""
+        },
+        {
+          "id": "C4",
+          "item": "牵引电机绝缘测试",
+          "standard": "绝缘电阻不低于 5MΩ",
+          "result": "不适用",
+          "note": ""
+        },
+        {
+          "id": "C5",
+          "item": "蓄电池电压与内阻",
+          "standard": "单体电压偏差不超过 0.5V",
+          "result": "合格",
+          "note": ""
+        },
+        {
+          "id": "C6",
+          "item": "车门导轨润滑与间隙",
+          "standard": "间隙符合工艺卡要求",
+          "result": "合格",
+          "note": ""
+        }
+      ],
+      "conclusion": "按检修方案完成，检查项合格，功能试验通过。",
+      "report": "检修过程中未发现遗留问题，关键力矩与尺寸已记录，车辆具备投入运用条件。",
+      "relatedFaultCode": null,
+      "createdAt": "2026-09-11 10:00",
+      "updatedAt": "2026-09-12 16:00"
+    },
+    {
+      "id": "T14",
+      "code": "T-2414",
+      "vehicleId": "V02",
+      "title": "一级修（日检）",
+      "type": "日检",
+      "priority": "中",
+      "status": "已完成",
+      "assignee": "刘洋",
+      "plannedStart": "2026-08-18",
+      "plannedEnd": "2026-08-19",
+      "completedAt": "2026-08-19 16:20",
+      "checklist": [
+        {
+          "id": "C1",
+          "item": "走行部外观检查",
+          "standard": "轮对、轴箱、悬挂无异常，无漏油漏气",
+          "result": "合格",
+          "note": ""
+        },
+        {
+          "id": "C2",
+          "item": "制动系统功能试验",
+          "standard": "制动施加/缓解正常，压力符合标准",
+          "result": "合格",
+          "note": ""
+        },
+        {
+          "id": "C3",
+          "item": "车门开关试验",
+          "standard": "各门开关顺畅，联锁正常",
+          "result": "合格",
+          "note": ""
+        },
+        {
+          "id": "C4",
+          "item": "客室照明与空调",
+          "standard": "照明正常，空调制冷/制热可用",
+          "result": "不适用",
+          "note": ""
+        },
+        {
+          "id": "C5",
+          "item": "车载信号与通信设备",
+          "standard": "信号显示正常，通信无中断",
+          "result": "合格",
+          "note": ""
+        }
+      ],
+      "conclusion": "按检修方案完成，检查项合格，功能试验通过。",
+      "report": "检修过程中未发现遗留问题，关键力矩与尺寸已记录，车辆具备投入运用条件。",
+      "relatedFaultCode": null,
+      "createdAt": "2026-08-20 10:00",
+      "updatedAt": "2026-08-19 16:00"
+    },
+    {
+      "id": "T15",
+      "code": "T-2415",
+      "vehicleId": "V04",
+      "title": "牵引电机绝缘测试",
+      "type": "月检",
+      "priority": "中",
+      "status": "已完成",
+      "assignee": "张伟",
+      "plannedStart": "2026-07-25",
+      "plannedEnd": "2026-07-28",
+      "completedAt": "2026-07-28 16:20",
+      "checklist": [
+        {
+          "id": "C1",
+          "item": "转向架紧固件力矩复紧",
+          "standard": "按力矩表执行，标记防松线",
+          "result": "合格",
+          "note": ""
+        },
+        {
+          "id": "C2",
+          "item": "轮对踏面与轮缘测量",
+          "standard": "踏面无擦伤，轮缘厚度在限值内",
+          "result": "合格",
+          "note": ""
+        },
+        {
+          "id": "C3",
+          "item": "闸片/闸瓦厚度测量",
+          "standard": "剩余厚度不低于限值",
+          "result": "合格",
+          "note": ""
+        },
+        {
+          "id": "C4",
+          "item": "牵引电机绝缘测试",
+          "standard": "绝缘电阻不低于 5MΩ",
+          "result": "不适用",
+          "note": ""
+        },
+        {
+          "id": "C5",
+          "item": "蓄电池电压与内阻",
+          "standard": "单体电压偏差不超过 0.5V",
+          "result": "合格",
+          "note": ""
+        },
+        {
+          "id": "C6",
+          "item": "车门导轨润滑与间隙",
+          "standard": "间隙符合工艺卡要求",
+          "result": "合格",
+          "note": ""
+        }
+      ],
+      "conclusion": "按检修方案完成，检查项合格，功能试验通过。",
+      "report": "检修过程中未发现遗留问题，关键力矩与尺寸已记录，车辆具备投入运用条件。",
+      "relatedFaultCode": null,
+      "createdAt": "2026-07-27 10:00",
+      "updatedAt": "2026-07-28 16:00"
+    },
+    {
+      "id": "T16",
+      "code": "T-2416",
+      "vehicleId": "V08",
+      "title": "牵引变流器冷却系统清洗",
+      "type": "专项检修",
+      "priority": "高",
+      "status": "待处理",
+      "assignee": "王强",
+      "plannedStart": "2026-12-08",
+      "plannedEnd": "2026-12-17",
+      "completedAt": null,
+      "checklist": [
+        {
+          "id": "C1",
+          "item": "专项方案确认与技术交底",
+          "standard": "方案已审批，作业人员已交底",
+          "result": "未检",
+          "note": ""
+        },
+        {
+          "id": "C2",
+          "item": "部件拆检与状态评估",
+          "standard": "按专项方案完成拆检并记录",
+          "result": "未检",
+          "note": ""
+        },
+        {
+          "id": "C3",
+          "item": "关键尺寸/参数测量",
+          "standard": "测量数据在标准范围内",
+          "result": "未检",
+          "note": ""
+        },
+        {
+          "id": "C4",
+          "item": "部件更换与复装",
+          "standard": "更换件型号正确，力矩达标",
+          "result": "未检",
+          "note": ""
+        },
+        {
+          "id": "C5",
+          "item": "功能验证与试验",
+          "standard": "专项功能试验全部通过",
+          "result": "未检",
+          "note": ""
+        }
+      ],
+      "conclusion": "",
+      "report": "",
+      "relatedFaultCode": "F-2405",
+      "createdAt": "2026-12-10 10:00",
+      "updatedAt": "2026-12-08 16:00"
+    }
+  ],
+  "kb": [
+    {
+      "id": "KB-BOG-01",
+      "code": "KB-BOG-01",
+      "system": "转向架",
+      "name": "轴箱轴承温度异常",
+      "symptom": "运行中轴温监测报警，轴箱温度持续高于 70℃，或与环境温差超过 40K，同侧对比明显偏高。",
+      "causes": [
+        "轴承润滑脂劣化、缺失或加注过量",
+        "轴箱密封失效，进水进尘污染润滑脂",
+        "轴承滚子剥落、保持架磨损",
+        "轴箱定位座安装偏差导致偏载"
+      ],
+      "checks": [
+        "停车后红外测温复测，同车同侧四点对比",
+        "开盖检查润滑脂颜色、含水量与金属屑",
+        "检查密封圈、防尘罩与呼吸孔",
+        "检查一系悬挂与定位座间隙、紧固状态"
+      ],
+      "handling": "轴温超过 90℃ 立即退出服务并扣车；更换轴承单元后做跑合试验；连续跟踪 3 个运用日的轴温趋势。",
+      "scope": "A/B 型车转向架轴箱装置（含接地装置侧）",
+      "refs": [
+        "TJ/CL 300-2019 动车组转向架检修规程",
+        "车辆段轴温监测作业指导书 WI-ZX-014"
+      ],
+      "tags": [
+        "轴温",
+        "轴承",
+        "润滑脂",
+        "轴箱",
+        "温度",
+        "异响"
+      ],
+      "kb_status": "已发布",
+      "author": "王敏",
+      "submittedAt": "2026-11-14 10:00",
+      "offReason": "",
+      "offBy": "",
+      "offAt": "",
+      "reviewNote": "",
+      "version": 1
+    },
+    {
+      "id": "KB-BOG-02",
+      "code": "KB-BOG-02",
+      "system": "转向架",
+      "name": "轮对踏面擦伤 / 剥离",
+      "symptom": "运行中出现周期性振动与“哒哒”异音，踏面可见擦伤、剥离或凹陷，车辆平稳性指标下降。",
+      "causes": [
+        "制动时轮轨粘着不足导致滑行",
+        "防滑阀响应迟滞或防空转功能异常",
+        "闸片材质与制动缸压力匹配不当",
+        "轨面油污、落叶或潮湿造成低粘着"
+      ],
+      "checks": [
+        "静态测量踏面擦伤深度、长度与周向位置",
+        "检查防滑阀排气动作与响应时间",
+        "调取制动缸压力曲线与滑行记录",
+        "查看轮对镟修记录与径跳、同轴差"
+      ],
+      "handling": "擦伤深度超过 0.5mm 或长度超过 20mm 需安排镟轮；同步排查防滑系统，避免重复擦伤。",
+      "scope": "各型车动力轮对与非动力轮对",
+      "refs": [
+        "TB/T 449 机车车辆车轮轮缘踏面外形",
+        "车辆段轮对镟修作业指导书 WI-ZX-022"
+      ],
+      "tags": [
+        "踏面",
+        "擦伤",
+        "剥离",
+        "轮对",
+        "振动",
+        "镟轮"
+      ],
+      "kb_status": "已发布",
+      "author": "王敏",
+      "submittedAt": "2026-11-15 10:00",
+      "offReason": "",
+      "offBy": "",
+      "offAt": "",
+      "reviewNote": "",
+      "version": 1
+    },
+    {
+      "id": "KB-BOG-03",
+      "code": "KB-BOG-03",
+      "system": "转向架",
+      "name": "空气弹簧漏气 / 车体高度异常",
+      "symptom": "车体一侧偏低或高度不一致，空气弹簧压力异常，过弯时侧滚偏大，严重时触发高度异常报警。",
+      "causes": [
+        "空气弹簧胶囊老化、破损或帘布层剥离",
+        "高度调整阀失调或连杆脱落",
+        "差压阀故障导致左右压力失衡",
+        "管路接头、排风塞泄漏"
+      ],
+      "checks": [
+        "保压试验：充风至定压后观察 5min 压降",
+        "皂液检查胶囊、接头与排风塞",
+        "检查高度调整阀连杆长度与动作",
+        "对比同车四位高度与压力值"
+      ],
+      "handling": "保压压降超过 0.02MPa/5min 判定泄漏；更换胶囊后重新调整车体高度并复做保压试验。",
+      "scope": "A/B 型车二系空气弹簧悬挂",
+      "refs": [
+        "车辆段空气弹簧检修工艺卡 GY-KQ-007"
+      ],
+      "tags": [
+        "空气弹簧",
+        "漏气",
+        "车体高度",
+        "悬挂",
+        "压降"
+      ],
+      "kb_status": "已发布",
+      "author": "王敏",
+      "submittedAt": "2026-11-16 10:00",
+      "offReason": "",
+      "offBy": "",
+      "offAt": "",
+      "reviewNote": "",
+      "version": 1
+    },
+    {
+      "id": "KB-BRK-01",
+      "code": "KB-BRK-01",
+      "system": "制动",
+      "name": "制动缸压力波动 / 不缓解",
+      "symptom": "制动缸压力表指针抖动，常用制动后不缓解或缓解明显迟缓，HMI 报制动控制单元故障。",
+      "causes": [
+        "中继阀或制动控制单元（BCU）故障",
+        "压力传感器零点漂移",
+        "管路存在水分，低温冰堵",
+        "缓解电磁阀卡滞或线圈失效"
+      ],
+      "checks": [
+        "读取 BCU 故障码与制动缸压力曲线",
+        "校验压力传感器输出与标准表对比",
+        "打开排水塞检查管路含水、含油",
+        "手动测试缓解电磁阀动作与排气"
+      ],
+      "handling": "单点不缓解立即隔离该车制动并限速回段；更换中继阀/传感器后按标准做制动性能试验。",
+      "scope": "各型车空气制动系统（含停放制动）",
+      "refs": [
+        "TB/T 2231 铁道车辆制动系统通用技术条件",
+        "车辆段制动试验作业指导书 WI-ZD-003"
+      ],
+      "tags": [
+        "制动缸",
+        "压力",
+        "不缓解",
+        "BCU",
+        "中继阀",
+        "传感器"
+      ],
+      "kb_status": "已发布",
+      "author": "王敏",
+      "submittedAt": "2026-11-17 10:00",
+      "offReason": "",
+      "offBy": "",
+      "offAt": "",
+      "reviewNote": "",
+      "version": 1
+    },
+    {
+      "id": "KB-BRK-02",
+      "code": "KB-BRK-02",
+      "system": "制动",
+      "name": "闸片 / 闸瓦磨耗到限",
+      "symptom": "闸片剩余厚度低于限值，制动距离变长，制动时出现金属摩擦音，制动盘表面出现热斑。",
+      "causes": [
+        "磨耗到限未按周期更换",
+        "闸片材质批次差异导致异常磨耗",
+        "制动缸压力偏高，长期过制动",
+        "闸片与制动盘间隙不均造成偏磨"
+      ],
+      "checks": [
+        "测量闸片剩余厚度与同轴偏磨量",
+        "检查制动盘磨耗量、热斑与裂纹",
+        "校验制动缸压力与调整器行程",
+        "核对闸片更换周期与批次记录"
+      ],
+      "handling": "剩余厚度低于厂家限值（典型 5mm）成对更换；同轴闸片必须同批次，更换后做制动试验。",
+      "scope": "各型车踏面制动与盘形制动",
+      "refs": [
+        "车辆段闸片更换工艺卡 GY-ZD-011"
+      ],
+      "tags": [
+        "闸片",
+        "闸瓦",
+        "磨耗",
+        "制动盘",
+        "偏磨",
+        "金属摩擦音"
+      ],
+      "kb_status": "已发布",
+      "author": "王敏",
+      "submittedAt": "2026-11-18 10:00",
+      "offReason": "",
+      "offBy": "",
+      "offAt": "",
+      "reviewNote": "",
+      "version": 1
+    },
+    {
+      "id": "KB-BRK-03",
+      "code": "KB-BRK-03",
+      "system": "制动",
+      "name": "空气制动系统泄漏",
+      "symptom": "列车管压力下降偏快，空压机启停频繁，停放一段时间后总风压力不足。",
+      "causes": [
+        "制动软管老化开裂",
+        "管接头松动或密封胶失效",
+        "排水阀、塞门密封不良",
+        "制动单元内部（膜板、阀座）泄漏"
+      ],
+      "checks": [
+        "分段保压试验，逐段隔离定位",
+        "皂液涂刷接头、软管与阀体查漏",
+        "统计空压机运行率与启停间隔",
+        "检查干燥器排水与再生状态"
+      ],
+      "handling": "压降超过标准值更换软管与密封件；修复后重做气密性试验并记录压降曲线。",
+      "scope": "各型车列车管、总风管及制动单元",
+      "refs": [
+        "车辆段气密性试验作业指导书 WI-ZD-008"
+      ],
+      "tags": [
+        "泄漏",
+        "压降",
+        "软管",
+        "接头",
+        "空压机",
+        "保压"
+      ],
+      "kb_status": "已发布",
+      "author": "王敏",
+      "submittedAt": "2026-11-19 10:00",
+      "offReason": "",
+      "offBy": "",
+      "offAt": "",
+      "reviewNote": "",
+      "version": 1
+    },
+    {
+      "id": "KB-TR-01",
+      "code": "KB-TR-01",
+      "system": "牵引",
+      "name": "牵引变流器 IGBT 过温",
+      "symptom": "HMI 报 IGBT 过温，牵引功率受限或封锁，模块温度超过 85℃，冷却风机转速异常。",
+      "causes": [
+        "冷却风机转速不足或滤网堵塞",
+        "冷却液不足、循环不畅或散热器脏堵",
+        "温度传感器偏差",
+        "模块导热硅脂老化、接触热阻增大"
+      ],
+      "checks": [
+        "检查冷却风机运行状态与滤网清洁度",
+        "检查冷却液液位、流量与散热器表面",
+        "对比同车多模块温度分布",
+        "测量温度传感器阻值与标准曲线"
+      ],
+      "handling": "清洁滤网、补充冷却液后可恢复；再次过温则更换功率模块并做负载试验，记录温升曲线。",
+      "scope": "A/B 型车牵引变流器（含冷却单元）",
+      "refs": [
+        "牵引变流器维护手册 MT-TR-002",
+        "车辆段牵引系统故障处理指引 WI-QY-006"
+      ],
+      "tags": [
+        "IGBT",
+        "过温",
+        "牵引封锁",
+        "冷却",
+        "风机",
+        "滤网",
+        "温度"
+      ],
+      "kb_status": "已发布",
+      "author": "王敏",
+      "submittedAt": "2026-11-20 10:00",
+      "offReason": "",
+      "offBy": "",
+      "offAt": "",
+      "reviewNote": "",
+      "version": 1
+    },
+    {
+      "id": "KB-TR-02",
+      "code": "KB-TR-02",
+      "system": "牵引",
+      "name": "牵引电机轴承异音 / 振动",
+      "symptom": "牵引电机端部异音，振动值超标（典型 > 4.5mm/s），轴承温升异常。",
+      "causes": [
+        "轴承润滑不足或润滑脂污染",
+        "轴承滚道剥落、保持架损伤",
+        "联轴节不对中或弹性元件老化",
+        "电机气隙不均产生电磁振动"
+      ],
+      "checks": [
+        "听音并采集振动频谱，定位故障频率",
+        "检查润滑脂状态与加注量",
+        "测量联轴节同轴度与径向跳动",
+        "测量定转子气隙均匀度"
+      ],
+      "handling": "振动超过 4.5mm/s 停机检查；更换轴承并复测振动，必要时做动平衡与对中调整。",
+      "scope": "各型车牵引电机及联轴节",
+      "refs": [
+        "牵引电机检修工艺卡 GY-QY-004"
+      ],
+      "tags": [
+        "牵引电机",
+        "轴承",
+        "异音",
+        "振动",
+        "联轴节",
+        "温升"
+      ],
+      "kb_status": "已发布",
+      "author": "王敏",
+      "submittedAt": "2026-11-21 10:00",
+      "offReason": "",
+      "offBy": "",
+      "offAt": "",
+      "reviewNote": "",
+      "version": 1
+    },
+    {
+      "id": "KB-TR-03",
+      "code": "KB-TR-03",
+      "system": "牵引",
+      "name": "牵引丢失 / 功率封锁",
+      "symptom": "某动车牵引力突降，HMI 报牵引封锁，故障码指向逆变模块或驱动板。",
+      "causes": [
+        "IGBT 驱动板故障或光纤通信中断",
+        "直流母线过压/欠压保护动作",
+        "电机温度传感器开路或短路",
+        "控制单元通信中断、软件异常"
+      ],
+      "checks": [
+        "下载并解析故障记录，确认首个故障码",
+        "测量直流母线电压与纹波",
+        "检查驱动板指示灯与光纤连接",
+        "测量电机温度传感器回路阻值"
+      ],
+      "handling": "复位后仍封锁则隔离该动车组，回段更换驱动板；保留故障数据用于批次性分析。",
+      "scope": "各型车牵引传动控制系统",
+      "refs": [
+        "车辆段牵引封锁故障处理指引 WI-QY-009"
+      ],
+      "tags": [
+        "牵引丢失",
+        "功率封锁",
+        "驱动板",
+        "母线",
+        "传感器",
+        "故障码"
+      ],
+      "kb_status": "已发布",
+      "author": "王敏",
+      "submittedAt": "2026-11-22 10:00",
+      "offReason": "",
+      "offBy": "",
+      "offAt": "",
+      "reviewNote": "",
+      "version": 1
+    },
+    {
+      "id": "KB-AUX-01",
+      "code": "KB-AUX-01",
+      "system": "辅助供电",
+      "name": "辅助逆变器输出电压不平衡",
+      "symptom": "辅助负载三相电压偏差超过 5%，客室照明闪烁，空调启动困难或频繁保护。",
+      "causes": [
+        "逆变模块单相桥臂故障",
+        "输出滤波电容容值衰减",
+        "负载分配严重不平衡",
+        "电压采样回路偏差"
+      ],
+      "checks": [
+        "测量三相输出电压、频率与波形畸变",
+        "测量滤波电容容值与 ESR",
+        "核对各相负载分配",
+        "校验电压采样板与基准"
+      ],
+      "handling": "偏差超过 5% 更换逆变模块；恢复后带载运行 30min，记录三相电压与电流。",
+      "scope": "各型车辅助逆变电源（SIV）",
+      "refs": [
+        "辅助供电系统维护手册 MT-AUX-001"
+      ],
+      "tags": [
+        "辅助逆变器",
+        "电压不平衡",
+        "照明闪烁",
+        "滤波电容",
+        "三相"
+      ],
+      "kb_status": "已发布",
+      "author": "王敏",
+      "submittedAt": "2026-11-23 10:00",
+      "offReason": "",
+      "offBy": "",
+      "offAt": "",
+      "reviewNote": "",
+      "version": 1
+    },
+    {
+      "id": "KB-AUX-02",
+      "code": "KB-AUX-02",
+      "system": "辅助供电",
+      "name": "蓄电池电压低 / 充电异常",
+      "symptom": "停放后蓄电池电压低于 90V，升弓或启动困难，HMI 报蓄电池欠压。",
+      "causes": [
+        "充电机故障或输出限流",
+        "蓄电池组单节失效、内阻增大",
+        "存在常带电负载漏电",
+        "温度补偿失效导致欠充"
+      ],
+      "checks": [
+        "测量单节电压与内阻，找出偏差单体",
+        "检查充电机输出电压、电流",
+        "做整车漏电流测试",
+        "检查温度传感器与充电曲线"
+      ],
+      "handling": "单节电压偏差超过 0.5V 更换单体；漏电流超标逐路排查常带电负载；更换后做容量核对放电。",
+      "scope": "各型车蓄电池组与充电机",
+      "refs": [
+        "车辆段蓄电池维护作业指导书 WI-FZ-012"
+      ],
+      "tags": [
+        "蓄电池",
+        "欠压",
+        "充电机",
+        "内阻",
+        "漏电",
+        "升弓"
+      ],
+      "kb_status": "已发布",
+      "author": "王敏",
+      "submittedAt": "2026-11-24 10:00",
+      "offReason": "",
+      "offBy": "",
+      "offAt": "",
+      "reviewNote": "",
+      "version": 1
+    },
+    {
+      "id": "KB-AUX-03",
+      "code": "KB-AUX-03",
+      "system": "辅助供电",
+      "name": "辅助回路接地故障",
+      "symptom": "HMI 报辅助回路接地，绝缘电阻低于 0.5MΩ，严重时无法送电。",
+      "causes": [
+        "电缆绝缘破损、磨穿",
+        "电加热器受潮或绝缘老化",
+        "连接器进水、凝露",
+        "负载设备内部绝缘损坏"
+      ],
+      "checks": [
+        "分段摇测绝缘电阻，缩小故障区间",
+        "检查加热器、连接器与过孔密封",
+        "逐路断开负载定位故障支路",
+        "检查排水孔与箱体密封状态"
+      ],
+      "handling": "绝缘低于 0.5MΩ 禁止送电；烘干或更换受损电缆，修复后复测绝缘并做耐压试验。",
+      "scope": "各型车辅助供电回路与负载",
+      "refs": [
+        "车辆段电气绝缘测试作业指导书 WI-FZ-018"
+      ],
+      "tags": [
+        "接地",
+        "绝缘",
+        "受潮",
+        "电缆",
+        "连接器",
+        "漏电"
+      ],
+      "kb_status": "已发布",
+      "author": "王敏",
+      "submittedAt": "2026-11-25 10:00",
+      "offReason": "",
+      "offBy": "",
+      "offAt": "",
+      "reviewNote": "",
+      "version": 1
+    },
+    {
+      "id": "KB-DOOR-01",
+      "code": "KB-DOOR-01",
+      "system": "车门",
+      "name": "客室车门开关不到位",
+      "symptom": "车门关闭后间隙超标或反复开关，门控器报障碍物，发车联锁无法建立。",
+      "causes": [
+        "门密封条老化变形、压缩量不足",
+        "导轨、滑轮磨损导致运行阻力增大",
+        "障碍物检测灵敏度漂移",
+        "门控器参数漂移或位置传感器偏差"
+      ],
+      "checks": [
+        "测量门扇间隙、V 形尺寸与高低差",
+        "检查导轨润滑与滑轮磨损量",
+        "复核障碍物检测电流曲线",
+        "导出门控器日志，核对开关门时间"
+      ],
+      "handling": "间隙超差调整门扇与止挡；更换密封条/滑轮后做 20 次开关试验并复核联锁。",
+      "scope": "各型车客室电动塞拉门 / 内藏门",
+      "refs": [
+        "车门系统维护手册 MT-DR-003",
+        "车辆段车门调整工艺卡 GY-DR-005"
+      ],
+      "tags": [
+        "车门",
+        "开关不到位",
+        "间隙",
+        "导轨",
+        "滑轮",
+        "障碍物",
+        "联锁"
+      ],
+      "kb_status": "已发布",
+      "author": "王敏",
+      "submittedAt": "2026-11-26 10:00",
+      "offReason": "",
+      "offBy": "",
+      "offAt": "",
+      "reviewNote": "",
+      "version": 1
+    },
+    {
+      "id": "KB-DOOR-02",
+      "code": "KB-DOOR-02",
+      "system": "车门",
+      "name": "车门开关异响",
+      "symptom": "开关门过程中出现金属摩擦声或撞击声，乘客投诉明显。",
+      "causes": [
+        "导轨缺润滑或异物卡滞",
+        "携门架轴承磨损、游隙增大",
+        "门扇下摆臂松动",
+        "止挡缓冲头老化失效"
+      ],
+      "checks": [
+        "清洁导轨并检查异物",
+        "检查携门架轴承游隙与滚轮磨损",
+        "紧固下摆臂螺栓至规定力矩",
+        "检查缓冲头压缩量与老化"
+      ],
+      "handling": "清洁润滑并按规定力矩紧固；仍有异响更换轴承与缓冲头，做开关门试验确认。",
+      "scope": "各型车客室车门机构",
+      "refs": [
+        "车辆段车门异响处理指引 WI-DR-007"
+      ],
+      "tags": [
+        "车门",
+        "异响",
+        "导轨",
+        "轴承",
+        "下摆臂",
+        "缓冲"
+      ],
+      "kb_status": "已发布",
+      "author": "王敏",
+      "submittedAt": "2026-11-27 10:00",
+      "offReason": "",
+      "offBy": "",
+      "offAt": "",
+      "reviewNote": "",
+      "version": 1
+    },
+    {
+      "id": "KB-DOOR-03",
+      "code": "KB-DOOR-03",
+      "system": "车门",
+      "name": "单车门无法开启",
+      "symptom": "停站后单个车门不动作，门控器指示灯异常，其余车门正常。",
+      "causes": [
+        "门控器供电或通信故障",
+        "开门电磁阀卡滞、线圈烧损",
+        "门锁机构未完全解锁",
+        "乘客紧急解锁装置误动作未复位"
+      ],
+      "checks": [
+        "检查门控器供电与通信指示灯",
+        "手动解锁测试机械机构是否顺畅",
+        "测量电磁阀线圈阻值与动作",
+        "复位紧急解锁手柄并确认信号"
+      ],
+      "handling": "按规程隔离该门并悬挂警示牌，回段更换门控器或电磁阀，恢复后做功能试验。",
+      "scope": "各型车客室车门控制系统",
+      "refs": [
+        "车门系统故障处理指引 WI-DR-011"
+      ],
+      "tags": [
+        "车门",
+        "无法开启",
+        "门控器",
+        "电磁阀",
+        "门锁",
+        "紧急解锁"
+      ],
+      "kb_status": "已发布",
+      "author": "王敏",
+      "submittedAt": "2026-11-28 10:00",
+      "offReason": "",
+      "offBy": "",
+      "offAt": "",
+      "reviewNote": "",
+      "version": 1
+    },
+    {
+      "id": "KB-AC-01",
+      "code": "KB-AC-01",
+      "system": "空调",
+      "name": "客室制冷不足",
+      "symptom": "客室温度高于设定值 3℃ 以上，出风温度偏高，乘客投诉闷热。",
+      "causes": [
+        "制冷剂不足或系统泄漏",
+        "冷凝器脏堵、散热不良",
+        "压缩机效率下降、电流异常",
+        "新风阀开度过大或回风滤网堵塞"
+      ],
+      "checks": [
+        "测量系统高低压与出风温度",
+        "清洗冷凝器、检查风扇运行",
+        "测量压缩机运行电流与吸排气温度",
+        "复核新风阀开度与回风滤网压差"
+      ],
+      "handling": "查漏并补充制冷剂；清洗换热器与滤网；制冷量仍不足则更换压缩机并做性能测试。",
+      "scope": "各型车客室空调机组",
+      "refs": [
+        "空调系统维护手册 MT-AC-002"
+      ],
+      "tags": [
+        "空调",
+        "制冷不足",
+        "制冷剂",
+        "冷凝器",
+        "压缩机",
+        "出风温度",
+        "滤网"
+      ],
+      "kb_status": "已发布",
+      "author": "王敏",
+      "submittedAt": "2026-11-29 10:00",
+      "offReason": "",
+      "offBy": "",
+      "offAt": "",
+      "reviewNote": "",
+      "version": 1
+    },
+    {
+      "id": "KB-AC-02",
+      "code": "KB-AC-02",
+      "system": "空调",
+      "name": "空调机组异响 / 振动",
+      "symptom": "机组运行时有明显振动与噪声，风机电流波动，客室噪声超标。",
+      "causes": [
+        "风机轴承磨损",
+        "叶轮积尘导致动不平衡",
+        "减振座老化、开裂",
+        "紧固件松动、面板共振"
+      ],
+      "checks": [
+        "断电后手动盘车检查卡滞",
+        "检查轴承游隙与润滑状态",
+        "清洁叶轮并做动平衡",
+        "检查减振座与紧固件力矩"
+      ],
+      "handling": "更换轴承/减振座，清洁叶轮；复测振动与噪声，必要时整体更换风机单元。",
+      "scope": "各型车空调通风机组",
+      "refs": [
+        "车辆段空调机组检修工艺卡 GY-AC-004"
+      ],
+      "tags": [
+        "空调",
+        "异响",
+        "振动",
+        "风机",
+        "轴承",
+        "叶轮",
+        "减振"
+      ],
+      "kb_status": "已发布",
+      "author": "王敏",
+      "submittedAt": "2026-11-30 10:00",
+      "offReason": "",
+      "offBy": "",
+      "offAt": "",
+      "reviewNote": "",
+      "version": 1
+    },
+    {
+      "id": "KB-AC-03",
+      "code": "KB-AC-03",
+      "system": "空调",
+      "name": "空调控制通信故障",
+      "symptom": "HMI 显示空调机组离线，温度设定无效，机组维持默认工况运行。",
+      "causes": [
+        "MVB/CAN 通信线松动或断线",
+        "控制板地址冲突或拨码错误",
+        "控制电源模块故障",
+        "软件版本不匹配"
+      ],
+      "checks": [
+        "检查通信线缆、插头与终端电阻",
+        "核对各机组地址设置",
+        "测量控制板供电电压",
+        "核对软件版本与配置表"
+      ],
+      "handling": "紧固或更换线缆；纠正地址与版本；恢复通信后逐台做启停与温控试验。",
+      "scope": "各型车空调控制与网络接口",
+      "refs": [
+        "列车网络与空调接口说明 IF-AC-001"
+      ],
+      "tags": [
+        "空调",
+        "通信",
+        "离线",
+        "MVB",
+        "CAN",
+        "地址",
+        "软件版本"
+      ],
+      "kb_status": "已发布",
+      "author": "王敏",
+      "submittedAt": "2026-12-01 10:00",
+      "offReason": "",
+      "offBy": "",
+      "offAt": "",
+      "reviewNote": "",
+      "version": 1
+    },
+    {
+      "id": "KB-NET-01",
+      "code": "KB-NET-01",
+      "system": "列车网络控制",
+      "name": "TCN 网络间歇性丢包",
+      "symptom": "HMI 偶发设备离线，MVB 通信错误计数持续上升，部分功能短时不可用。",
+      "causes": [
+        "总线终端电阻缺失或阻值偏差",
+        "连接器插针氧化、接触不良",
+        "线缆屏蔽层破损、接地不良",
+        "网关模块故障或供电波动"
+      ],
+      "checks": [
+        "测量总线终端电阻（应为 120Ω 左右）",
+        "检查连接器插针与锁紧状态",
+        "检查屏蔽层接地与布线走向",
+        "读取网关与各站点错误计数"
+      ],
+      "handling": "修复终端电阻与接地；错误计数仍上升则更换网关模块，持续监测 24h 通信质量。",
+      "scope": "各型车 MVB/TCN 列车网络",
+      "refs": [
+        "列车网络控制系统维护手册 MT-NET-001"
+      ],
+      "tags": [
+        "网络",
+        "丢包",
+        "MVB",
+        "终端电阻",
+        "网关",
+        "通信",
+        "离线"
+      ],
+      "kb_status": "已发布",
+      "author": "王敏",
+      "submittedAt": "2026-12-02 10:00",
+      "offReason": "",
+      "offBy": "",
+      "offAt": "",
+      "reviewNote": "",
+      "version": 1
+    },
+    {
+      "id": "KB-NET-02",
+      "code": "KB-NET-02",
+      "system": "列车网络控制",
+      "name": "中央控制单元（CCU）异常重启",
+      "symptom": "CCU 周期性重启，事件记录中断或丢失，部分控制功能短时失效。",
+      "causes": [
+        "电源模块纹波过大、输出电压跌落",
+        "看门狗触发（软件异常或任务阻塞）",
+        "存储介质故障导致启动失败",
+        "背板连接器接触不良"
+      ],
+      "checks": [
+        "测量供电电压与纹波",
+        "读取重启原因码与启动日志",
+        "检查存储介质健康度与剩余空间",
+        "重新紧固背板与插接件"
+      ],
+      "handling": "更换电源模块或 CCU；保留日志与黑匣子数据，提交软件问题分析。",
+      "scope": "各型车中央控制单元与事件记录仪",
+      "refs": [
+        "列车控制单元维护手册 MT-NET-004"
+      ],
+      "tags": [
+        "CCU",
+        "重启",
+        "看门狗",
+        "电源",
+        "纹波",
+        "存储",
+        "背板"
+      ],
+      "kb_status": "已发布",
+      "author": "王敏",
+      "submittedAt": "2026-12-03 10:00",
+      "offReason": "",
+      "offBy": "",
+      "offAt": "",
+      "reviewNote": "",
+      "version": 1
+    },
+    {
+      "id": "KB-NET-03",
+      "code": "KB-NET-03",
+      "system": "列车网络控制",
+      "name": "事件记录仪数据缺失",
+      "symptom": "事件记录仪部分通道无数据，时间戳跳变，下载文件不完整。",
+      "causes": [
+        "存储卡写满或存在坏块",
+        "时间同步源（NTP/北斗）失步",
+        "采集板通道故障",
+        "配置变更后未正确生效"
+      ],
+      "checks": [
+        "检查存储余量与坏块扫描结果",
+        "核对时间同步源与各设备时钟偏差",
+        "做通道环回测试",
+        "复核配置文件与版本"
+      ],
+      "handling": "更换存储卡；恢复时间同步；重新下发配置并验证 72h 数据完整性。",
+      "scope": "各型车事件记录仪与数据下载设备",
+      "refs": [
+        "事件记录仪维护说明 MT-NET-009"
+      ],
+      "tags": [
+        "事件记录仪",
+        "数据缺失",
+        "存储卡",
+        "时间同步",
+        "通道",
+        "配置"
+      ],
+      "kb_status": "已发布",
+      "author": "王敏",
+      "submittedAt": "2026-12-04 10:00",
+      "offReason": "",
+      "offBy": "",
+      "offAt": "",
+      "reviewNote": "",
+      "version": 1
+    },
+    {
+      "id": "KB-BRK-04",
+      "code": "KB-BRK-04",
+      "system": "制动",
+      "name": "制动缸缓解缓慢（停放制动未完全缓解）",
+      "symptom": "列车起动时个别车有拖拽感，制动缸压力下降缓慢，停放制动指示未熄灭",
+      "causes": [
+        "缓解电磁阀卡滞或线圈老化",
+        "制动缸弹簧疲劳",
+        "缓解风路局部堵塞"
+      ],
+      "checks": [
+        "测量缓解电磁阀得电与动作响应",
+        "检查制动缸行程与弹簧自由高度",
+        "吹扫缓解风路并测压"
+      ],
+      "handling": "更换缓解电磁阀，吹扫风路，做缓解时间测试（≤3s）",
+      "scope": "A/B 型车 踏面制动单元",
+      "refs": [
+        "工艺卡 ZC-ZD-114",
+        "检修规程 5.3.2"
+      ],
+      "tags": [
+        "缓解",
+        "拖拽",
+        "电磁阀"
+      ],
+      "kb_status": "待审核",
+      "author": "李振国",
+      "submittedAt": "2026-12-13 15:20",
+      "offReason": "",
+      "offBy": "",
+      "offAt": "",
+      "reviewNote": "",
+      "version": 1
+    },
+    {
+      "id": "KB-DR-04",
+      "code": "KB-DR-04",
+      "system": "车门",
+      "name": "客室车门防夹力超限",
+      "symptom": "车门关闭过程中遇障碍物回退，但实测防夹力大于 150N",
+      "causes": [
+        "门控器防夹阈值漂移",
+        "密封胶条老化硬化",
+        "门页导轨阻力增大"
+      ],
+      "checks": [
+        "用防夹力测试仪逐门测量",
+        "检查胶条压缩量与老化",
+        "检查导轨润滑与下摆臂"
+      ],
+      "handling": "标定门控器阈值至 100–130N，更换老化胶条",
+      "scope": "3 号线全部电客车",
+      "refs": [
+        "工艺卡 ZC-MK-207"
+      ],
+      "tags": [
+        "防夹",
+        "车门",
+        "标定"
+      ],
+      "kb_status": "待审核",
+      "author": "李振国",
+      "submittedAt": "2026-12-14 10:05",
+      "offReason": "",
+      "offBy": "",
+      "offAt": "",
+      "reviewNote": "",
+      "version": 1
+    },
+    {
+      "id": "KB-TR-05",
+      "code": "KB-TR-05",
+      "system": "牵引",
+      "name": "牵引逆变器直流母线过压",
+      "symptom": "再生制动回馈时母线电压瞬时超过 1800V，触发过压保护",
+      "causes": [
+        "制动电阻/斩波器未及时投入",
+        "网压波动与多车同时回馈",
+        "电压传感器偏差"
+      ],
+      "checks": [
+        "查看斩波器投入时序与故障录波",
+        "核对网压与同区段其他车辆状态",
+        "校验电压传感器"
+      ],
+      "handling": "检查斩波器触发回路，必要时更换斩波模块",
+      "scope": "带再生回馈的 A 型车",
+      "refs": [],
+      "tags": [
+        "母线过压",
+        "回馈"
+      ],
+      "kb_status": "草稿",
+      "author": "陈曦",
+      "submittedAt": null,
+      "offReason": "",
+      "offBy": "",
+      "offAt": "",
+      "reviewNote": "",
+      "version": 1
+    },
+    {
+      "id": "KB-AC-04",
+      "code": "KB-AC-04",
+      "system": "空调",
+      "name": "空调机组制冷量不足（高压偏高）",
+      "symptom": "客室温度下降缓慢，压缩机高压侧压力偏高，冷凝风扇高转速运行",
+      "causes": [
+        "冷凝器脏堵",
+        "制冷剂充注过量",
+        "冷凝风扇转速不足"
+      ],
+      "checks": [
+        "清洗冷凝器并复测高压",
+        "核对制冷剂充注量",
+        "测量风扇电流与转速"
+      ],
+      "handling": "清洗冷凝器，按铭牌量回收并重新充注制冷剂",
+      "scope": "全线空调机组",
+      "refs": [
+        "工艺卡 ZC-KT-088"
+      ],
+      "tags": [
+        "高压",
+        "冷凝器"
+      ],
+      "kb_status": "草稿",
+      "author": "陈曦",
+      "submittedAt": null,
+      "offReason": "",
+      "offBy": "",
+      "offAt": "",
+      "reviewNote": "",
+      "version": 1
+    },
+    {
+      "id": "KB-AUX-04",
+      "code": "KB-AUX-04",
+      "system": "辅助供电",
+      "name": "辅助逆变器输出缺相（旧版条目）",
+      "symptom": "辅助逆变器报输出缺相，客室部分负载失电",
+      "causes": [
+        "IGBT 驱动故障"
+      ],
+      "checks": [
+        "更换逆变模块"
+      ],
+      "handling": "已由 KB-AUX-02 替代，本条为旧版描述，处置阈值不准确",
+      "scope": "已淘汰的早期车型",
+      "refs": [
+        "作废文件 2019 版"
+      ],
+      "tags": [
+        "缺相",
+        "作废"
+      ],
+      "kb_status": "已停用",
+      "author": "王敏",
+      "submittedAt": "2026-10-15 09:00",
+      "offReason": "条目内容与现行工艺卡不一致，已由 KB-AUX-02 覆盖",
+      "offBy": "王敏",
+      "offAt": "2026-11-24 14:10",
+      "reviewNote": "",
+      "version": 1
+    },
+    {
+      "id": "KB-NET-04",
+      "code": "KB-NET-04",
+      "system": "列车网络控制",
+      "name": "MVB 总线通信间歇中断（旧版条目）",
+      "symptom": "MVB 总线偶发通信中断，HMI 短时黑屏",
+      "causes": [
+        "总线终端电阻匹配不良"
+      ],
+      "checks": [
+        "测量终端电阻"
+      ],
+      "handling": "已并入 KB-NET-01，本条停用",
+      "scope": "早期车型",
+      "refs": [
+        "作废文件 2018 版"
+      ],
+      "tags": [
+        "MVB",
+        "作废"
+      ],
+      "kb_status": "已停用",
+      "author": "王敏",
+      "submittedAt": "2026-10-15 09:00",
+      "offReason": "与 KB-NET-01 重复，保留单一条目避免诊断引用分叉",
+      "offBy": "王敏",
+      "offAt": "2026-11-26 11:30",
+      "reviewNote": "",
+      "version": 1
+    }
+  ],
+  "audit": [
+    {
+      "id": "A-10",
+      "at": "2026-12-13 09:00",
+      "actor": "李振国",
+      "role": "检修工程师",
+      "action": "登录",
+      "target": "user",
+      "targetId": "U-003",
+      "beforeVal": "",
+      "afterVal": "登录成功 · 工位机 CHROME-114",
+      "result": "成功",
+      "ip": "10.12.3.20",
+      "ua": "移动端 · 车间 Wi-Fi"
+    },
+    {
+      "id": "A-09",
+      "at": "2026-12-12 10:07",
+      "actor": "王敏",
+      "role": "技术/质量主管",
+      "action": "登录",
+      "target": "user",
+      "targetId": "U-002",
+      "beforeVal": "",
+      "afterVal": "登录成功 · 办公 PC",
+      "result": "成功",
+      "ip": "10.12.4.23",
+      "ua": "PC · Chrome"
+    },
+    {
+      "id": "A-08",
+      "at": "2026-12-11 11:14",
+      "actor": "王敏",
+      "role": "技术/质量主管",
+      "action": "知识条目发布",
+      "target": "kb",
+      "targetId": "KB-BRK-03",
+      "beforeVal": "待审核",
+      "afterVal": "已发布",
+      "result": "成功",
+      "ip": "10.12.5.26",
+      "ua": "PC · Chrome"
+    },
+    {
+      "id": "A-07",
+      "at": "2026-12-10 12:21",
+      "actor": "王敏",
+      "role": "技术/质量主管",
+      "action": "知识条目发布",
+      "target": "kb",
+      "targetId": "KB-NET-03",
+      "beforeVal": "待审核",
+      "afterVal": "已发布",
+      "result": "成功",
+      "ip": "10.12.6.29",
+      "ua": "移动端 · 车间 Wi-Fi"
+    },
+    {
+      "id": "A-06",
+      "at": "2026-12-09 13:28",
+      "actor": "王敏",
+      "role": "技术/质量主管",
+      "action": "知识条目停用",
+      "target": "kb",
+      "targetId": "KB-AUX-04",
+      "beforeVal": "已发布",
+      "afterVal": "已停用（原因：内容与现行工艺卡不一致）",
+      "result": "成功",
+      "ip": "10.12.7.32",
+      "ua": "PC · Chrome"
+    },
+    {
+      "id": "A-05",
+      "at": "2026-12-08 14:35",
+      "actor": "李振国",
+      "role": "检修工程师",
+      "action": "故障派工",
+      "target": "fault",
+      "targetId": "F-0001",
+      "beforeVal": "待处理",
+      "afterVal": "处理中 · 指派 赵大勇",
+      "result": "成功",
+      "ip": "10.12.8.35",
+      "ua": "PC · Chrome"
+    },
+    {
+      "id": "A-04",
+      "at": "2026-12-07 15:42",
+      "actor": "赵大勇",
+      "role": "检修工人",
+      "action": "任务状态变更",
+      "target": "task",
+      "targetId": "T-0002",
+      "beforeVal": "待处理",
+      "afterVal": "进行中",
+      "result": "成功",
+      "ip": "10.12.9.38",
+      "ua": "移动端 · 车间 Wi-Fi"
+    },
+    {
+      "id": "A-03",
+      "at": "2026-12-06 16:49",
+      "actor": "刘洋",
+      "role": "检修工人",
+      "action": "任务完成",
+      "target": "task",
+      "targetId": "T-0001",
+      "beforeVal": "进行中",
+      "afterVal": "已完成（生成检修记录）",
+      "result": "成功",
+      "ip": "10.12.10.41",
+      "ua": "PC · Chrome"
+    },
+    {
+      "id": "A-02",
+      "at": "2026-12-05 09:56",
+      "actor": "李振国",
+      "role": "检修工程师",
+      "action": "诊断回填",
+      "target": "fault",
+      "targetId": "F-0003",
+      "beforeVal": "—",
+      "afterVal": "采纳 AI 建议 · 实际原因：缓解电磁阀卡滞",
+      "result": "成功",
+      "ip": "10.12.11.44",
+      "ua": "PC · Chrome"
+    },
+    {
+      "id": "A-01",
+      "at": "2026-12-04 10:03",
+      "actor": "张启明",
+      "role": "系统管理员",
+      "action": "备份完成",
+      "target": "system",
+      "targetId": "BK-0001",
+      "beforeVal": "",
+      "afterVal": "全量备份 02:00 完成 · 6 类数据",
+      "result": "成功",
+      "ip": "10.12.12.47",
+      "ua": "移动端 · 车间 Wi-Fi"
+    }
+  ]
+}

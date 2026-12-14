@@ -18,8 +18,8 @@ function memStorage() {
 }
 
 globalThis.localStorage = memStorage();
-const CGStore = require(path.join(root, 'assets/js/core/store.js'));
-const S = require(path.join(root, 'assets/js/core/services.js'));
+const CGStore = require(path.join(root, 'web/assets/js/core/store.js'));
+const S = require(path.join(root, 'web/assets/js/core/services.js'));
 
 const st = CGStore.create(memStorage());
 S.init(st);
@@ -40,7 +40,7 @@ globalThis.CGUI = {
 globalThis.CGRouter = { go: () => {}, render: () => {} };
 globalThis.CGStore = CGStore;
 
-require(path.join(root, 'assets/js/pages/diagnosis.js'));
+require(path.join(root, 'web/assets/js/pages/diagnosis.js'));
 const Engine = globalThis.DiagnosisEngine;
 
 const input = {

@@ -5,218 +5,326 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="城轨车辆 AI 检修平台 v3.0 · 产品作品集：需求 → 原型 → 状态机 → 可交互演示，171 项测试全绿。">
 <title>城轨车辆 AI 检修平台 v3.0 · 产品作品集</title>
-<!--
-  ★ 投放简历前请先改这两处 ★
-  1) 下方 Hero 区的 <span class="who">…</span> 换成你的姓名
-  2) 页脚的邮箱 / 电话占位换成你的真实联系方式
-  （本页其余内容无需改动）
--->
 <style>
   :root{
-    --navy-950:#040c17;--navy-900:#061525;--navy-850:#071c2f;--navy-800:#0a2440;
-    --line:#14395e;--line-soft:rgba(86,168,255,.16);--line-strong:rgba(88,180,255,.34);
-    --blue-600:#1e6fe0;--blue-500:#2f86ff;--blue-400:#56a8ff;--cyan-400:#37d2ff;--cyan-300:#7fe3ff;
-    --text:#eaf3ff;--text-2:#b7cbe2;--text-3:#8aa3c0;
-    --ok:#23c98a;--warn:#ffb224;--danger:#ff5f6d;--purple:#a78bfa;
-    --surface:#081d33;--surface-2:#0b2744;--info-soft:rgba(86,168,255,.14);
-    --font:"HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
-    --mono:"JetBrains Mono",Consolas,monospace;
-    --ease:cubic-bezier(.32,.72,0,1);
+    /* 纸张与墨色：带色温的中性，不用纯白 / 纯黑 */
+    --paper:#f4f1e9; --paper-2:#ece8dc;
+    --ink:#1c1f1c; --ink-2:#454b43; --ink-3:#666c63;
+    /* 单一强调色：工程朱红（检修警示 / 批注红），靠语义而非发光 */
+    --accent:#b83a22; --accent-deep:#8e2b18;
+    --line:#cfcabd; --line-strong:#b3ad9c;
+    /* 三种字色分工：衬线标题 / 无衬线正文 / 等宽元数据 */
+    --font-serif:"Songti SC","STSong","STZhongsong","Source Han Serif SC","Noto Serif CJK SC","SimSun",serif;
+    --font-sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    --font-mono:"JetBrains Mono","SFMono-Regular",Consolas,"Liberation Mono",monospace;
+    --ease-out:cubic-bezier(.22,1,.36,1);
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:smooth}
   body{
-    font-family:var(--font);color:var(--text);background:var(--navy-950);
-    line-height:1.6;-webkit-font-smoothing:antialiased;
-    background-image:radial-gradient(900px 500px at 15% -5%,rgba(47,134,255,.18),transparent 60%),
-                     radial-gradient(700px 420px at 95% 8%,rgba(55,210,255,.10),transparent 60%);
-    background-repeat:no-repeat;
+    font-family:var(--font-sans);color:var(--ink);background:var(--paper);
+    font-size:16px;line-height:1.7;-webkit-font-smoothing:antialiased;font-kerning:normal;
+    /* 极淡点阵：工程图纸肌理，不是发光装饰 */
+    background-image:radial-gradient(circle,rgba(28,31,28,.055) 1px,transparent 1px);
+    background-size:22px 22px;
   }
   a{color:inherit;text-decoration:none}
-  .wrap{max-width:1120px;margin:0 auto;padding:0 22px}
-  .mono{font-family:var(--mono)}
+  .wrap{max-width:1140px;margin:0 auto;padding:0 28px}
+  .mono{font-family:var(--font-mono)}
+  .accent{color:var(--accent)}
+  ::selection{background:var(--accent);color:#fff}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 
-  header{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);
-    background:rgba(4,12,23,.82);border-bottom:1px solid var(--line-soft)}
-  .nav{display:flex;align-items:center;gap:22px;height:62px}
-  .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.3px;white-space:nowrap}
-  .brand .mark{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;
-    background:linear-gradient(135deg,var(--blue-500),var(--cyan-400));color:#04121f;box-shadow:0 6px 18px rgba(47,134,255,.4)}
-  .brand em{font-style:normal;font-size:11px;color:var(--text-3);font-weight:600;display:block;letter-spacing:1.2px}
-  .nav-links{display:flex;gap:20px;margin-left:auto;font-size:14px;color:var(--text-2)}
-  .nav-links a:hover{color:var(--cyan-300)}
-  .badge{border:1px solid var(--line-strong);border-radius:999px;padding:6px 13px;font-size:12px;
-    color:var(--cyan-300);background:rgba(55,210,255,.08);white-space:nowrap}
+  /* ---------- 顶栏 ---------- */
+  .skip{position:absolute;left:-9999px;top:0}
+  .skip:focus{left:12px;top:12px;z-index:99;background:var(--ink);color:var(--paper);padding:10px 14px}
+  header{border-bottom:1px solid var(--line);background:rgba(244,241,233,.94);backdrop-filter:blur(8px)}
+  .topbar{display:flex;align-items:center;gap:24px;height:58px}
+  .brand{display:flex;align-items:center;gap:11px;font-size:15px;font-weight:700;white-space:nowrap}
+  .brand .seal{width:22px;height:22px;display:grid;place-items:center;background:var(--accent);color:#fff;
+    font-family:var(--font-serif);font-size:14px;line-height:1}
+  .brand small{display:block;font-family:var(--font-mono);font-size:9px;font-weight:400;
+    letter-spacing:1.3px;color:var(--ink-3);line-height:1}
+  .topnav{display:flex;gap:24px;margin-left:auto;font-size:13px;color:var(--ink-2)}
+  .topnav a{padding:6px 0;border-bottom:1px solid transparent;transition:color .2s,border-color .2s}
+  .topnav a:hover{color:var(--accent);border-color:var(--accent)}
+  .dossier-tag{font-family:var(--font-mono);font-size:11px;letter-spacing:.4px;color:var(--ink-2);
+    border:1px solid var(--line-strong);padding:5px 10px;white-space:nowrap}
 
-  .hero{padding:74px 0 54px;position:relative;overflow:hidden}
-  .kicker{display:inline-flex;align-items:center;gap:8px;color:var(--cyan-300);font-size:13px;
-    letter-spacing:1px;border:1px solid var(--line-strong);border-radius:999px;padding:6px 14px;background:rgba(55,210,255,.06)}
-  .kicker .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px rgba(35,201,138,.16)}
-  h1{font-size:clamp(32px,5.2vw,56px);line-height:1.16;margin:22px 0 14px;font-weight:850;letter-spacing:-.5px}
-  h1 .grad{background:linear-gradient(100deg,var(--blue-400),var(--cyan-300));-webkit-background-clip:text;background-clip:text;color:transparent}
-  .who{color:var(--text-2);font-weight:600;border-bottom:1px dashed var(--text-3)}
-  .lede{font-size:clamp(16px,2.2vw,20px);color:var(--text-2);max-width:760px}
-  .lede b{color:var(--text)}
-  .cta{display:flex;flex-wrap:wrap;gap:14px;margin-top:32px}
-  .btn{display:inline-flex;align-items:center;gap:9px;padding:13px 22px;border-radius:11px;font-weight:700;font-size:15px;
-    transition:transform .2s var(--ease),box-shadow .2s var(--ease);border:1px solid transparent}
+  /* ---------- HERO ---------- */
+  .hero{padding:64px 0 52px;border-bottom:1px solid var(--line)}
+  .hero-grid{display:grid;grid-template-columns:1.55fr .85fr;gap:60px;align-items:start}
+  .eyebrow{font-family:var(--font-mono);font-size:11px;letter-spacing:2px;color:var(--accent);text-transform:uppercase}
+  h1{font-family:var(--font-serif);font-size:clamp(38px,5.2vw,62px);line-height:1.14;
+    font-weight:700;letter-spacing:-.02em;margin:18px 0 20px}
+  h1 .mark{color:var(--accent);background:linear-gradient(transparent 66%,rgba(184,58,34,.15) 66%)}
+  .who{border-bottom:1px dashed var(--line-strong);padding-bottom:1px;font-weight:700}
+  .lede{font-size:clamp(16px,1.7vw,18px);color:var(--ink-2);max-width:640px;line-height:1.85}
+  .lede b{color:var(--ink);font-weight:700}
+  .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;
+    padding:0 22px;border-radius:2px;font-weight:700;font-size:14px;border:1px solid transparent;
+    transition:transform .2s var(--ease-out),background .2s,border-color .2s,color .2s}
   .btn:hover{transform:translateY(-2px)}
-  .btn-primary{background:linear-gradient(135deg,var(--blue-500),var(--blue-600));color:#fff;box-shadow:0 12px 30px rgba(47,134,255,.35)}
-  .btn-ghost{border-color:var(--line-strong);color:var(--text);background:rgba(11,39,68,.5)}
-  .btn-ghost:hover{border-color:var(--cyan-400)}
-  .hint{margin-top:18px;font-size:13px;color:var(--text-3)}
-  .hint kbd{font-family:var(--mono);background:var(--surface-2);border:1px solid var(--line-strong);
-    border-bottom-width:2px;border-radius:5px;padding:1px 7px;color:var(--cyan-300);font-size:12px}
+  .btn-solid{background:var(--accent);color:#fff}
+  .btn-solid:hover{background:var(--accent-deep)}
+  .btn-line{border-color:var(--line-strong);color:var(--ink)}
+  .btn-line:hover{border-color:var(--accent);color:var(--accent)}
+  .btn svg{flex:none}
+  .hint{margin-top:16px;font-size:12px;color:var(--ink-3)}
+  .hint kbd{font-family:var(--font-mono);font-size:11px;background:var(--paper-2);
+    border:1px solid var(--line);border-radius:2px;padding:1px 6px;color:var(--ink-2)}
 
-  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:6px 0 12px}
-  .stat{border:1px solid var(--line);background:linear-gradient(180deg,var(--surface),rgba(8,29,51,.4));
-    border-radius:14px;padding:20px 18px}
-  .stat b{display:block;font-size:34px;font-weight:850;letter-spacing:-1px;
-    background:linear-gradient(100deg,var(--blue-400),var(--cyan-300));-webkit-background-clip:text;background-clip:text;color:transparent}
-  .stat span{color:var(--text-3);font-size:13px}
+  /* 档案卡：一张索引卡，编号水印 + 验收印章 */
+  .filecard{position:relative;border:1px solid var(--line-strong);background:var(--paper-2);
+    padding:22px 24px 18px;overflow:hidden}
+  .filecard::before{content:"V 3.0";position:absolute;right:-6px;top:-16px;font-family:var(--font-mono);
+    font-size:84px;font-weight:700;color:rgba(28,31,28,.045);letter-spacing:-4px;pointer-events:none}
+  .filecard .cap{font-family:var(--font-mono);font-size:10px;letter-spacing:2px;color:var(--ink-3);
+    border-bottom:1px solid var(--line-strong);padding-bottom:10px;margin-bottom:6px}
+  .filecard dl{position:relative;z-index:1}
+  .filecard .line{display:grid;grid-template-columns:70px 1fr;gap:10px;padding:9px 0;
+    border-bottom:1px dashed var(--line);font-size:13px}
+  .filecard .line:last-child{border-bottom:0}
+  .filecard dt{font-family:var(--font-mono);font-size:10px;color:var(--ink-3);letter-spacing:.4px;padding-top:3px}
+  .filecard dd{font-weight:600}
+  .stamp{position:absolute;right:18px;bottom:14px;border:2px solid var(--accent);color:var(--accent);
+    font-family:var(--font-serif);font-size:12px;font-weight:700;letter-spacing:2px;
+    padding:4px 9px;transform:rotate(-9deg);opacity:.85;pointer-events:none}
 
-  section{padding:58px 0;border-top:1px solid var(--line-soft)}
-  .sec-head{margin-bottom:30px}
-  .sec-tag{color:var(--cyan-300);font-size:12px;letter-spacing:2px;font-weight:700}
-  h2{font-size:clamp(24px,3.4vw,34px);margin-top:8px;letter-spacing:-.3px}
-  .sub{color:var(--text-3);margin-top:8px;max-width:720px}
+  /* ---------- 规格带（原四张统计卡） ---------- */
+  .specband{border-bottom:1px solid var(--line)}
+  .specband .wrap{display:grid;grid-template-columns:repeat(4,1fr)}
+  .spec{display:flex;align-items:baseline;gap:12px;padding:20px 18px 20px 0}
+  .spec + .spec{border-left:1px solid var(--line);padding-left:26px}
+  .spec b{font-family:var(--font-mono);font-size:clamp(30px,4vw,42px);font-weight:700;
+    line-height:1;color:var(--ink);letter-spacing:-2px}
+  .spec span{font-size:12px;color:var(--ink-3);line-height:1.4}
 
-  .problems{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-  .card{border:1px solid var(--line);border-radius:16px;padding:24px 22px;
-    background:linear-gradient(180deg,var(--surface-2),var(--surface));position:relative;overflow:hidden}
-  .card::before{content:"";position:absolute;left:0;top:0;width:3px;height:100%;background:linear-gradient(var(--blue-400),var(--cyan-400))}
-  .pnum{font-family:var(--mono);font-size:12px;color:var(--cyan-300);letter-spacing:1px}
-  .card h3{font-size:18px;margin:10px 0 12px;line-height:1.35}
-  .row{margin-top:12px}
-  .row .lab{font-size:11px;font-weight:800;letter-spacing:.6px;color:var(--text-3);text-transform:uppercase}
-  .row.q .lab{color:var(--warn)} .row.d .lab{color:var(--ok)}
-  .row p{font-size:14px;color:var(--text-2);margin-top:3px}
-  .row.d p{color:var(--text)}
-  .ac{margin-top:14px;display:inline-block;font-family:var(--mono);font-size:11px;color:var(--purple);
-    border:1px solid rgba(167,139,250,.3);background:rgba(167,139,250,.08);border-radius:6px;padding:3px 9px}
+  /* ---------- 通用 section ---------- */
+  section{padding:62px 0;border-bottom:1px solid var(--line)}
+  .sec-head{display:grid;grid-template-columns:150px 1fr;gap:24px;margin-bottom:32px;align-items:baseline}
+  .sec-no{font-family:var(--font-mono);font-size:12px;letter-spacing:1.5px;color:var(--accent)}
+  h2{font-family:var(--font-serif);font-size:clamp(26px,3.2vw,37px);line-height:1.25;
+    font-weight:700;letter-spacing:-.01em}
+  .sec-head p{font-size:14px;color:var(--ink-3);margin-top:10px;max-width:640px}
 
-  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-  .tile{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:14px;
-    padding:20px;background:var(--surface);transition:border-color .2s,transform .2s var(--ease)}
-  .tile:hover{border-color:var(--cyan-400);transform:translateY(-3px)}
-  .tile .ico{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;
-    background:var(--info-soft);color:var(--cyan-300)}
-  .tile h4{font-size:16px}
-  .tile p{font-size:13px;color:var(--text-3);flex:1}
-  .tile .go{color:var(--cyan-300);font-size:13px;font-weight:700}
-  .tile .go::after{content:" →"}
+  /* ---------- 产品思考：编辑式编号条目（页面主角） ---------- */
+  .problems{border-top:1px solid var(--line-strong)}
+  .problem{display:grid;grid-template-columns:90px 1fr;gap:24px;padding:28px 0;border-bottom:1px solid var(--line)}
+  .pnum{font-family:var(--font-serif);font-size:50px;line-height:.9;font-weight:700;
+    color:var(--line-strong);letter-spacing:-2px}
+  .pbody{min-width:0}
+  .pbody h3{font-family:var(--font-serif);font-size:clamp(20px,2.3vw,25px);line-height:1.35;
+    font-weight:700;margin-bottom:18px}
+  .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  .field{border-left:2px solid var(--line);padding-left:14px}
+  .field.decide{border-color:var(--accent)}
+  .field .lab{font-family:var(--font-mono);font-size:10px;letter-spacing:1.4px;color:var(--ink-3);
+    text-transform:uppercase;display:block;margin-bottom:5px}
+  .field.decide .lab{color:var(--accent)}
+  .field p{font-size:14px;color:var(--ink-2);line-height:1.75}
+  .field.decide p{color:var(--ink)}
+  .field.decide strong{color:var(--accent);font-weight:700}
+  .metal{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .tag{font-family:var(--font-mono);font-size:10px;letter-spacing:.3px;color:var(--ink-2);
+    border:1px solid var(--line);border-radius:2px;padding:3px 8px;background:var(--paper-2)}
+  .tag.ac{color:var(--accent);border-color:rgba(184,58,34,.35);background:rgba(184,58,34,.05)}
 
-  .shots{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-  .shot{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface);transition:transform .2s var(--ease),border-color .2s}
-  .shot:hover{transform:translateY(-3px);border-color:var(--line-strong)}
-  .shot img{width:100%;height:auto;display:block;background:var(--navy-900)}
-  .shot figcaption{padding:10px 13px;font-size:13px;color:var(--text-2);border-top:1px solid var(--line-soft)}
+  /* ---------- 交付物：档案目录索引（非卡片九宫格） ---------- */
+  .index-list{border-top:1px solid var(--line-strong)}
+  .doc{display:grid;grid-template-columns:52px 28px 1fr 26px;gap:14px;align-items:center;
+    padding:14px 10px 14px 4px;border-bottom:1px solid var(--line);
+    transition:background .2s,padding-left .25s var(--ease-out)}
+  .doc:hover{background:var(--paper-2);padding-left:12px}
+  .doc .n{font-family:var(--font-mono);font-size:11px;color:var(--ink-3)}
+  .doc .ic{color:var(--ink-3);display:grid;place-items:center;transition:color .2s}
+  .doc:hover .ic{color:var(--accent)}
+  .doc h4{font-family:var(--font-serif);font-size:18px;font-weight:700;transition:color .2s}
+  .doc:hover h4{color:var(--accent)}
+  .doc p{font-size:12px;color:var(--ink-3);margin-top:2px}
+  .doc .arrow{font-size:18px;color:var(--line-strong);transition:transform .25s var(--ease-out),color .2s}
+  .doc:hover .arrow{color:var(--accent);transform:translateX(4px)}
 
-  .demo{border:1px solid var(--line-strong);border-radius:18px;padding:28px;
-    background:linear-gradient(135deg,rgba(47,134,255,.12),rgba(55,210,255,.05));display:grid;grid-template-columns:1.1fr 1fr;gap:26px;align-items:center}
-  .demo h3{font-size:22px;margin-bottom:8px}
-  .demo p{color:var(--text-2);font-size:14px}
-  .acct{border:1px solid var(--line);border-radius:12px;background:rgba(4,12,23,.5);overflow:hidden}
-  .acct .r{display:flex;justify-content:space-between;padding:10px 15px;font-size:13px;border-bottom:1px solid var(--line-soft)}
-  .acct .r:last-child{border-bottom:0}
-  .acct .r span{color:var(--text-3)}
-  .acct .r code{font-family:var(--mono);color:var(--cyan-300)}
-  .acct .hd{background:var(--surface-2);color:var(--text-2);font-weight:700;font-size:12px;letter-spacing:1px}
+  /* ---------- 截图：图纸附图 ---------- */
+  .shots{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .shot figure{border-top:1px solid var(--line-strong);padding-top:10px}
+  .shot a{display:block;overflow:hidden;background:var(--paper-2);border:1px solid var(--line)}
+  .shot img{width:100%;height:auto;display:block;transition:transform .4s var(--ease-out)}
+  .shot:hover img{transform:scale(1.03)}
+  .shot figcaption{display:flex;gap:10px;margin-top:8px;font-size:12px;color:var(--ink-2)}
+  .shot figcaption .n{font-family:var(--font-mono);font-size:10px;color:var(--accent)}
 
-  .ev{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
-  .chip{border:1px solid var(--line-strong);border-radius:999px;padding:7px 14px;font-size:13px;color:var(--text-2);background:rgba(11,39,68,.5)}
-  .chip b{color:var(--ok)}
+  /* ---------- 体验 / 凭证表 ---------- */
+  .access{display:grid;grid-template-columns:1fr 1fr;gap:48px;border:1px solid var(--line-strong);padding:30px}
+  .access h3{font-family:var(--font-serif);font-size:24px;font-weight:700;margin-bottom:12px}
+  .access p{font-size:14px;color:var(--ink-2);max-width:440px}
+  .access .cta{margin-top:20px}
+  .creds{border:1px solid var(--line)}
+  .creds .row{display:grid;grid-template-columns:1fr 110px;gap:12px;padding:10px 14px;
+    font-size:13px;border-bottom:1px solid var(--line);align-items:center}
+  .creds .row:last-child{border-bottom:0}
+  .creds .row span{color:var(--ink-3)}
+  .creds code{font-family:var(--font-mono);font-size:12px;color:var(--accent);text-align:right}
+  .creds .hd{background:var(--paper-2);font-family:var(--font-mono);font-size:10px;
+    letter-spacing:1.2px;color:var(--ink-2);font-weight:700}
+  .creds .hd span,.creds .hd code{color:var(--ink-2)}
+  .evidence{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+  .evidence .tag b{color:var(--accent)}
 
-  footer{border-top:1px solid var(--line-soft);padding:34px 0 46px;color:var(--text-3);font-size:13px}
-  footer .f{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
-  footer a{color:var(--cyan-300)}
-  footer .note{margin-top:12px;color:var(--text-3);font-size:12px}
+  /* ---------- 页脚 ---------- */
+  footer{padding:30px 0 44px;color:var(--ink-3);font-size:12px}
+  footer .f{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center}
+  footer a{color:var(--accent);border-bottom:1px solid rgba(184,58,34,.35)}
+
+  /* ---------- 入场动效：只动 opacity / transform，尊重减弱偏好 ---------- */
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .hero .rise{animation:rise .7s var(--ease-out) both}
+  .hero .rise:nth-child(2){animation-delay:.07s}
+  .hero .rise:nth-child(3){animation-delay:.14s}
+  .hero .rise:nth-child(4){animation-delay:.21s}
 
   @media(max-width:900px){
-    .nav-links{display:none}
-    .problems,.grid,.shots{grid-template-columns:1fr 1fr}
-    .demo{grid-template-columns:1fr}
+    .hero-grid{grid-template-columns:1fr;gap:36px}
+    .filecard{max-width:460px}
+    .shots{grid-template-columns:1fr 1fr}
+    .access{grid-template-columns:1fr;gap:28px}
   }
   @media(max-width:620px){
-    .stats{grid-template-columns:1fr 1fr}
-    .problems,.grid,.shots{grid-template-columns:1fr}
-    .hero{padding:52px 0 40px}
+    .wrap{padding:0 20px}
+    .topnav{display:none}
+    .dossier-tag{display:none}
+    .hero{padding:44px 0 36px}
+    .specband .wrap{grid-template-columns:1fr 1fr}
+    .spec{padding:14px 0}
+    .spec + .spec{border-left:0;padding-left:0}
+    .spec:nth-child(even){border-left:1px solid var(--line);padding-left:16px}
+    .sec-head{grid-template-columns:1fr;gap:8px}
+    .problem{grid-template-columns:1fr;gap:8px}
+    .pnum{font-size:34px}
+    .pgrid{grid-template-columns:1fr;gap:18px}
+    .doc{grid-template-columns:40px 1fr 20px;gap:10px}
+    .doc .ic{display:none}
+    .shots{grid-template-columns:1fr}
+    .access{padding:20px}
+    body{background-size:18px 18px}
+  }
+  @media(prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{animation:none!important;transition:none!important}
   }
 </style>
 </head>
 <body>
+<a class="skip" href="#main">跳到主要内容</a>
 
 <header>
-  <div class="wrap nav">
+  <div class="wrap topbar">
     <a class="brand" href="#top">
-      <span class="mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M8 21l2-4m6 0 2 4M8.5 14.5h.01M15.5 14.5h.01"/></svg></span>
-      <span>城轨车辆 AI 检修平台 <em>URBAN RAIL · INTELLIGENT MRO</em></span>
+      <span class="seal">轨</span>
+      <span>城轨车辆 AI 检修平台<small>URBAN RAIL · INTELLIGENT MRO</small></span>
     </a>
-    <nav class="nav-links">
+    <nav class="topnav" aria-label="页面导航">
       <a href="#think">产品思考</a>
       <a href="#deliver">交付物</a>
       <a href="#preview">界面</a>
       <a href="#demo">体验</a>
     </nav>
-    <span class="badge">求职意向 · 产品实习生</span>
+    <span class="dossier-tag">PORTFOLIO / 产品实习生</span>
   </div>
 </header>
 
-<main id="top">
-  <div class="wrap hero">
-    <span class="kicker"><span class="dot"></span>产品作品集 · v3.0 · 可交互演示</span>
-    <h1>把车辆检修经验<br>变成<span class="grad">可复用、可闭环</span>的产品能力</h1>
-    <p class="lede">你好，我是 <span class="who">【你的姓名】</span>。这是一个面向地铁车辆段的
-      <b>报修 → 派工 → AI 诊断 → 回填闭环 → 知识沉淀</b>全流程系统。我负责产品侧：需求调研、角色权限、状态机与业务规则、原型与流程图、验收口径，并推进到可运行、可演示、<b>171 项测试全绿</b>。</p>
-    <div class="cta">
-      <a class="btn btn-primary" href="web/index.html">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-        进入交互演示
-      </a>
-      <a class="btn btn-ghost" href="#think">先看产品思考</a>
+<main id="main">
+  <div class="hero" id="top">
+    <div class="wrap hero-grid">
+      <div>
+        <div class="eyebrow rise">作品档案 · v3.0 · 可交互演示</div>
+        <h1 class="rise">把车辆检修经验<br>变成<span class="mark">可复用、可闭环</span><br>的产品能力</h1>
+        <p class="lede rise">你好，我是 <span class="who">【你的姓名】</span>。这是一个面向地铁车辆段的
+          <b>报修 → 派工 → AI 诊断 → 回填闭环 → 知识沉淀</b>全流程系统。我负责产品侧：需求调研、角色权限、状态机与业务规则、原型与流程图、验收口径，并推进到可运行、可演示、<b>171 项测试全绿</b>。</p>
+        <div class="cta rise">
+          <a class="btn btn-solid" href="web/index.html">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+            进入交互演示
+          </a>
+          <a class="btn btn-line" href="#think">先看产品思考</a>
+        </div>
+        <p class="hint rise">演示无需后端 · 浏览器直接打开 · 登录页点 <kbd>演示账号一键填入</kbd> 即可进入</p>
+      </div>
+
+      <aside class="filecard rise" aria-label="项目档案摘要">
+        <div class="cap">DOSSIER / 项目档案</div>
+        <dl>
+          <div class="line"><dt>项目</dt><dd>城轨车辆 AI 检修平台</dd></div>
+          <div class="line"><dt>角色</dt><dd>产品侧负责人</dd></div>
+          <div class="line"><dt>范围</dt><dd>需求 · 权限 · 状态机 · 验收</dd></div>
+          <div class="line"><dt>产出</dt><dd>PRD / 原型 / 流程图 / 数据</dd></div>
+          <div class="line"><dt>验证</dt><dd class="accent">171 项测试全绿</dd></div>
+          <div class="line"><dt>意向</dt><dd>产品实习生</dd></div>
+        </dl>
+        <span class="stamp">已验收</span>
+      </aside>
     </div>
-    <p class="hint">演示无需后端 · 浏览器直接打开 · 登录页点 <kbd>演示账号一键填入</kbd> 即可进入（账号见下方「体验」）</p>
   </div>
 
-  <div class="wrap"><div class="stats">
-    <div class="stat"><b>17</b><span>页低保真原型 · 三档视口</span></div>
-    <div class="stat"><b>6</b><span>张业务流程图 · 含状态机</span></div>
-    <div class="stat"><b>171</b><span>项测试全绿 · 6 套用例</span></div>
-    <div class="stat"><b>4</b><span>类角色 · 32 项能力矩阵</span></div>
-  </div></div>
+  <div class="specband">
+    <div class="wrap">
+      <div class="spec"><b>17</b><span>页低保真原型<br>三档视口</span></div>
+      <div class="spec"><b>06</b><span>张业务流程图<br>含状态机</span></div>
+      <div class="spec"><b>171</b><span>项测试全绿<br>六套用例</span></div>
+      <div class="spec"><b>04</b><span>类角色<br>32 项能力矩阵</span></div>
+    </div>
+  </div>
 
   <section id="think">
     <div class="wrap">
       <div class="sec-head">
-        <div class="sec-tag">PRODUCT THINKING</div>
-        <h2>三个业务问题，三个设计决策</h2>
-        <p class="sub">先有问题，再有规则，最后才是页面。这是整个项目最值得讲的部分——把"经验沉淀"从倡导变成流程里绕不过去的一步。</p>
+        <div class="sec-no">§ 01 / THINKING</div>
+        <div>
+          <h2>三个业务问题，三个设计决策</h2>
+          <p>先有问题，再有规则，最后才是页面。把"经验沉淀"从倡导变成流程里绕不过去的一步——这是整个项目最值得讲的部分。</p>
+        </div>
       </div>
       <div class="problems">
-        <div class="card">
-          <div class="pnum">PROBLEM 01 / 闭环质量</div>
-          <h3>诊断没人复核，关单全凭自觉</h3>
-          <div class="row q"><div class="lab">现象</div><p>填完诊断就能直接关单，结论对不对、知识有没有用到，没有约束。</p></div>
-          <div class="row d"><div class="lab">我的决策</div><p>设计「无回填不得闭环」硬规则：闭环前必须选一条知识作为依据；判定未命中则填原因并回流待办。</p></div>
-          <span class="ac">权衡 · 未命中也可闭环，但必填原因 → 不阻断作业又保住数据回流</span>
-          <span class="ac">AC-05</span>
-        </div>
-        <div class="card">
-          <div class="pnum">PROBLEM 02 / 知识治理</div>
-          <h3>知识条目谁能改、谁说了算</h3>
-          <div class="row q"><div class="lab">现象</div><p>知识库全员直接编辑，出错的知识会被所有人检索到，质量没人兜底。</p></div>
-          <div class="row d"><div class="lab">我的决策</div><p>4 状态机：草稿→待审核→已发布→已停用；起草人不得自审，停用即退出检索，检索只返回已发布。</p></div>
-          <span class="ac">权衡 · 保留「未命中回流→快速起草」通道，让新需求 rapid 进入待审队列</span>
-          <span class="ac">AC-03 / AC-04</span>
-        </div>
-        <div class="card">
-          <div class="pnum">PROBLEM 03 / 离线协同</div>
-          <h3>库区没网，干完的活互相冲突</h3>
-          <div class="row q"><div class="lab">现象</div><p>地铁库区常无网络，恢复网络后本地数据与他人的修改互相覆盖。</p></div>
-          <div class="row d"><div class="lab">我的决策</div><p>离线三态显式化；服务端版本比对，冲突时保留服务端版本并留痕，转人工裁决，绝不静默覆盖。</p></div>
-          <span class="ac">权衡 · 折中成「自动保留 + 显式告警 + 人工裁决队列」</span>
-          <span class="ac">AC-06 / AC-07</span>
-        </div>
+        <article class="problem">
+          <div class="pnum">01</div>
+          <div class="pbody">
+            <h3>诊断没人复核，关单全凭自觉</h3>
+            <div class="pgrid">
+              <div class="field"><span class="lab">现象 / Context</span><p>填完诊断就能直接关单，结论对不对、知识有没有用到，全凭自觉，没有约束。</p></div>
+              <div class="field decide"><span class="lab">决策 / Decision</span><p><strong>「无回填不得闭环」</strong>硬规则：闭环前必须选一条知识作为依据；判定未命中则填原因并回流待办。</p></div>
+              <div class="field"><span class="lab">权衡 / Trade-off</span><p>未命中也可闭环，但必填原因——不阻断现场作业，又保住数据回流。</p></div>
+              <div class="field"><span class="lab">验收 / Criteria</span><p>无回填拦截、回填必填校验、闭环时间留痕。</p></div>
+            </div>
+            <div class="metal"><span class="tag ac">AC-05</span><span class="tag">闭环质量</span><span class="tag">强制依据</span></div>
+          </div>
+        </article>
+        <article class="problem">
+          <div class="pnum">02</div>
+          <div class="pbody">
+            <h3>知识条目谁能改、谁说了算</h3>
+            <div class="pgrid">
+              <div class="field"><span class="lab">现象 / Context</span><p>知识库全员直接编辑，出错的知识会被所有人检索到，质量没人兜底。</p></div>
+              <div class="field decide"><span class="lab">决策 / Decision</span><p><strong>4 状态机</strong>：草稿→待审核→已发布→已停用；起草人不得自审，停用即退出检索，检索只返回已发布。</p></div>
+              <div class="field"><span class="lab">权衡 / Trade-off</span><p>保留「未命中回流→快速起草」通道，让新需求 rapid 进入待审队列。</p></div>
+              <div class="field"><span class="lab">验收 / Criteria</span><p>自审拦截、停用即下线、检索仅已发布。</p></div>
+            </div>
+            <div class="metal"><span class="tag ac">AC-03</span><span class="tag ac">AC-04</span><span class="tag">知识治理</span></div>
+          </div>
+        </article>
+        <article class="problem">
+          <div class="pnum">03</div>
+          <div class="pbody">
+            <h3>库区没网，干完的活互相冲突</h3>
+            <div class="pgrid">
+              <div class="field"><span class="lab">现象 / Context</span><p>地铁库区常无网络，恢复网络后本地数据与他人的修改互相覆盖。</p></div>
+              <div class="field decide"><span class="lab">决策 / Decision</span><p><strong>离线三态显式化</strong>；服务端版本比对，冲突时保留服务端版本并留痕，转人工裁决，绝不静默覆盖。</p></div>
+              <div class="field"><span class="lab">权衡 / Trade-off</span><p>折中成「自动保留 + 显式告警 + 人工裁决队列」，而非最后写入者胜。</p></div>
+              <div class="field"><span class="lab">验收 / Criteria</span><p>队列状态流转、冲突留痕、裁决保留服务端。</p></div>
+            </div>
+            <div class="metal"><span class="tag ac">AC-06</span><span class="tag ac">AC-07</span><span class="tag">离线协同</span></div>
+          </div>
+        </article>
       </div>
     </div>
   </section>
@@ -224,46 +332,48 @@
   <section id="deliver">
     <div class="wrap">
       <div class="sec-head">
-        <div class="sec-tag">DELIVERABLES</div>
-        <h2>我交付了什么</h2>
-        <p class="sub">从需求到验收的完整产品工作产出，点击可直接查看（新页面打开）。</p>
+        <div class="sec-no">§ 02 / INDEX</div>
+        <div>
+          <h2>我交付了什么</h2>
+          <p>从需求到验收的完整产品工作产出。点击任一条目可直接查看。</p>
+        </div>
       </div>
-      <div class="grid">
-        <a class="tile" href="04-PRD/PRD-v3.0-生产化改造.html" target="_blank" rel="noopener">
-          <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg></span>
-          <h4>产品需求文档 PRD v3.0</h4>
-          <p>成功指标口径、选型对比、角色权限矩阵、埋点、异常清单、风险登记册、RTM 需求追踪。</p>
-          <span class="go">查看文档</span>
+      <div class="index-list">
+        <a class="doc" href="04-PRD/PRD-v3.0-生产化改造.html" target="_blank" rel="noopener">
+          <span class="n">A.01</span>
+          <span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg></span>
+          <span><h4>产品需求文档 PRD v3.0</h4><p>成功指标口径 · 选型对比 · 角色权限矩阵 · 埋点 · 异常清单 · RTM 追踪</p></span>
+          <span class="arrow">→</span>
         </a>
-        <a class="tile" href="02-原型图/v3.0/index.html" target="_blank" rel="noopener">
-          <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></span>
-          <h4>原型图 17 页</h4>
-          <p>P0 流程总览 + P1~P16，桌面 / 平板 / 手机三档，异常态与权限态齐全，点击节点可跳转。</p>
-          <span class="go">查看原型</span>
+        <a class="doc" href="02-原型图/v3.0/index.html" target="_blank" rel="noopener">
+          <span class="n">A.02</span>
+          <span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="M3 9h18M9 21V9"/></svg></span>
+          <span><h4>原型图 17 页</h4><p>P0 流程总览 + P1~P16 · 桌面 / 平板 / 手机三档 · 异常态与权限态齐全</p></span>
+          <span class="arrow">→</span>
         </a>
-        <a class="tile" href="01-流程图/v3.0/index.html" target="_blank" rel="noopener">
-          <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="15" width="6" height="6" rx="1"/><path d="M9 6h6a3 3 0 0 1 3 3v6"/></svg></span>
-          <h4>业务流程图 6 张</h4>
-          <p>总体架构、登录鉴权、报修→诊断→闭环、知识状态机、离线冲突、备份恢复与审计。</p>
-          <span class="go">查看流程图</span>
+        <a class="doc" href="01-流程图/v3.0/index.html" target="_blank" rel="noopener">
+          <span class="n">A.03</span>
+          <span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="15" width="6" height="6" rx="1"/><path d="M9 6h6a3 3 0 0 1 3 3v6"/></svg></span>
+          <span><h4>业务流程图 6 张</h4><p>总体架构 · 登录鉴权 · 报修→诊断→闭环 · 知识状态机 · 离线冲突 · 备份审计</p></span>
+          <span class="arrow">→</span>
         </a>
-        <a class="tile" href="05-数据分析/可视化看板.html" target="_blank" rel="noopener">
-          <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18M7 16l4-5 4 3 5-7"/></svg></span>
-          <h4>数据分析看板</h4>
-          <p>27 条知识条目的多维分布与质量分析，指标口径示例（闭环率 / 命中率 / 按时完成率）。</p>
-          <span class="go">查看看板</span>
+        <a class="doc" href="05-数据分析/可视化看板.html" target="_blank" rel="noopener">
+          <span class="n">A.04</span>
+          <span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 3v18h18M7 16l4-5 4 3 5-7"/></svg></span>
+          <span><h4>数据分析看板</h4><p>27 条知识条目多维分布与质量分析 · 指标口径示例（闭环率 / 命中率 / 按时完成率）</p></span>
+          <span class="arrow">→</span>
         </a>
-        <a class="tile" href="03-操作手册/操作手册-v3.0.html" target="_blank" rel="noopener">
-          <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
-          <h4>部署与操作手册</h4>
-          <p>三容器编排、初始化、数据导入、企微通知配置、备份恢复步骤。</p>
-          <span class="go">查看手册</span>
+        <a class="doc" href="03-操作手册/操作手册-v3.0.html" target="_blank" rel="noopener">
+          <span class="n">A.05</span>
+          <span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+          <span><h4>部署与操作手册</h4><p>三容器编排 · 初始化 · 数据导入 · 企微通知 · 备份恢复步骤</p></span>
+          <span class="arrow">→</span>
         </a>
-        <a class="tile" href="README.md" target="_blank" rel="noopener">
-          <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
-          <h4>项目说明 README</h4>
-          <p>作品集全貌：业务背景、三个设计决策、交付物清单、验证证据与本地运行方式。</p>
-          <span class="go">查看说明</span>
+        <a class="doc" href="README.md" target="_blank" rel="noopener">
+          <span class="n">A.06</span>
+          <span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
+          <span><h4>项目说明 README</h4><p>作品集全貌 · 业务背景 · 三个设计决策 · 验证证据 · 本地运行方式</p></span>
+          <span class="arrow">→</span>
         </a>
       </div>
     </div>
@@ -272,17 +382,19 @@
   <section id="preview">
     <div class="wrap">
       <div class="sec-head">
-        <div class="sec-tag">UI PREVIEW</div>
-        <h2>界面一览</h2>
-        <p class="sub">真实系统截图，均来自可交互演示。</p>
+        <div class="sec-no">§ 03 / FIGURES</div>
+        <div>
+          <h2>界面一览</h2>
+          <p>真实系统截图，均来自可交互演示。点击看大图。</p>
+        </div>
       </div>
       <div class="shots">
-        <figure class="shot"><a href="screenshots/home-desktop.png" target="_blank" rel="noopener"><img src="screenshots/home-desktop.png" alt="首页工作台" loading="lazy"></a><figcaption>首页 / 工作台</figcaption></figure>
-        <figure class="shot"><a href="screenshots/diagnosis-desktop.png" target="_blank" rel="noopener"><img src="screenshots/diagnosis-desktop.png" alt="AI 诊断" loading="lazy"></a><figcaption>AI 辅助诊断</figcaption></figure>
-        <figure class="shot"><a href="screenshots/diagnosis-result.png" target="_blank" rel="noopener"><img src="screenshots/diagnosis-result.png" alt="诊断结果" loading="lazy"></a><figcaption>诊断结果与依据回填</figcaption></figure>
-        <figure class="shot"><a href="screenshots/tasks-desktop.png" target="_blank" rel="noopener"><img src="screenshots/tasks-desktop.png" alt="检修任务" loading="lazy"></a><figcaption>检修任务派工</figcaption></figure>
-        <figure class="shot"><a href="screenshots/kb-desktop.png" target="_blank" rel="noopener"><img src="screenshots/kb-desktop.png" alt="故障知识库" loading="lazy"></a><figcaption>故障知识库</figcaption></figure>
-        <figure class="shot"><a href="screenshots/stats-desktop.png" target="_blank" rel="noopener"><img src="screenshots/stats-desktop.png" alt="数据统计" loading="lazy"></a><figcaption>数据统计看板</figcaption></figure>
+        <div class="shot"><figure><a href="screenshots/home-desktop.png" target="_blank" rel="noopener"><img src="screenshots/home-desktop.png" alt="首页工作台" loading="lazy"></a><figcaption><span class="n">FIG.01</span><span>首页 / 工作台</span></figcaption></figure></div>
+        <div class="shot"><figure><a href="screenshots/diagnosis-desktop.png" target="_blank" rel="noopener"><img src="screenshots/diagnosis-desktop.png" alt="AI 辅助诊断" loading="lazy"></a><figcaption><span class="n">FIG.02</span><span>AI 辅助诊断</span></figcaption></figure></div>
+        <div class="shot"><figure><a href="screenshots/diagnosis-result.png" target="_blank" rel="noopener"><img src="screenshots/diagnosis-result.png" alt="诊断结果与依据回填" loading="lazy"></a><figcaption><span class="n">FIG.03</span><span>诊断结果与依据回填</span></figcaption></figure></div>
+        <div class="shot"><figure><a href="screenshots/tasks-desktop.png" target="_blank" rel="noopener"><img src="screenshots/tasks-desktop.png" alt="检修任务派工" loading="lazy"></a><figcaption><span class="n">FIG.04</span><span>检修任务派工</span></figcaption></figure></div>
+        <div class="shot"><figure><a href="screenshots/kb-desktop.png" target="_blank" rel="noopener"><img src="screenshots/kb-desktop.png" alt="故障知识库" loading="lazy"></a><figcaption><span class="n">FIG.05</span><span>故障知识库</span></figcaption></figure></div>
+        <div class="shot"><figure><a href="screenshots/stats-desktop.png" target="_blank" rel="noopener"><img src="screenshots/stats-desktop.png" alt="数据统计看板" loading="lazy"></a><figcaption><span class="n">FIG.06</span><span>数据统计看板</span></figcaption></figure></div>
       </div>
     </div>
   </section>
@@ -290,36 +402,38 @@
   <section id="demo">
     <div class="wrap">
       <div class="sec-head">
-        <div class="sec-tag">TRY IT</div>
-        <h2>怎么体验</h2>
-        <p class="sub">已进入本页即可体验：点下方按钮进入系统，登录页有一键填入演示账号的按钮，无需记密码。</p>
+        <div class="sec-no">§ 04 / ACCESS</div>
+        <div>
+          <h2>怎么体验</h2>
+          <p>点下方按钮进入系统，登录页有一键填入演示账号的按钮，无需记密码。</p>
+        </div>
       </div>
-      <div class="demo">
+      <div class="access">
         <div>
           <h3>4 类角色，任选其一体验</h3>
-          <p>初始密码统一 <code class="mono" style="color:var(--cyan-300)">Mro@2026</code>，首次登录强制改密；但登录页提供演示账号快捷填入，点一下即可登入。</p>
-          <div class="cta" style="margin-top:20px">
-            <a class="btn btn-primary" href="web/index.html">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          <p>初始密码统一 <code class="mono accent">Mro@2026</code>，首次登录强制改密；登录页提供演示账号快捷填入，点一下即可登入。</p>
+          <div class="cta">
+            <a class="btn btn-solid" href="web/index.html">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
               进入演示系统
             </a>
           </div>
-          <p style="margin-top:14px;color:var(--text-3)">建议路径：管理员看权限与审计 → 质量主管审知识 → 工程师诊断闭环 → 工人报修与交接班。</p>
+          <p style="margin-top:16px;font-size:13px;color:var(--ink-3)">建议路径：管理员看权限与审计 → 质量主管审知识 → 工程师诊断闭环 → 工人报修与交接班。</p>
+          <div class="evidence">
+            <span class="tag">测试 <b>171/171</b></span>
+            <span class="tag">验收 <b>AC-01~10</b></span>
+            <span class="tag">后端 <b>16 模块 / 55 端点</b></span>
+            <span class="tag">审计 <b>只追加</b></span>
+            <span class="tag">离线 <b>冲突版本裁决</b></span>
+          </div>
         </div>
-        <div class="acct">
-          <div class="r hd"><span>演示账号（工号）</span><span>角色</span></div>
-          <div class="r"><span>账号权限、备份、审计</span><code>admin001</code></div>
-          <div class="r"><span>知识审核发布、报表</span><code>qc001</code></div>
-          <div class="r"><span>派工、诊断、故障闭环</span><code>eng001</code></div>
-          <div class="r"><span>任务执行、报修、交接班</span><code>wk001</code></div>
+        <div class="creds">
+          <div class="row hd"><span>工号 / ROLE</span><code>演示账号</code></div>
+          <div class="row"><span>系统管理员 · 权限/备份/审计</span><code>admin001</code></div>
+          <div class="row"><span>质量主管 · 审核/报表</span><code>qc001</code></div>
+          <div class="row"><span>检修工程师 · 诊断/闭环</span><code>eng001</code></div>
+          <div class="row"><span>检修工人 · 报修/交接班</span><code>wk001</code></div>
         </div>
-      </div>
-      <div class="ev">
-        <span class="chip">✅ 测试 <b>171/171</b> 通过</span>
-        <span class="chip">✅ 验收标准 <b>AC-01~AC-10</b> 全绿</span>
-        <span class="chip">✅ 后端 <b>16 模块 / 55 端点</b></span>
-        <span class="chip">✅ 审计 <b>只追加</b> 不可篡改</span>
-        <span class="chip">✅ 离线队列 + <b>冲突版本裁决</b></span>
       </div>
     </div>
   </section>
@@ -329,9 +443,9 @@
   <div class="wrap">
     <div class="f">
       <div>城轨车辆 AI 检修平台 v3.0 · 产品作品集</div>
-      <div>联系方式：<a href="mailto:你的邮箱@example.com">你的邮箱</a> · <span>【你的电话】</span></div>
+      <div>联系方式：<a href="mailto:huang_x_b@qq.com">huang_x_b@qq.com</a> · <span>15018228862</span></div>
     </div>
-    <div class="note">本页为产品实习岗位投递作品集 · 内容涵盖需求 / 原型 / 流程图 / 数据 / 验收的完整产品工作链路</div>
+    <div class="note">DOSSIER / 产品实习岗位投递 · 需求 / 原型 / 流程图 / 数据 / 验收的完整产品工作链路</div>
   </div>
 </footer>
 

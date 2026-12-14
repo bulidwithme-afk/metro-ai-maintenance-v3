@@ -9,7 +9,7 @@
 
 ---
 
-## 一、先看成品（3 分钟建立印象）
+## 一、先看成品
 
 | 你能看到什么 | 链接 |
 |---|---|
@@ -76,7 +76,7 @@
 
 ---
 
-## 四、怎么跑起来（面试官操作路径）
+## 四、怎么跑起来
 
 **在线体验**：仓库开启 GitHub Pages 后，Settings → Pages → Source 选仓库根目录，访问 `https://<你的用户名>.github.io/<仓库名>/`，会自动跳到 `web/index.html`。
 
@@ -148,4 +148,3 @@ tests/              6 套测试（171 项）
 nginx/  docker-compose.yml  部署编排
 ```
 
-上传 GitHub 时**不要传**：`node_modules/`、`tools/`、`api/data/`（含真实口令哈希的数据库）、`.env`、`*.db`、`*.pem`——已在 `.gitignore` 中排除并逐项验证。

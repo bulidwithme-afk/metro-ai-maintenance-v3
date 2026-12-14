@@ -1,13 +1,339 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8">
-  <title>城轨车辆AI检修 · v3.0</title>
-  <meta http-equiv="refresh" content="0; url=web/index.html">
-  <style>body{font:14px/1.6 system-ui,sans-serif;margin:48px;color:#222}a{color:#2b2b2b}</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="城轨车辆 AI 检修平台 v3.0 · 产品作品集：需求 → 原型 → 状态机 → 可交互演示，171 项测试全绿。">
+<title>城轨车辆 AI 检修平台 v3.0 · 产品作品集</title>
+<!--
+  ★ 投放简历前请先改这两处 ★
+  1) 下方 Hero 区的 <span class="who">…</span> 换成你的姓名
+  2) 页脚的邮箱 / 电话占位换成你的真实联系方式
+  （本页其余内容无需改动）
+-->
+<style>
+  :root{
+    --navy-950:#040c17;--navy-900:#061525;--navy-850:#071c2f;--navy-800:#0a2440;
+    --line:#14395e;--line-soft:rgba(86,168,255,.16);--line-strong:rgba(88,180,255,.34);
+    --blue-600:#1e6fe0;--blue-500:#2f86ff;--blue-400:#56a8ff;--cyan-400:#37d2ff;--cyan-300:#7fe3ff;
+    --text:#eaf3ff;--text-2:#b7cbe2;--text-3:#8aa3c0;
+    --ok:#23c98a;--warn:#ffb224;--danger:#ff5f6d;--purple:#a78bfa;
+    --surface:#081d33;--surface-2:#0b2744;--info-soft:rgba(86,168,255,.14);
+    --font:"HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    --mono:"JetBrains Mono",Consolas,monospace;
+    --ease:cubic-bezier(.32,.72,0,1);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:var(--font);color:var(--text);background:var(--navy-950);
+    line-height:1.6;-webkit-font-smoothing:antialiased;
+    background-image:radial-gradient(900px 500px at 15% -5%,rgba(47,134,255,.18),transparent 60%),
+                     radial-gradient(700px 420px at 95% 8%,rgba(55,210,255,.10),transparent 60%);
+    background-repeat:no-repeat;
+  }
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+  .mono{font-family:var(--mono)}
+
+  header{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);
+    background:rgba(4,12,23,.82);border-bottom:1px solid var(--line-soft)}
+  .nav{display:flex;align-items:center;gap:22px;height:62px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.3px;white-space:nowrap}
+  .brand .mark{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--blue-500),var(--cyan-400));color:#04121f;box-shadow:0 6px 18px rgba(47,134,255,.4)}
+  .brand em{font-style:normal;font-size:11px;color:var(--text-3);font-weight:600;display:block;letter-spacing:1.2px}
+  .nav-links{display:flex;gap:20px;margin-left:auto;font-size:14px;color:var(--text-2)}
+  .nav-links a:hover{color:var(--cyan-300)}
+  .badge{border:1px solid var(--line-strong);border-radius:999px;padding:6px 13px;font-size:12px;
+    color:var(--cyan-300);background:rgba(55,210,255,.08);white-space:nowrap}
+
+  .hero{padding:74px 0 54px;position:relative;overflow:hidden}
+  .kicker{display:inline-flex;align-items:center;gap:8px;color:var(--cyan-300);font-size:13px;
+    letter-spacing:1px;border:1px solid var(--line-strong);border-radius:999px;padding:6px 14px;background:rgba(55,210,255,.06)}
+  .kicker .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px rgba(35,201,138,.16)}
+  h1{font-size:clamp(32px,5.2vw,56px);line-height:1.16;margin:22px 0 14px;font-weight:850;letter-spacing:-.5px}
+  h1 .grad{background:linear-gradient(100deg,var(--blue-400),var(--cyan-300));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .who{color:var(--text-2);font-weight:600;border-bottom:1px dashed var(--text-3)}
+  .lede{font-size:clamp(16px,2.2vw,20px);color:var(--text-2);max-width:760px}
+  .lede b{color:var(--text)}
+  .cta{display:flex;flex-wrap:wrap;gap:14px;margin-top:32px}
+  .btn{display:inline-flex;align-items:center;gap:9px;padding:13px 22px;border-radius:11px;font-weight:700;font-size:15px;
+    transition:transform .2s var(--ease),box-shadow .2s var(--ease);border:1px solid transparent}
+  .btn:hover{transform:translateY(-2px)}
+  .btn-primary{background:linear-gradient(135deg,var(--blue-500),var(--blue-600));color:#fff;box-shadow:0 12px 30px rgba(47,134,255,.35)}
+  .btn-ghost{border-color:var(--line-strong);color:var(--text);background:rgba(11,39,68,.5)}
+  .btn-ghost:hover{border-color:var(--cyan-400)}
+  .hint{margin-top:18px;font-size:13px;color:var(--text-3)}
+  .hint kbd{font-family:var(--mono);background:var(--surface-2);border:1px solid var(--line-strong);
+    border-bottom-width:2px;border-radius:5px;padding:1px 7px;color:var(--cyan-300);font-size:12px}
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:6px 0 12px}
+  .stat{border:1px solid var(--line);background:linear-gradient(180deg,var(--surface),rgba(8,29,51,.4));
+    border-radius:14px;padding:20px 18px}
+  .stat b{display:block;font-size:34px;font-weight:850;letter-spacing:-1px;
+    background:linear-gradient(100deg,var(--blue-400),var(--cyan-300));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .stat span{color:var(--text-3);font-size:13px}
+
+  section{padding:58px 0;border-top:1px solid var(--line-soft)}
+  .sec-head{margin-bottom:30px}
+  .sec-tag{color:var(--cyan-300);font-size:12px;letter-spacing:2px;font-weight:700}
+  h2{font-size:clamp(24px,3.4vw,34px);margin-top:8px;letter-spacing:-.3px}
+  .sub{color:var(--text-3);margin-top:8px;max-width:720px}
+
+  .problems{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .card{border:1px solid var(--line);border-radius:16px;padding:24px 22px;
+    background:linear-gradient(180deg,var(--surface-2),var(--surface));position:relative;overflow:hidden}
+  .card::before{content:"";position:absolute;left:0;top:0;width:3px;height:100%;background:linear-gradient(var(--blue-400),var(--cyan-400))}
+  .pnum{font-family:var(--mono);font-size:12px;color:var(--cyan-300);letter-spacing:1px}
+  .card h3{font-size:18px;margin:10px 0 12px;line-height:1.35}
+  .row{margin-top:12px}
+  .row .lab{font-size:11px;font-weight:800;letter-spacing:.6px;color:var(--text-3);text-transform:uppercase}
+  .row.q .lab{color:var(--warn)} .row.d .lab{color:var(--ok)}
+  .row p{font-size:14px;color:var(--text-2);margin-top:3px}
+  .row.d p{color:var(--text)}
+  .ac{margin-top:14px;display:inline-block;font-family:var(--mono);font-size:11px;color:var(--purple);
+    border:1px solid rgba(167,139,250,.3);background:rgba(167,139,250,.08);border-radius:6px;padding:3px 9px}
+
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .tile{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:14px;
+    padding:20px;background:var(--surface);transition:border-color .2s,transform .2s var(--ease)}
+  .tile:hover{border-color:var(--cyan-400);transform:translateY(-3px)}
+  .tile .ico{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;
+    background:var(--info-soft);color:var(--cyan-300)}
+  .tile h4{font-size:16px}
+  .tile p{font-size:13px;color:var(--text-3);flex:1}
+  .tile .go{color:var(--cyan-300);font-size:13px;font-weight:700}
+  .tile .go::after{content:" →"}
+
+  .shots{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .shot{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface);transition:transform .2s var(--ease),border-color .2s}
+  .shot:hover{transform:translateY(-3px);border-color:var(--line-strong)}
+  .shot img{width:100%;height:auto;display:block;background:var(--navy-900)}
+  .shot figcaption{padding:10px 13px;font-size:13px;color:var(--text-2);border-top:1px solid var(--line-soft)}
+
+  .demo{border:1px solid var(--line-strong);border-radius:18px;padding:28px;
+    background:linear-gradient(135deg,rgba(47,134,255,.12),rgba(55,210,255,.05));display:grid;grid-template-columns:1.1fr 1fr;gap:26px;align-items:center}
+  .demo h3{font-size:22px;margin-bottom:8px}
+  .demo p{color:var(--text-2);font-size:14px}
+  .acct{border:1px solid var(--line);border-radius:12px;background:rgba(4,12,23,.5);overflow:hidden}
+  .acct .r{display:flex;justify-content:space-between;padding:10px 15px;font-size:13px;border-bottom:1px solid var(--line-soft)}
+  .acct .r:last-child{border-bottom:0}
+  .acct .r span{color:var(--text-3)}
+  .acct .r code{font-family:var(--mono);color:var(--cyan-300)}
+  .acct .hd{background:var(--surface-2);color:var(--text-2);font-weight:700;font-size:12px;letter-spacing:1px}
+
+  .ev{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+  .chip{border:1px solid var(--line-strong);border-radius:999px;padding:7px 14px;font-size:13px;color:var(--text-2);background:rgba(11,39,68,.5)}
+  .chip b{color:var(--ok)}
+
+  footer{border-top:1px solid var(--line-soft);padding:34px 0 46px;color:var(--text-3);font-size:13px}
+  footer .f{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+  footer a{color:var(--cyan-300)}
+  footer .note{margin-top:12px;color:var(--text-3);font-size:12px}
+
+  @media(max-width:900px){
+    .nav-links{display:none}
+    .problems,.grid,.shots{grid-template-columns:1fr 1fr}
+    .demo{grid-template-columns:1fr}
+  }
+  @media(max-width:620px){
+    .stats{grid-template-columns:1fr 1fr}
+    .problems,.grid,.shots{grid-template-columns:1fr}
+    .hero{padding:52px 0 40px}
+  }
+</style>
 </head>
 <body>
-  <p>应用入口已迁移到 <code>web/</code> 目录，正在跳转…</p>
-  <p><a href="web/index.html">若未自动跳转，请点击这里</a></p>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#top">
+      <span class="mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M8 21l2-4m6 0 2 4M8.5 14.5h.01M15.5 14.5h.01"/></svg></span>
+      <span>城轨车辆 AI 检修平台 <em>URBAN RAIL · INTELLIGENT MRO</em></span>
+    </a>
+    <nav class="nav-links">
+      <a href="#think">产品思考</a>
+      <a href="#deliver">交付物</a>
+      <a href="#preview">界面</a>
+      <a href="#demo">体验</a>
+    </nav>
+    <span class="badge">求职意向 · 产品实习生</span>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap hero">
+    <span class="kicker"><span class="dot"></span>产品作品集 · v3.0 · 可交互演示</span>
+    <h1>把车辆检修经验<br>变成<span class="grad">可复用、可闭环</span>的产品能力</h1>
+    <p class="lede">你好，我是 <span class="who">【你的姓名】</span>。这是一个面向地铁车辆段的
+      <b>报修 → 派工 → AI 诊断 → 回填闭环 → 知识沉淀</b>全流程系统。我负责产品侧：需求调研、角色权限、状态机与业务规则、原型与流程图、验收口径，并推进到可运行、可演示、<b>171 项测试全绿</b>。</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="web/index.html">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        进入交互演示
+      </a>
+      <a class="btn btn-ghost" href="#think">先看产品思考</a>
+    </div>
+    <p class="hint">演示无需后端 · 浏览器直接打开 · 登录页点 <kbd>演示账号一键填入</kbd> 即可进入（账号见下方「体验」）</p>
+  </div>
+
+  <div class="wrap"><div class="stats">
+    <div class="stat"><b>17</b><span>页低保真原型 · 三档视口</span></div>
+    <div class="stat"><b>6</b><span>张业务流程图 · 含状态机</span></div>
+    <div class="stat"><b>171</b><span>项测试全绿 · 6 套用例</span></div>
+    <div class="stat"><b>4</b><span>类角色 · 32 项能力矩阵</span></div>
+  </div></div>
+
+  <section id="think">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-tag">PRODUCT THINKING</div>
+        <h2>三个业务问题，三个设计决策</h2>
+        <p class="sub">先有问题，再有规则，最后才是页面。这是整个项目最值得讲的部分——把"经验沉淀"从倡导变成流程里绕不过去的一步。</p>
+      </div>
+      <div class="problems">
+        <div class="card">
+          <div class="pnum">PROBLEM 01 / 闭环质量</div>
+          <h3>诊断没人复核，关单全凭自觉</h3>
+          <div class="row q"><div class="lab">现象</div><p>填完诊断就能直接关单，结论对不对、知识有没有用到，没有约束。</p></div>
+          <div class="row d"><div class="lab">我的决策</div><p>设计「无回填不得闭环」硬规则：闭环前必须选一条知识作为依据；判定未命中则填原因并回流待办。</p></div>
+          <span class="ac">权衡 · 未命中也可闭环，但必填原因 → 不阻断作业又保住数据回流</span>
+          <span class="ac">AC-05</span>
+        </div>
+        <div class="card">
+          <div class="pnum">PROBLEM 02 / 知识治理</div>
+          <h3>知识条目谁能改、谁说了算</h3>
+          <div class="row q"><div class="lab">现象</div><p>知识库全员直接编辑，出错的知识会被所有人检索到，质量没人兜底。</p></div>
+          <div class="row d"><div class="lab">我的决策</div><p>4 状态机：草稿→待审核→已发布→已停用；起草人不得自审，停用即退出检索，检索只返回已发布。</p></div>
+          <span class="ac">权衡 · 保留「未命中回流→快速起草」通道，让新需求 rapid 进入待审队列</span>
+          <span class="ac">AC-03 / AC-04</span>
+        </div>
+        <div class="card">
+          <div class="pnum">PROBLEM 03 / 离线协同</div>
+          <h3>库区没网，干完的活互相冲突</h3>
+          <div class="row q"><div class="lab">现象</div><p>地铁库区常无网络，恢复网络后本地数据与他人的修改互相覆盖。</p></div>
+          <div class="row d"><div class="lab">我的决策</div><p>离线三态显式化；服务端版本比对，冲突时保留服务端版本并留痕，转人工裁决，绝不静默覆盖。</p></div>
+          <span class="ac">权衡 · 折中成「自动保留 + 显式告警 + 人工裁决队列」</span>
+          <span class="ac">AC-06 / AC-07</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="deliver">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-tag">DELIVERABLES</div>
+        <h2>我交付了什么</h2>
+        <p class="sub">从需求到验收的完整产品工作产出，点击可直接查看（新页面打开）。</p>
+      </div>
+      <div class="grid">
+        <a class="tile" href="04-PRD/PRD-v3.0-生产化改造.html" target="_blank" rel="noopener">
+          <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg></span>
+          <h4>产品需求文档 PRD v3.0</h4>
+          <p>成功指标口径、选型对比、角色权限矩阵、埋点、异常清单、风险登记册、RTM 需求追踪。</p>
+          <span class="go">查看文档</span>
+        </a>
+        <a class="tile" href="02-原型图/v3.0/index.html" target="_blank" rel="noopener">
+          <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></span>
+          <h4>原型图 17 页</h4>
+          <p>P0 流程总览 + P1~P16，桌面 / 平板 / 手机三档，异常态与权限态齐全，点击节点可跳转。</p>
+          <span class="go">查看原型</span>
+        </a>
+        <a class="tile" href="01-流程图/v3.0/index.html" target="_blank" rel="noopener">
+          <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="15" width="6" height="6" rx="1"/><path d="M9 6h6a3 3 0 0 1 3 3v6"/></svg></span>
+          <h4>业务流程图 6 张</h4>
+          <p>总体架构、登录鉴权、报修→诊断→闭环、知识状态机、离线冲突、备份恢复与审计。</p>
+          <span class="go">查看流程图</span>
+        </a>
+        <a class="tile" href="05-数据分析/可视化看板.html" target="_blank" rel="noopener">
+          <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18M7 16l4-5 4 3 5-7"/></svg></span>
+          <h4>数据分析看板</h4>
+          <p>27 条知识条目的多维分布与质量分析，指标口径示例（闭环率 / 命中率 / 按时完成率）。</p>
+          <span class="go">查看看板</span>
+        </a>
+        <a class="tile" href="03-操作手册/操作手册-v3.0.html" target="_blank" rel="noopener">
+          <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+          <h4>部署与操作手册</h4>
+          <p>三容器编排、初始化、数据导入、企微通知配置、备份恢复步骤。</p>
+          <span class="go">查看手册</span>
+        </a>
+        <a class="tile" href="README.md" target="_blank" rel="noopener">
+          <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
+          <h4>项目说明 README</h4>
+          <p>作品集全貌：业务背景、三个设计决策、交付物清单、验证证据与本地运行方式。</p>
+          <span class="go">查看说明</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section id="preview">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-tag">UI PREVIEW</div>
+        <h2>界面一览</h2>
+        <p class="sub">真实系统截图，均来自可交互演示。</p>
+      </div>
+      <div class="shots">
+        <figure class="shot"><a href="screenshots/home-desktop.png" target="_blank" rel="noopener"><img src="screenshots/home-desktop.png" alt="首页工作台" loading="lazy"></a><figcaption>首页 / 工作台</figcaption></figure>
+        <figure class="shot"><a href="screenshots/diagnosis-desktop.png" target="_blank" rel="noopener"><img src="screenshots/diagnosis-desktop.png" alt="AI 诊断" loading="lazy"></a><figcaption>AI 辅助诊断</figcaption></figure>
+        <figure class="shot"><a href="screenshots/diagnosis-result.png" target="_blank" rel="noopener"><img src="screenshots/diagnosis-result.png" alt="诊断结果" loading="lazy"></a><figcaption>诊断结果与依据回填</figcaption></figure>
+        <figure class="shot"><a href="screenshots/tasks-desktop.png" target="_blank" rel="noopener"><img src="screenshots/tasks-desktop.png" alt="检修任务" loading="lazy"></a><figcaption>检修任务派工</figcaption></figure>
+        <figure class="shot"><a href="screenshots/kb-desktop.png" target="_blank" rel="noopener"><img src="screenshots/kb-desktop.png" alt="故障知识库" loading="lazy"></a><figcaption>故障知识库</figcaption></figure>
+        <figure class="shot"><a href="screenshots/stats-desktop.png" target="_blank" rel="noopener"><img src="screenshots/stats-desktop.png" alt="数据统计" loading="lazy"></a><figcaption>数据统计看板</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="demo">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-tag">TRY IT</div>
+        <h2>怎么体验</h2>
+        <p class="sub">已进入本页即可体验：点下方按钮进入系统，登录页有一键填入演示账号的按钮，无需记密码。</p>
+      </div>
+      <div class="demo">
+        <div>
+          <h3>4 类角色，任选其一体验</h3>
+          <p>初始密码统一 <code class="mono" style="color:var(--cyan-300)">Mro@2026</code>，首次登录强制改密；但登录页提供演示账号快捷填入，点一下即可登入。</p>
+          <div class="cta" style="margin-top:20px">
+            <a class="btn btn-primary" href="web/index.html">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+              进入演示系统
+            </a>
+          </div>
+          <p style="margin-top:14px;color:var(--text-3)">建议路径：管理员看权限与审计 → 质量主管审知识 → 工程师诊断闭环 → 工人报修与交接班。</p>
+        </div>
+        <div class="acct">
+          <div class="r hd"><span>演示账号（工号）</span><span>角色</span></div>
+          <div class="r"><span>账号权限、备份、审计</span><code>admin001</code></div>
+          <div class="r"><span>知识审核发布、报表</span><code>qc001</code></div>
+          <div class="r"><span>派工、诊断、故障闭环</span><code>eng001</code></div>
+          <div class="r"><span>任务执行、报修、交接班</span><code>wk001</code></div>
+        </div>
+      </div>
+      <div class="ev">
+        <span class="chip">✅ 测试 <b>171/171</b> 通过</span>
+        <span class="chip">✅ 验收标准 <b>AC-01~AC-10</b> 全绿</span>
+        <span class="chip">✅ 后端 <b>16 模块 / 55 端点</b></span>
+        <span class="chip">✅ 审计 <b>只追加</b> 不可篡改</span>
+        <span class="chip">✅ 离线队列 + <b>冲突版本裁决</b></span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="f">
+      <div>城轨车辆 AI 检修平台 v3.0 · 产品作品集</div>
+      <div>联系方式：<a href="mailto:你的邮箱@example.com">你的邮箱</a> · <span>【你的电话】</span></div>
+    </div>
+    <div class="note">本页为产品实习岗位投递作品集 · 内容涵盖需求 / 原型 / 流程图 / 数据 / 验收的完整产品工作链路</div>
+  </div>
+</footer>
+
 </body>
 </html>

@@ -37,3 +37,6 @@ api/node_modules/
 
 # 巡检运行时状态
 healthcheck-state.json
+
+# GitHub 发布用的本地 token（绝不入库）
+.github-token
